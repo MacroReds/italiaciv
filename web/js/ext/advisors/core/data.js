@@ -401,7 +401,6 @@ function extendDistricts(data, d) {
     F4("districts", "Distretti", "text", { source: "bls_qcew", group: "Distretti", description: `Distretti industriali a cui la città ha diritto, dal più forte. ${d.rule?.text || ""}` }),
     F4("n_districts", "Numero di distretti", "int", { source: "bls_qcew", group: "Distretti", description: "Quanti distretti superano la regola (fino a 5)." }),
     F4("qcew_jobs", "Posti di lavoro", "int", { unit: "posti di lavoro, dove ha sede l'impresa", source: "bls_qcew", group: "Distretti", description: `Media annua dei posti di lavoro, sommati sui comuni (${vint}). Contati dove ha sede l'impresa, a differenza dei dati sui residenti (dove vivono le persone).` }),
-    F4("qcew_pay", "Retribuzione media", "usd", { unit: "€ per posto di lavoro all'anno", source: "bls_qcew", group: "Distretti", description: `Retribuzione annua media per posto di lavoro (${vint}).` }),
     F4("top_industry", "Settore più specializzato", "text", { source: "bls_qcew", group: "Distretti", description: "Il settore di dettaglio (tra quelli considerati) con il quoziente di localizzazione più alto e almeno 1.000 posti di lavoro." }),
     F4("top_lq", "Suo quoziente di localizzazione", "lq", { unit: "× la quota nazionale di posti di lavoro", source: "bls_qcew", group: "Distretti", description: "Quoziente di localizzazione del settore più specializzato: la sua quota dei posti di lavoro della città ÷ la sua quota in Italia. Un limite inferiore dove alcuni comuni non erano disponibili." }),
   ]);
@@ -412,7 +411,7 @@ function extendDistricts(data, d) {
       city_type: c?.badge?.label ?? null,
       districts: c ? (c.districts || []).map((x) => cat.get(x.id)?.name || x.id).join(", ") || null : null,
       n_districts: c ? (c.districts || []).length : null,
-      qcew_jobs: c?.emp ?? null, qcew_pay: c?.avg_pay ?? null,
+      qcew_jobs: c?.emp ?? null,
       top_industry: top ? `${d.industries?.[top.naics]?.title || top.naics}${lb(top)}` : null,
       top_lq: top?.lq ?? null,
     });
@@ -431,29 +430,24 @@ function extendDistricts(data, d) {
 }
 
 // Citizens: a few telling shares of each ACS row (the City View draws the whole mix as person icons).
-const CZ = [
-  ["workforce", "executive", "Dirigenti e manager"], ["workforce", "engineer", "Ingegneri e scienziati"], ["workforce", "healer", "Lavoratori della sanità"],
-  ["workforce", "service", "Addetti ai servizi"], ["workforce", "farmer", "Agricoltori e forestali"], ["workforce", "builder", "Costruttori e riparatori"],
-  ["workforce", "maker", "Operai e trasportatori"],
-  ["age", "child", "Bambini"], ["age", "young", "Giovani adulti"], ["age", "elder", "Anziani 65+"],
-  ["commute", "drove_alone", "In auto da soli"], ["commute", "transit", "Trasporto pubblico"], ["commute", "walk", "A piedi al lavoro"], ["commute", "home", "Lavoro da casa"],
-  ["education", "graduate", "Titoli post-laurea"],
-  ["nativity", "born_in_state", "Nati nella regione"], ["nativity", "foreign_born", "Nati all'estero"],
-];
+// italiaciv: the citizens' fields come from the file's own categories (Italian sectors, ages, titles, citizenship),
+// each with the source of its row.
+const CZ_SOURCE = { workforce: "istat_occupati_2021", age: "istat_popolazione", education: "istat_istruzione", nativity: "istat_stranieri" };
 function extendCitizens(data, cz) {
   const { metros } = data.levels;
   const vint = cz.vintage || "ISTAT";
   const label = new Map(Object.entries(cz.groups || {}).flatMap(([row, list]) => list.map((g) => [`${row}.${g.key}`, g.label])));
   const rowDesc = cz.rows || {};
-  const grp = { workforce: "Cittadini: lavoro", age: "Cittadini: età", commute: "Cittadini: spostamenti", education: "Cittadini: istruzione", nativity: "Cittadini: origine" };
+  const grp = { workforce: "Cittadini: lavoro", age: "Cittadini: età", education: "Cittadini: istruzione", nativity: "Cittadini: cittadinanza" };
+  const CZ = Object.entries(cz.groups || {}).flatMap(([row, list]) => list.map((g) => [row, g.key, g.short || g.label]));
   metros.addFields([
     ...CZ.map(([row, key, lbl]) => F4(`cz_${key}`, lbl, "pct", {
-      unit: `quota di ${(rowDesc[row] || row).toLowerCase()}`, source: "acs_1yr", group: grp[row],
-      description: `${label.get(`${row}.${key}`) || lbl}: quota di ${(rowDesc[row] || row).toLowerCase()} (${vint}). Vuoto dove l'area non è nella tabella.${row === "commute" ? " Quote dei lavoratori, non di tutti i residenti." : ""}`,
+      unit: `quota di ${(rowDesc[row] || row).toLowerCase()}`, source: CZ_SOURCE[row] || "istat_popolazione", group: grp[row] || "Cittadini",
+      description: `${label.get(`${row}.${key}`) || lbl}: quota di ${(rowDesc[row] || row).toLowerCase()} (${vint}).`,
     })),
-    F4("cz_median_age", "Età mediana", "years", { unit: "anni", source: "acs_1yr", group: grp.age, description: `Età mediana dei residenti (${vint}): la mediana propria dell'area, non una media dei comuni.` }),
-    F4("cz_degree", "Laurea o più", "pct", { unit: "degli adulti 25+", source: "acs_1yr", group: grp.education, description: `Adulti di 25 anni e più con laurea o titolo superiore (${vint}).` }),
-    F4("cz_specialist", "Cittadino più sovrarappresentato", "text", { source: "acs_1yr", group: "Cittadini", description: `La categoria più sovrarappresentata rispetto alla quota nazionale (almeno 1,5×). ${cz.rule?.text || ""}` }),
+    F4("cz_median_age", "Età mediana", "years", { unit: "anni", source: "istat_popolazione", group: grp.age, description: `Età mediana dei residenti (${vint}): la mediana propria dell'area, non una media dei comuni.` }),
+    F4("cz_degree", "Laurea o più", "pct", { unit: "degli adulti 25+", source: "istat_istruzione", group: grp.education, description: `Adulti di 25 anni e più con laurea o titolo superiore (${vint}).` }),
+    F4("cz_specialist", "Cittadino più sovrarappresentato", "text", { source: "istat_popolazione", group: "Cittadini", description: `La categoria più sovrarappresentata rispetto alla quota nazionale (almeno 1,5×). ${cz.rule?.text || ""}` }),
   ]);
   for (const r of metros.rows) {
     const c = cz.cities?.[r.key];

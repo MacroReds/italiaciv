@@ -55,3 +55,14 @@ resta nel ramo locale `storia-locale`, mai pushato. Indirizzo italiaciv.marcored
 italiaciv.dotlink.ai: è un progetto personale, non un prodotto DotLink. Basta un record A su GoDaddy, i
 nameserver restano dove sono per non spegnere marcoreds.com su Lovable. Deploy da CLI su Vercel Hobby (€0,
 uso non commerciale), senza collegamento Git: si pubblica solo quando lo decide Marco.
+
+### 2026-11-27 · Distretti e Cittadini con dati ISTAT recenti
+
+**Distretti**: stessa regola dell'originale (QL ≥ 1,25 o specializzazione ≥ 3, fino a 5, distintivo), su ASIA 2024
+per divisione Ateco più istituzioni pubbliche 2020 per i Palazzi del governo. Le specializzazioni della Zona
+industriale seguono i distretti italiani (tessile, pelle, mobile, ceramica, occhiali e gioielli…), perché sono
+quello che rende riconoscibile una provincia (Prato, Fermo, Pesaro, Modena, Belluno).
+**Cittadini**: verificato che per provincia, dopo il 2011, non esistono né i mestieri né il mezzo per andare al lavoro
+(71 tavole Eurostat del censimento 2021, ricerca in `docs/ricerca_cittadini_fonti.md`). Marco ha scelto la strada
+«solo dati recenti»: lavoro per settore (censimento 2021), età 2025, titoli 2024, cittadinanza 2025; niente
+pendolarismo, invece di dati del 2011.

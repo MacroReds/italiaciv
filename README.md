@@ -48,8 +48,10 @@ pipeline Python che usa solo la libreria standard, da download pubblici che non 
 - **Lenti.** Colorano ogni esagono per densità, età, crescita, stranieri, reddito, redditi bassi, valore delle case,
   laureati, boschi, coltivi e costruito. La legenda è un istogramma su cui si può selezionare un intervallo, e
   dichiara i limiti del dato.
-- **Vista città.** Si apre cliccando una città: popolazione e sua serie, rese, settori in cui lavorano le persone,
-  valore aggiunto, reddito, valore delle case, affitti, disoccupazione e i comuni della provincia.
+- **Vista città.** Si apre cliccando una città: i **cittadini** come figure (settore in cui lavorano, età, studi,
+  cittadinanza), popolazione e sua serie, rese, settori in cui lavorano le persone,
+  valore aggiunto, reddito, valore delle case, affitti, disoccupazione, i **distretti** (in cosa è
+  specializzata davvero: Prato il tessile, Fermo le scarpe, Modena la ceramica) e i comuni della provincia.
 - **Consiglieri.** Pannelli di analisi collegati alla mappa nei due sensi. L'**Esploratore** trasforma ogni colonna
   di regioni, città o comuni in una tabella e in un grafico a dispersione.
 - **Condivisione.** Ogni vista ha il suo link (nell'hash dell'URL); `/` per cercare, `?` per l'aiuto. Funziona anche
@@ -161,7 +163,7 @@ ereditato da usaciv. Il progetto non è affiliato né approvato da alcun editore
 ## Idee
 
 - Le lenti di DotLink: potenziale solare, mercato immobiliare, rischio naturale su tutta Italia.
-- I livelli dell'originale non ancora portati: rotte commerciali, cittadini, distretti (vedi [LIMITI.md](LIMITI.md)).
+- Il livello dell'originale non ancora portato: le rotte commerciali (vedi [LIMITI.md](LIMITI.md)).
 - Un cursore del tempo: la popolazione annuale dal 2021 è già in `cities.json`.
 
 Fork ed esperimenti sono benvenuti.

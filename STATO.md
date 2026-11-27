@@ -17,6 +17,14 @@ storia ripartita da un solo commit; la vecchia storia (31 commit) resta solo nel
 - Gate: `pipeline check` 30/0/0, `python -m pipeline.copertura` 0 buchi, 161 test verdi.
 - Architettura spiegata in `docs/italiaciv_Architettura_v1.html`.
 
+## Distretti e Cittadini (27/11, notte; solo in locale)
+
+Portati due dei livelli mancanti dell'originale. `districts.json`: 100 province su 107 con almeno un distretto e un
+distintivo (Prato «Città del tessile», Fermo «della pelle», Modena «della ceramica», Roma «Capitale»).
+`citizens.json`: figure per settore di lavoro, età, titolo di studio e cittadinanza; totali identici a ISTAT. Restano
+fuori militare (scelta), rotte commerciali e calamità. Gate: check 39/0/0, copertura 0 buchi, 212 test.
+**Non ancora committato né deployato.**
+
 ## Pubblicazione (27/11, notte)
 
 - Repo pubblico sul profilo personale MacroReds (copyright a nome di Marco). Scansione prima: niente segreti,

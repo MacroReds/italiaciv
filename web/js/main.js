@@ -38,7 +38,7 @@ async function loadJSON(name, optional = false) {
 const EAGER_DATA = ["infrastructure", "military", "wonders", "trade"];
 // Dati omessi in questo port (nessuna richiesta di rete: loadData() restituisce null). "military" e "trade" non
 // sono previsti per l'Italia; per riattivarli basta toglierli da questa lista.
-const OMITTED_DATA = ["military", "trade", "citizens", "districts", "disasters"];
+const OMITTED_DATA = ["military", "trade", "disasters"];
 const DATA_NAME = /^[a-z0-9_-]+$/;
 
 // render/snapshot.js draws a whole view into any canvas; optional, with a local fallback.

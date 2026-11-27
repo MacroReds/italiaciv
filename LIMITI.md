@@ -99,8 +99,6 @@ Niente viene escluso in silenzio: se manca, è scritto qui. Le fonti escluse per
 |---|---|---|
 | `military.json` | basi e personale militare | Omesso per decisione (CLAUDE.md, "Livello militare: omesso nella prima versione"). Il frontend non lo richiede (`OMITTED_DATA`) |
 | `trade.json` | rotte commerciali tra aree | Non fatto in questa versione. Esiste una fonte aperta (ISTAT, trasporto merci su strada, matrice origine-destinazione tra regioni, CC BY 4.0) ma è regionale, non provinciale: da valutare. Il frontend non lo richiede |
-| `citizens.json` | figure dei cittadini nella scheda città (mestiere, età, pendolarismo, istruzione, nascita) | Non fatto in questa versione. Età e istruzione per comune ci sono già (popolazione ISTAT, censimento); mestieri, pendolarismo e luogo di nascita per provincia vanno cercati |
-| `districts.json` | distretti della città dalla specializzazione produttiva | Non fatto in questa versione. ASIA 2024 ha gli addetti per divisione Ateco e comune: i quozienti di localizzazione si possono calcolare |
 | `disasters.json` | calamità dichiarate | Nessuna fonte equivalente alle dichiarazioni FEMA scelta; il rischio arriverà con la lente DotLink (fase 3b, rischio su tutta Italia) |
 - **Redditi bassi** (campo e lente `poverty`, `mef_redditi`, anno d'imposta 2024): in Italia non esiste un tasso di
   povertà per comune (ISTAT lo pubblica solo per ripartizione e regione). Al suo posto c'è la quota dei contribuenti
@@ -110,6 +108,29 @@ Niente viene escluso in silenzio: se manca, è scritto qui. Le fonti escluse per
   all'estero: i valori più alti sono comuni di frontalieri sul confine svizzero (Cavargna, Val Rezzo, Gurro), non i
   più poveri. 4 comuni senza classe pubblicata (Salza di Pinerolo, Balmuccia, Caprauna, Poggio San Vicino) sono
   `null`. Città e regioni nel consigliere sono medie dei comuni pesate sui residenti, segnate «≈».
+- **Distretti** (`districts.json`, ISTAT ASIA 2024 + istituzioni pubbliche 2020): la regola è quella dell'originale
+  (quoziente di localizzazione ≥ 1,25 con ≥ 1.000 addetti o l'1%, oppure una specializzazione ≥ 3), sui settori Ateco a
+  2 cifre invece dei NAICS. Differenze da sapere:
+  - ASIA non pubblica retribuzioni, quindi niente «retribuzione media»; c'è un solo anno, quindi niente variazione annua.
+  - **Università e ricerca pubbliche non ci sono**: il Campus conta solo le imprese (ricerca, software, informatica).
+  - **Palazzi del governo** = personale pubblico esclusi scuola, sanità e cultura, anno **2020**. Nel Sud è il distretto
+    più forte di molte province: è un dato vero, non un difetto.
+  - Porto e Aeroporto contano solo il trasporto (Ateco 50 e 51): i servizi portuali e aeroportuali sono nella divisione
+    52 con tutta la logistica. Il Porto richiede che la città tocchi l'acqua (mare o lago); i fiumi non contano.
+  - L'**Accampamento** non c'è (livello militare omesso). La specializzazione «navi, aerei e treni» (Ateco 30) sta nella
+    Zona industriale.
+  - I nomi dei distintivi seguono i distretti industriali italiani (moda, pelle, mobile, ceramica…): sono etichette
+    scritte nel codice (`pipeline/build/districts.py`), i numeri vengono tutti dal registro.
+- **Cittadini** (`citizens.json`): le righe di figure della vista città sono rifatte con dati ISTAT recenti, perché
+  per provincia l'ISTAT non pubblica dopo il 2011 né i **mestieri** né **come si va al lavoro** (verificato sulle 71
+  tavole Eurostat del censimento 2021: professione solo per regione, pendolarismo assente):
+  - **Lavoro** = occupati residenti per **settore** (censimento 2021, 6 settori), non per mestiere. Le figure riusano
+    i disegni dell'originale per il settore più vicino (il contadino per l'agricoltura, l'operaio per l'industria…).
+  - **Spostamenti**: riga tolta. La matrice del pendolarismo 2011 avrebbe il mezzo di trasporto, ma è di 15 anni fa.
+  - **Origini** diventa **Cittadinanza** (italiani e stranieri al 1° gennaio 2025): il luogo di nascita per provincia
+    esiste solo come Italia/estero (censimento 2021), la cittadinanza è più recente e per comune.
+  - **Istruzione**: la categoria americana «qualche anno di università» non esiste; la laurea triennale (5%) è bassa
+    perché i laureati del vecchio ordinamento contano come magistrale.
 - **Disoccupazione** (`istat_lavoro`, censimento permanente 2024): in cerca di occupazione ÷ forze di lavoro,
   residenti di 15 anni e più. Sono **stime** ISTAT (il censimento permanente rileva la condizione professionale con
   indagini campionarie), non conteggi: nei comuni piccoli possono essere molto incerte e vanno lette con cautela
@@ -145,8 +166,8 @@ Niente viene escluso in silenzio: se manca, è scritto qui. Le fonti escluse per
 
 - **Indirizzo del sito**: `https://italiaciv.marcoreds.com/` (in `web/index.html` e in `SITE_URL` di
   `web/js/app/share.js`), confermato il 27/11/2026.
-- **Schede senza dati**: nella vista città le parti che dipendono dai livelli omessi (figure dei cittadini, distretti)
-  non compaiono; la prima scheda è «Abitanti».
+- **Schede senza dati**: nella vista città le parti che dipendono dai livelli omessi (Accampamento militare)
+  non compaiono; la riga «Spostamenti» dei cittadini non c'è (vedi sopra).
 - **Testi dai dati in inglese**: titoli e descrizioni di alcune fonti internazionali (ETOPO, Natural Earth, WorldCover)
   nell'Almanacco restano in inglese, come li dà il registro delle fonti.
 - **Disegni delle meraviglie** generici per tipo; le icone delle centrali a olio e a biomasse ricadono sull'emoji.

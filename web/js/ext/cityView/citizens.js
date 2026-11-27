@@ -12,11 +12,11 @@ import { compact } from "./fmt.js";
 import { CATEGORY_COLOR, figureCanvas, loadPainter } from "./figures.js";
 
 const ROWS = [
-  { id: "workforce", title: "Lavoro", sub: "per professione", noun: ["lavoratore", "lavoratori"], n: null },
+  { id: "workforce", title: "Lavoro", sub: "per settore", noun: ["lavoratore", "lavoratori"], n: null },
   { id: "age", title: "Generazioni", sub: "per età", noun: ["residente", "residenti"], n: null },
   { id: "commute", title: "Spostamenti", sub: "come si va al lavoro", noun: ["lavoratore", "lavoratori"], n: null },
   { id: "education", title: "Istruzione", sub: "adulti dai 25 anni in su", noun: ["adulto", "adulti (25+)"], n: 10 },
-  { id: "nativity", title: "Origini", sub: "dove sono nati i residenti", noun: ["residente", "residenti"], n: 10 },
+  { id: "nativity", title: "Cittadinanza", sub: "italiani e stranieri residenti", noun: ["residente", "residenti"], n: 10 },
 ];
 
 // [singular verb phrase, plural verb phrase] per category, for "1 in 7 workers in X is …" / "7 in 10 … are …".
@@ -70,6 +70,19 @@ const SHORT = {
   education: { less_than_hs: "Nessun diploma", high_school: "Diploma", some_college: "Qualche anno di università", bachelors: "Laurea", graduate: "Laurea magistrale+" },
   nativity: { born_in_state: "Questa regione", other_state: "Altra regione", native_abroad: "Italiani all'estero", foreign_born: "Altro Paese" },
 };
+
+// italiaciv: citizens.json carries its own short labels and read-out phrases per category (its rows are Italian
+// sectors and citizenship, not the original's occupations and birthplace); they override the defaults above, and a
+// row the file has no categories for (commute: no source after 2011) is not shown.
+function applyFileText(data) {
+  for (const [rid, gs] of Object.entries(data?.groups || {})) {
+    for (const g of gs) {
+      if (g.short) (SHORT[rid] ||= {})[g.key] = g.short;
+      if (g.phrase) (PHRASE[rid] ||= {})[g.key] = g.phrase;
+    }
+  }
+}
+const rowsOf = (data) => ROWS.filter((r) => data?.groups?.[r.id]?.length);
 
 /** Largest-remainder rounding of counts into n figures (the pipeline's method, for rows without figures). */
 export function largestRemainder(counts, keys, n) {
@@ -130,6 +143,7 @@ export function citizensHtml(m, data) {
   if (!row0) {
     return `<p class="muted cv-note">ISTAT non ha pubblicato le tabelle sui cittadini per ${esc(c.name)} nell'edizione ${esc(data.vintage || "ISTAT")}, quindi qui non ci sono figure.</p>`;
   }
+  applyFileText(data);
   const nat = data.national || {};
   const groups = data.groups || {};
   const specs = specMap(row0);
@@ -148,7 +162,7 @@ export function citizensHtml(m, data) {
       <div><small>Cittadini in evidenza</small><b>${esc(label[top.row]?.[top.key] || top.key)}</b>
       <span>${pct(top.share, 1)} dei ${esc(topRow.noun[1])} qui, ${pct(top.national, 1)} in Italia: ${fx(top.ratio, 1)}× la quota nazionale.</span></div></div>` : "";
 
-  const rows = ROWS.map((rd) => {
+  const rows = rowsOf(data).map((rd) => {
     const row = row0[rd.id];
     const head = `<div class="cv-cz-h"><b>${esc(rd.title)}</b><span>${esc(rd.sub)}</span></div>`;
     if (!row) {
@@ -196,12 +210,12 @@ export function citizensHtml(m, data) {
     <div class="cv-cz-top">
       ${chip(med, usMed, (v) => fx(v, 1), "età mediana", "Età mediana (ISTAT)")}
       ${chip(ba, usBa, (v) => pct(v, 0), "laureati", "Adulti dai 25 anni con laurea o titolo superiore (ISTAT)")}
-      ${chip(fb, usFb, (v) => pct(v, 0), "nati all'estero", "Residenti nati in un altro Paese (ISTAT)")}
+      ${chip(fb, usFb, (v) => pct(v, 0), "stranieri", "Residenti con cittadinanza straniera (ISTAT)")}
     </div>
     ${great}
     ${unreliable}
     <div class="cv-cz${row0.reliable === false ? " unreliable" : ""}">${rows}</div>
-    <p class="cv-note">Fonte: ISTAT${data.vintage ? `, ${esc(data.vintage)}` : ""}. Le figure sono arrotondate (metodo del resto più grande) perché ogni riga torni a 100; passa il mouse o tocca una figura per vedere la quota. ▲▼ = almeno 1,5× o al massimo 0,67× la quota nazionale. Gli spostamenti contano i lavoratori, non tutti i residenti.</p>`;
+    <p class="cv-note">Fonte: ISTAT${data.vintage ? `, ${esc(data.vintage)}` : ""}. Le figure sono arrotondate (metodo del resto più grande) perché ogni riga torni a 100; passa il mouse o tocca una figura per vedere la quota. ▲▼ = almeno 1,5× o al massimo 0,67× la quota nazionale. Il lavoro conta gli occupati residenti per settore (non per mestiere: per provincia l'ISTAT non lo pubblica dopo il 2011); come si va al lavoro non c'è per lo stesso motivo.</p>`;
 }
 
 /** Paint the figure canvases and wire the read-outs. */

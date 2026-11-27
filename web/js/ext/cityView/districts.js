@@ -155,9 +155,11 @@ function topTable(row, ddata) {
   const top = row?.top || [];
   if (!top.length) return "";
   const max = Math.max(...top.map((t) => t.lq || 0), 1);
+  // ISTAT ASIA publishes no pay and this map has one year only: those columns appear only when a value exists
+  const pay = top.some((t) => t.avg_pay != null), oty = top.some((t) => t.oty_pct != null);
   return `<h4 class="cv-h4">Settori più specializzati <span class="muted">per quoziente di localizzazione</span></h4>
-  <div class="cv-top" role="table" aria-label="Settori più specializzati">
-    <div class="cv-top-r cv-top-hd" role="row"><span role="columnheader">Settore</span><span role="columnheader">Addetti</span><span role="columnheader">×Italia</span><span role="columnheader">Retr.</span><span role="columnheader">1 anno</span></div>
+  <div class="cv-top${pay || oty ? "" : " cv-top-3"}" role="table" aria-label="Settori più specializzati">
+    <div class="cv-top-r cv-top-hd" role="row"><span role="columnheader">Settore</span><span role="columnheader">Addetti</span><span role="columnheader">×Italia</span>${pay ? `<span role="columnheader">Retr.</span>` : ""}${oty ? `<span role="columnheader">1 anno</span>` : ""}</div>
     ${top.map((t) => {
       const title = ddata.industries?.[t.naics]?.title || `ATECO ${t.naics}`;
       const lb = !!t.lower_bound;
@@ -165,8 +167,8 @@ function topTable(row, ddata) {
         <span role="cell" class="cv-top-n">${esc(title)}<i style="width:${((Math.log(1 + (t.lq || 0)) / Math.log(1 + max)) * 100).toFixed(1)}%"></i></span>
         <span role="cell">${ge(lb)}${compact(t.emp)}</span>
         <span role="cell"><b>${t.lq != null ? `${ge(lb)}${fx(t.lq, 1)}` : "–"}</b></span>
-        <span role="cell">${money(t.avg_pay)}</span>
-        <span role="cell" class="${t.oty_pct == null ? "" : t.oty_pct >= 0 ? "good" : "bad"}">${signed(t.oty_pct)}</span></div>`;
+        ${pay ? `<span role="cell">${money(t.avg_pay)}</span>` : ""}
+        ${oty ? `<span role="cell" class="${t.oty_pct == null ? "" : t.oty_pct >= 0 ? "good" : "bad"}">${signed(t.oty_pct)}</span>` : ""}</div>`;
     }).join("")}
   </div>`;
 }
@@ -185,7 +187,7 @@ export function districtsHtml(m, ddata, mil) {
   } else {
     const cnt = row.counties ? ` da ${row.counties[0]} comuni su ${row.counties[1]}` : "";
     lead = `<p class="cv-lead">${b?.district ? `<b class="cv-type-l" style="--tc:${esc(b.color)}">${esc(b.label)}</b> · ${esc(b.text || "")}. ` : ""}${
-      int(row.emp)} addetti censiti${esc(cnt)}, retribuzione media ${money(row.avg_pay)} (Italia ${money(ddata.national?.avg_pay)}).</p>`;
+      int(row.emp)} addetti${esc(cnt)}${row.avg_pay != null ? `, retribuzione media ${money(row.avg_pay)} (Italia ${money(ddata.national?.avg_pay)})` : ""}.</p>`;
   }
   const cards = list.length
     ? `<div class="cv-dcs">${list.map((d) => districtCard(d, row, ddata, mil)).join("")}</div>`

@@ -14,7 +14,8 @@
 
 - [ ] Lenti DotLink (solare, OMI, rischio): servono gli export per comune dai repo privati; il rischio
       copre 4 regioni su 20.
-- [ ] Livelli non fatti: `trade.json`, `citizens.json`, `districts.json`, `disasters.json` (vedi `LIMITI.md`).
+- [x] Distretti e Cittadini (27/11).
+- [ ] Livelli non fatti: `trade.json` (rotte commerciali, fonte solo regionale), `disasters.json` (vedi `LIMITI.md`).
 - [ ] Prima di aggiungere le lenti DotLink: riverificare le licenze a monte di ciascun punteggio (nota riservata in
       `Mio VENTURE BOTTEGA/00_Studio/Strategia/DotLink_NoteLicenze_v1.md`).
 - [ ] Porti: 30 posizioni sono il centro della località, non la banchina (NGA World Port Index non rispondeva).
