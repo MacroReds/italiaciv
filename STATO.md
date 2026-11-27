@@ -23,7 +23,7 @@ Portati due dei livelli mancanti dell'originale. `districts.json`: 100 province 
 distintivo (Prato «Città del tessile», Fermo «della pelle», Modena «della ceramica», Roma «Capitale»).
 `citizens.json`: figure per settore di lavoro, età, titolo di studio e cittadinanza; totali identici a ISTAT. Restano
 fuori militare (scelta), rotte commerciali e calamità. Gate: check 39/0/0, copertura 0 buchi, 212 test.
-**Non ancora committato né deployato.**
+**Online dal 27/11 (commit 9d214ae, deploy verificato su italiaciv.marcoreds.com).**
 
 ## Pubblicazione (27/11, notte)
 
