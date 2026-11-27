@@ -1,6 +1,6 @@
 # italiaciv: l'Italia come una mappa di strategia, costruita da dati veri
 
-**Online: [italiaciv.dotlink.ai](https://italiaciv.dotlink.ai)**
+**Online: [italiaciv.marcoreds.com](https://italiaciv.marcoreds.com)**
 · Porting italiano di **[usaciv](https://karpathy.ai/usaciv)** di Andrej Karpathy (licenza MIT).
 
 ![L'Italia disegnata come una mappa di strategia a turni: terreno a esagoni, rilievo, nomi delle regioni e i banner delle città](docs/images/hero.jpg)

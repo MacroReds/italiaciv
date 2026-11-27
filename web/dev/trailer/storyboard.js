@@ -5,7 +5,7 @@
 export const CONFIG = {
   title: "L'Italia",
   subtitle: "come una mappa di strategia — costruita da dati pubblici",
-  url: "italiaciv.dotlink.ai", // segnaposto: indirizzo definitivo da confermare ("" mostra la riga cta)
+  url: "italiaciv.marcoreds.com", // indirizzo pubblico ("" mostra la riga cta)
   cta: "Open source · link qui sotto", // mostrata nella scheda finale se url è vuoto ("" nasconde la riga)
 };
 

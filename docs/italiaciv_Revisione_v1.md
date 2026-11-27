@@ -12,7 +12,7 @@ Come guardare: `uv run python -m pipeline serve` e poi http://127.0.0.1:8765. Cl
 |---|---|---|---|
 | 1 | Le città sono le **107 province e città metropolitane** (il valore aggiunto ISTAT è provinciale) | ~25 capoluoghi come nel piano | ✅ confermata il 27/11 |
 | 2 | Il banner di una provincia sta sul **capoluogo**; con più capoluoghi (BAT, Pesaro e Urbino…) sul più popoloso | | ✅ confermata il 27/11 |
-| 3 | Sottodominio **italiaciv.dotlink.ai** (oggi segnaposto in `web/index.html` e nel README) | altro nome | ✅ confermata il 27/11 |
+| 3 | Sottodominio **italiaciv.dotlink.ai** (era segnaposto in `web/index.html` e nel README) | altro nome | ✏️ cambiata il 27/11: **italiaciv.marcoreds.com** |
 | 4 | Sigle delle regioni = prime tre lettere (PIE, LOM, LAZ…): ISTAT non ne pubblica | sigle a mano | ✅ confermata il 27/11 |
 | 5 | Confini ISTAT **al 1° gennaio 2025** (la versione 2026 rinumera i comuni sardi) | 2026 | ✅ confermata il 27/11 |
 | 6 | Esagono di **3 km** (≈ 23 km²) | 4 km, più leggero | ✅ confermata il 27/11 |
@@ -79,7 +79,7 @@ Controllo fatto il 27/11 (giro automatico del testo di tutti i consiglieri + bro
 ## 4. Dopo l'ok (serve il via esplicito di Marco)
 
 1. Repo pubblico su GitHub.
-2. Deploy su Vercel e sottodominio su dotlink.ai.
+2. Deploy su Vercel e sottodominio italiaciv.marcoreds.com.
 3. Richiesta di inserimento nell'elenco EarthCiv.
 4. Post LinkedIn di Reds e della pagina Venture Bottega, risposta nel thread di Karpathy. Le bozze stanno fuori dal
    repo pubblico, in `Mio VENTURE BOTTEGA/03_Marketing/LinkedIn/01_Posts_Marco/2026-11/LinkedInMarco_LancioItaliaciv_v1.md`.

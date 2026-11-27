@@ -12,7 +12,7 @@ canale di vendita. Responsabile e revisore dei dati: Reds (Marco Rossi).
 
 | Tema | Decisione |
 |---|---|
-| Nome | `italiaciv`, pubblicato su un sottodominio di dotlink.ai |
+| Nome | `italiaciv`, pubblicato su italiaciv.marcoreds.com (deciso il 27/11/2026; il piano prevedeva un sottodominio di dotlink.ai) |
 | Lingua | Solo italiano. L'inglese si può aggiungere dopo il lancio |
 | Città con banner | Capoluoghi maggiori. Regola proposta, da confermare con Reds: capoluoghi di regione più città metropolitane, circa 25 |
 | Esagono | 3 o 4 km di raggio: si decide misurando in fase 1 |

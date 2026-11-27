@@ -143,7 +143,7 @@ Niente viene escluso in silenzio: se manca, è scritto qui. Le fonti escluse per
 
 ## Interfaccia
 
-- **Indirizzo del sito**: `https://italiaciv.dotlink.ai/` (in `web/index.html` e in `SITE_URL` di
+- **Indirizzo del sito**: `https://italiaciv.marcoreds.com/` (in `web/index.html` e in `SITE_URL` di
   `web/js/app/share.js`), confermato il 27/11/2026.
 - **Schede senza dati**: nella vista città le parti che dipendono dai livelli omessi (figure dei cittadini, distretti)
   non compaiono; la prima scheda è «Abitanti».

@@ -4,8 +4,8 @@ import { icon } from "../ui/icon.js";
 
 // L'indirizzo stampato sulle immagini condivise. Se lasciato vuoto si usano host e percorso della pagina, tranne su un
 // server locale di sviluppo, dove si stampa SITE_FALLBACK.
-// TODO: segnaposto, il sottodominio di dotlink.ai va confermato da Reds prima della pubblicazione.
-export const SITE_URL = "italiaciv.dotlink.ai";
+// Indirizzo pubblico, confermato da Marco il 27/11/2026.
+export const SITE_URL = "italiaciv.marcoreds.com";
 const SITE_FALLBACK = "italiaciv";
 
 export function siteLabel() {

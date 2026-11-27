@@ -8,7 +8,7 @@ sui dati sono in `LIMITI.md`; le licenze in `docs/LICENZE.md`.
 ### 2026-11-27 · Revisione delle scelte: confermate tutte
 
 Marco ha confermato le scelte della scheda `docs/italiaciv_Revisione_v1.md`: 107 città (province e città
-metropolitane), sottodominio **italiaciv.dotlink.ai**, lancio senza i livelli non portati (rotte, cittadini, distretti,
+metropolitane), indirizzo **italiaciv.marcoreds.com** (dopo un primo sì a italiaciv.dotlink.ai: con repo e copyright a nome di Marco e senza ancora lenti DotLink, il dominio personale è più coerente), lancio senza i livelli non portati (rotte, cittadini, distretti,
 calamità restano idee), e le scelte tecniche (banner sul capoluogo, sigle a tre lettere, confini 2025, esagono 3 km,
 telematiche escluse, «Redditi bassi», €/m², lenti DotLink rimandate).
 
