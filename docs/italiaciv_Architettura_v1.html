@@ -1,0 +1,213 @@
+<title>Architettura di italiaciv</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: una colonna di lettura, come la legenda di una carta; il diagramma e le tabelle possono allargarsi. */
+:root {
+  --bg: #f3f5f6;
+  --panel: #ffffff;
+  --ink: #17232c;
+  --muted: #55636d;
+  --rule: #d5dde2;
+  --sea: #1b4266;
+  --gold: #a5792b;
+  --land: #5f7f3a;
+  --display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --body: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1820; --panel: #16222c; --ink: #e4eaee; --muted: #9aa8b2; --rule: #2a3a46;
+    --sea: #7fb0d8; --gold: #d8b36a; --land: #9cc06a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1820; --panel: #16222c; --ink: #e4eaee; --muted: #9aa8b2; --rule: #2a3a46;
+  --sea: #7fb0d8; --gold: #d8b36a; --land: #9cc06a; color-scheme: dark;
+}
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+}
+main { max-width: 860px; margin: 0 auto; display: grid; gap: 40px; }
+section { display: grid; gap: 14px; min-width: 0; }
+h1, h2 { font-family: var(--display); font-weight: 700; line-height: 1.1; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 6vw, 3.2rem); letter-spacing: 0.01em; }
+h2 { font-size: 1.7rem; color: var(--sea); }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); }
+.lede { font-size: 1.12rem; color: var(--muted); }
+code { font-family: var(--mono); font-size: 0.88em; background: color-mix(in srgb, var(--sea) 9%, transparent); padding: 0.05em 0.35em; border-radius: 3px; }
+.figure { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 16px; overflow-x: auto; }
+.figure pre.mermaid { margin: 0; min-width: 640px; background: transparent; }
+.caption { font-size: 0.88rem; color: var(--muted); }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.stat { border-top: 3px solid var(--gold); padding-top: 8px; display: grid; gap: 2px; }
+.stat b { font-family: var(--display); font-size: 2rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1; }
+.stat span { font-size: 0.86rem; color: var(--muted); }
+.table-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 6px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+tr:last-child td { border-bottom: none; }
+td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rules { display: grid; gap: 10px; padding: 0; margin: 0; list-style: none; }
+.rules li { padding-left: 14px; border-left: 3px solid var(--land); }
+.rules li strong { font-weight: 600; }
+footer { font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 16px; }
+a { color: var(--sea); }
+a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+</style>
+
+<main>
+  <header style="display:grid;gap:12px">
+    <span class="eyebrow">Venture Bottega · port di usaciv (Andrej Karpathy, MIT)</span>
+    <h1>Come è fatta italiaciv</h1>
+    <p class="lede">L'Italia disegnata come una carta di strategia a esagoni, comune per comune. Ogni numero viene da un file pubblico che la pipeline scarica da sola, e ogni passaggio è controllato da un programma, non a occhio.</p>
+  </header>
+
+  <section aria-label="Numeri principali">
+    <div class="stats">
+      <div class="stat"><b>12.856</b><span>esagoni di terra, raggio 3 km</span></div>
+      <div class="stat"><b>7.896</b><span>comuni ISTAT al 1° gennaio 2025</span></div>
+      <div class="stat"><b>107</b><span>province e città metropolitane, una città ciascuna</span></div>
+      <div class="stat"><b>22</b><span>fonti, 286 file scaricati e citati</span></div>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">Il flusso</span>
+    <h2>Dalle fonti al browser, in una direzione sola</h2>
+    <p>Le fonti non sanno nulla di esagoni. Scaricano e mettono in ordine. I builder portano i dati sugli esagoni e scrivono i file che il browser carica. I controlli leggono il risultato finale.</p>
+    <div class="figure">
+<pre class="mermaid">
+flowchart LR
+  subgraph F["Fonti pubbliche"]
+    A1["ISTAT<br/>confini, popolazione, ASIA,<br/>censimento, valore aggiunto,<br/>istruzione, stranieri,<br/>porti, aeroporti"]
+    A2["MEF<br/>redditi IRPEF"]
+    A3["NOAA ETOPO 2022<br/>ESA WorldCover<br/>Natural Earth"]
+    A4["Wikidata · MUR<br/>OurAirports · OSM"]
+  end
+  R["data/raw<br/>file originali +<br/>manifest (URL, data, sha256)"]
+  I["data/interim<br/>un JSON per fonte"]
+  subgraph B["Builder"]
+    W["world.py<br/>griglia, terra, rilievo,<br/>copertura, fiumi"]
+    C["comuni.py<br/>tabella per comune<br/>sui codici 2025"]
+    X["cities · states · lenses<br/>counties · infrastructure<br/>resources · wonders · catalog"]
+  end
+  D["web/data<br/>JSON del contratto"]
+  K["controlli<br/>check · copertura · test"]
+  V["browser<br/>Canvas 2D, nessun build"]
+  F -->|fetch| R -->|process| I --> W --> C --> X --> D --> V
+  D --> K
+</pre>
+    </div>
+    <p class="caption">Comandi: <code>pipeline fetch</code>, <code>pipeline process</code>, <code>pipeline build</code>, <code>pipeline check</code>. Il primo commit del repo è usaciv intatto, come riferimento.</p>
+  </section>
+
+  <section>
+    <span class="eyebrow">Le fonti</span>
+    <h2>Chi dà cosa</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Serve per</th><th>Fonte</th><th>Anno</th><th>Licenza</th></tr></thead>
+        <tbody>
+          <tr><td>Confini di regioni, province, comuni</td><td>ISTAT, confini generalizzati</td><td class="num">1/1/2025</td><td>CC BY 4.0</td></tr>
+          <tr><td>Rilievo e fondali</td><td>NOAA ETOPO 2022 (30″)</td><td class="num">2022</td><td>CC0</td></tr>
+          <tr><td>Copertura del suolo</td><td>ESA WorldCover 10 m</td><td class="num">2021</td><td>CC BY 4.0</td></tr>
+          <tr><td>Paesi vicini, laghi, fiumi, strade, ferrovie</td><td>Natural Earth 1:10m</td><td class="num">v5.1.2</td><td>pubblico dominio</td></tr>
+          <tr><td>Popolazione per età, serie 2021-2025</td><td>ISTAT, POSAS (demo.istat.it)</td><td class="num">1/1/2025</td><td>CC BY 4.0</td></tr>
+          <tr><td>Addetti delle imprese per settore</td><td>ISTAT, registro ASIA</td><td class="num">2024</td><td>CC BY 4.0</td></tr>
+          <tr><td>Occupati in agricoltura</td><td>ISTAT, censimento permanente</td><td class="num">2021</td><td>CC BY 4.0</td></tr>
+          <tr><td>Personale pubblico (musei, teatri, scuole, sanità)</td><td>ISTAT, registro istituzioni pubbliche</td><td class="num">2020</td><td>CC BY 4.0</td></tr>
+          <tr><td>Valore aggiunto per provincia</td><td>ISTAT, conti economici territoriali</td><td class="num">2023</td><td>CC BY 4.0</td></tr>
+          <tr><td>Reddito per contribuente</td><td>MEF, Dipartimento delle Finanze</td><td class="num">2024</td><td>CC BY 3.0 IT</td></tr>
+          <tr><td>Laureati, stranieri</td><td>ISTAT, censimento e STRASA</td><td class="num">2024, 2025</td><td>CC BY 4.0</td></tr>
+          <tr><td>Porti e aeroporti</td><td>ISTAT; posizioni da Wikidata e OurAirports</td><td class="num">2025</td><td>CC BY 4.0, CC0, pubblico dominio</td></tr>
+          <tr><td>Siti UNESCO, parchi nazionali</td><td>Wikidata (codice EUAP)</td><td class="num">2026</td><td>CC0</td></tr>
+          <tr><td>Università e iscritti</td><td>MUR, Ufficio Statistica</td><td class="num">2025/26</td><td>IODL 2.0</td></tr>
+          <tr><td>Centrali elettriche ≥ 50 MW</td><td>OpenStreetMap</td><td class="num">2026</td><td>ODbL</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="caption">Elenco completo con URL, data e sha256 di ogni file in <code>FONTI.md</code>, generato dai manifest. Licenze verificate e fonti escluse in <code>docs/LICENZE.md</code>.</p>
+  </section>
+
+  <section>
+    <span class="eyebrow">I builder</span>
+    <h2>Cosa produce ciascuno</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Builder</th><th>File</th><th>Cosa contiene</th></tr></thead>
+        <tbody>
+          <tr><td><code>world</code></td><td><code>world.json</code></td><td>59.202 esagoni: regione e comune di ogni esagono, quota, rilievo, copertura, fiumi. Le isole troppo piccole per un esagono prendono quello di mare del loro centro.</td></tr>
+          <tr><td><code>cities</code></td><td><code>cities.json</code>, <code>nation.json</code></td><td>107 città sul capoluogo, con le cinque rese, crescita, settori, impronta di esagoni.</td></tr>
+          <tr><td><code>states</code></td><td><code>states.json</code></td><td>20 regioni con gli stessi campi, la posizione del nome e l'energia mappata.</td></tr>
+          <tr><td><code>lenses</code></td><td><code>lenses.json</code></td><td>9 lenti: densità, età, crescita, stranieri, reddito, laureati, boschi, coltivi, costruito.</td></tr>
+          <tr><td><code>counties</code></td><td><code>counties.json</code></td><td>I 7.896 comuni con gli stessi numeri delle lenti, caricati su richiesta.</td></tr>
+          <tr><td><code>infrastructure</code></td><td><code>infrastructure.json</code></td><td>Autostrade, strade principali, ferrovie, 53 porti, 42 aeroporti.</td></tr>
+          <tr><td><code>resources</code></td><td><code>resources.json</code></td><td>143 centrali da OpenStreetMap, file in ODbL.</td></tr>
+          <tr><td><code>wonders</code></td><td><code>wonders.json</code></td><td>61 siti UNESCO, 24 parchi nazionali, 20 università.</td></tr>
+          <tr><td><code>catalog</code></td><td><code>sources.json</code></td><td>La bibliografia dell'Almanacco, dai manifest.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">Le cinque rese</span>
+    <h2>Il gioco tradotto in dati</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Resa</th><th>Cosa misura</th><th>Fonte</th></tr></thead>
+        <tbody>
+          <tr><td>Cibo</td><td>occupati in agricoltura, dove abitano</td><td>censimento 2021</td></tr>
+          <tr><td>Produzione</td><td>addetti di manifattura, costruzioni, estrazione</td><td>ASIA 2024</td></tr>
+          <tr><td>Oro</td><td>valore aggiunto ai prezzi base, euro</td><td>conti territoriali 2023</td></tr>
+          <tr><td>Scienza</td><td>addetti di attività professionali e informazione</td><td>ASIA 2024</td></tr>
+          <tr><td>Cultura</td><td>addetti di arte e intrattenimento, privati e pubblici</td><td>ASIA 2024 + istituzioni pubbliche 2020</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">Le regole del codice</span>
+    <h2>Perché i numeri tornano</h2>
+    <ul class="rules">
+      <li><strong>Una sola versione dei confini.</strong> Tutto è riportato ai comuni del 1° gennaio 2025. I dati con codici del 2020 e del 2021 passano da una tabella ricavata dalle geometrie ufficiali ISTAT: 15 fusioni, 2 cambi di codice, 1 scorporo (Trapani e Misiliscemi).</li>
+      <li><strong>Si unisce per codice, mai per nome.</strong> Comuni per <code>PRO_COM_T</code>, province per codice ISTAT, porti per UN/LOCODE, aeroporti per IATA, parchi per codice EUAP.</li>
+      <li><strong>Il dato mancante resta vuoto.</strong> Mai uno zero al posto dell'ignoto. Gli zeri di ASIA e dell'istruzione sono dimostrati dai totali pubblicati nello stesso file, e il build lo verifica ogni volta.</li>
+      <li><strong>Province e regioni sono somme degli stessi comuni,</strong> salvo dove ISTAT pubblica il valore dell'area, che include i comuni oscurati. Così la somma delle province fa esattamente l'Italia.</li>
+      <li><strong>Nessun numero scritto a mano.</strong> Gli elenchi (città, meraviglie, università) sono scelti da regole scritte nei file e mostrate nell'app.</li>
+    </ul>
+  </section>
+
+  <section>
+    <span class="eyebrow">I controlli</span>
+    <h2>Tre cancelli prima del browser</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Controllo</th><th>Cosa verifica</th><th>Esito</th></tr></thead>
+        <tbody>
+          <tr><td><code>pipeline check</code></td><td>Ogni file rispetta il contratto dati dell'originale; densità conservata; rese e crescita presenti.</td><td class="num">30 pass, 0 fail</td></tr>
+          <tr><td><code>pipeline.copertura</code></td><td>20 regioni, 107 province, 7.896 comuni, 22 fonti, livelli presenti o dichiarati omessi.</td><td class="num">0 buchi</td></tr>
+          <tr><td><code>unittest</code></td><td>Proiezione, conversione UTM, lettore shapefile, parser di ogni fonte, builder, controlli.</td><td class="num">161 test verdi</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">Il browser</span>
+    <h2>Un sito statico</h2>
+    <p>È lo stesso frontend di usaciv: moduli JavaScript e Canvas 2D, senza framework e senza passaggio di build. All'avvio carica mondo, città, regioni, nazione, lenti, fonti e risorse; subito dopo il primo disegno carica infrastrutture e meraviglie; i comuni solo quando servono. Il livello militare e le rotte commerciali non vengono richiesti. La proiezione è un'Albers ad aree equivalenti centrata sull'Italia; l'esagono resta di 25 unità mappa, e la scala lo porta a 3 km reali.</p>
+  </section>
+
+  <footer>
+    Cosa manca e perché è in <code>LIMITI.md</code>; i significati italiani dei campi dell'originale sono in <code>docs/PORTING.md</code>. Basato su <a href="https://karpathy.ai/usaciv/">usaciv</a> di Andrej Karpathy (MIT). Non affiliato al gioco da cui prende ispirazione.
+  </footer>
+</main>

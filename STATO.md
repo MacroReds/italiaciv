@@ -1,0 +1,52 @@
+# STATO — italiaciv
+
+Aggiornato: 2026-11-27
+
+## Dove siamo
+
+Porting italiano di usaciv (karpathy.ai/usaciv, MIT): l'Italia come mappa di strategia a esagoni,
+costruita solo da dati pubblici con licenza verificata. **Fasi 0-5 del piano (`docs/PIANO.md`) chiuse**,
+gira in locale (`uv run python -m pipeline serve`, porta 8765). 21 commit **solo locali**: niente push,
+niente deploy.
+
+- Mappa: 12.856 esagoni di terra da 3 km, confini ISTAT al 1/1/2025, isole minori comprese.
+- 107 città (province e città metropolitane) con le 5 rese; 20 regioni; nazione.
+- 9 lenti, infrastrutture, porti, aeroporti, centrali, meraviglie, 7.896 comuni.
+- Interfaccia in italiano, euro, numeri all'italiana.
+- Gate: `pipeline check` 30/0/0, `python -m pipeline.copertura` 0 buchi, 161 test verdi.
+- Architettura spiegata in `docs/italiaciv_Architettura_v1.html`.
+
+## Revisione esterna (27/11, sera)
+
+Corretto il reddito medio (÷ contribuenti con reddito complessivo, criterio MEF: Italia 25.818 €).
+Disoccupazione: resta il censimento (opzione A), etichettato «censimento» ovunque, con accanto il tasso
+ufficiale RCFL 2024 (6,5%) dalla nuova fonte `eurostat_disoccupazione`.
+
+## Fase 6 (27/11)
+
+Fatta la parte locale: README in italiano, `web/og-image.png` e `docs/images/` rifatti sull'Italia, trailer di 30 s
+(storyboard italiano; MP4 in `Mio VENTURE BOTTEGA/03_Marketing/LinkedIn/01_Posts_Marco/2026-11/italiaciv_Trailer_v1.mp4`),
+scheda di revisione `docs/italiaciv_Revisione_v1.md`, bozze dei post nella stessa cartella LinkedIn.
+**Restano** (serve l'ok di Marco): revisione dati, repo pubblico, deploy, EarthCiv, post.
+
+## Dati per comune aggiunti il 27/11
+
+- `istat_sezioni`: 756.376 sezioni di censimento 2021 con residenti e punto interno (totali = ISTAT).
+- `ade_omi`: quotazioni OMI 1° sem. 2026 (fornitura scaricata a mano da Marco, in `data/raw/ade_omi/`).
+  Casa €/m² su 7.669 comuni (94,8% dei residenti), affitto €/m²/mese su 7.175 (90,5%).
+  Italia 1.536 €/m², 6,0 €/m²/mese.
+- `istat_lavoro`: disoccupazione del censimento permanente 2024 per tutti i 7.896 comuni
+  (`DF_DCSS_ISTR_LAV_PEN_2_TV_3`). Italia 7,15%; Trentino-A.A. 3,0% … Sicilia 12,2%.
+  File salvato dal browser del telefono: **esploradati.istat.it banna l'IP dopo poche richieste**
+  (nodo `01a-filtro`); il blocco dura poco ma va evitato: una richiesta, poi basta.
+
+## Ambiente
+
+- I download da istat.it funzionano da soli: `pipeline/core/fetch.py` costruisce `.certs/roots.pem`
+  (radici di macOS, fuori da git) e lo usa. Non serve più nessun `export`.
+- uv 0.13.10; `uv.lock` resta stabile con `uv run` normale (`exclude-newer` in `pyproject.toml`).
+
+## Dove guardare
+
+`LIMITI.md` (cosa manca e perché) · `FONTI.md` (generato) · `docs/LICENZE.md` · `docs/PORTING.md` ·
+`docs/DATA_CONTRACTS.md` · `CLAUDE.md` (regole del progetto).
