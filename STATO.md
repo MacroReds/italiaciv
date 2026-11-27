@@ -6,8 +6,9 @@ Aggiornato: 2026-11-27
 
 Porting italiano di usaciv (karpathy.ai/usaciv, MIT): l'Italia come mappa di strategia a esagoni,
 costruita solo da dati pubblici con licenza verificata. **Fasi 0-5 del piano (`docs/PIANO.md`) chiuse**,
-gira in locale (`uv run python -m pipeline serve`, porta 8765). 21 commit **solo locali**: niente push,
-niente deploy.
+**online** su https://italiaciv.marcoreds.com (Vercel, progetto `italiaciv`, scope marcoredsais-projects,
+piano Hobby, €0; anche https://italiaciv.vercel.app). Repo **pubblico** https://github.com/MacroReds/italiaciv,
+storia ripartita da un solo commit; la vecchia storia (31 commit) resta solo nel ramo locale `storia-locale`.
 
 - Mappa: 12.856 esagoni di terra da 3 km, confini ISTAT al 1/1/2025, isole minori comprese.
 - 107 città (province e città metropolitane) con le 5 rese; 20 regioni; nazione.
@@ -15,6 +16,17 @@ niente deploy.
 - Interfaccia in italiano, euro, numeri all'italiana.
 - Gate: `pipeline check` 30/0/0, `python -m pipeline.copertura` 0 buchi, 161 test verdi.
 - Architettura spiegata in `docs/italiaciv_Architettura_v1.html`.
+
+## Pubblicazione (27/11, notte)
+
+- Repo pubblico sul profilo personale MacroReds (copyright a nome di Marco). Scansione prima: niente segreti,
+  email o codice fiscale. Le note interne sulle licenze DotLink (linea Terna, server demo OSRM) sono state
+  tolte dal repo e spostate in `Mio VENTURE BOTTEGA/00_Studio/Strategia/DotLink_NoteLicenze_v1.md`.
+- DNS: record A `italiaciv` → 76.76.21.21 nella zona GoDaddy di marcoreds.com (nameserver invariati: il sito
+  principale resta su Lovable). Deploy a mano dalla cartella `web/` con `vercel --prod`.
+- Trailer v2 e bozze post v2 con il nuovo indirizzo in `Mio VENTURE BOTTEGA/03_Marketing/LinkedIn/01_Posts_Marco/2026-11/`.
+- Richiesta EarthCiv inviata: https://github.com/earthciv/earthciv/issues/49.
+- Resta il post LinkedIn (solo LinkedIn, niente X), previsto il 28/11: serve l'ok di Marco.
 
 ## Revisione esterna (27/11, sera)
 

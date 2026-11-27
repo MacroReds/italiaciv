@@ -2,9 +2,13 @@
 
 ## Adesso
 
-- [ ] **Fase 6, da fare con l'ok di Marco**: revisione dati fatta (`docs/italiaciv_Revisione_v1.md`, decisioni confermate il 27/11); restano repo pubblico,
-      deploy Vercel + sottodominio, richiesta EarthCiv, post LinkedIn (bozze e trailer in
-      `Mio VENTURE BOTTEGA/03_Marketing/LinkedIn/01_Posts_Marco/2026-11/`).
+- [x] Repo pubblico (MacroReds/italiaciv) e deploy Vercel su italiaciv.marcoreds.com (27/11).
+- [x] Richiesta EarthCiv inviata il 27/11: https://github.com/earthciv/earthciv/issues/49 (seguire la risposta).
+- [ ] Post LinkedIn (Marco, poi pagina VB), previsto il 28/11: **solo con l'ok di Marco**. Niente X né thread di
+      Karpathy (Marco non usa X). Bozze v2 e
+      trailer v2 in `Mio VENTURE BOTTEGA/03_Marketing/LinkedIn/01_Posts_Marco/2026-11/`.
+- [ ] Ogni modifica al sito va rideployata a mano: `cd web && vercel --prod` (il progetto non è collegato a GitHub). Un dominio
+      aggiunto dopo l'ultimo deploy si aggancia solo al deploy successivo: senza, niente certificato HTTPS.
 
 ## Prossimi
 

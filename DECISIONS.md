@@ -46,3 +46,12 @@ istat.it chiude la catena su HARICA 2021, presente nel portachiavi di macOS ma n
 `/etc/ssl/cert.pem`, che è il file letto da Python. Invece di chiedere un `export` a ogni sessione,
 `fetch.py` costruisce `.certs/roots.pem` dalle radici di sistema e lo usa; un `SSL_CERT_FILE` già
 impostato vince.
+
+### 2026-11-27 · Pubblicazione: profilo personale, storia nuova, marcoreds.com
+
+Repo su MacroReds e non sull'org Venture-Bottega, coerente con il copyright a nome di Marco Rossi. Storia
+ripartita da un commit pulito perché i commit di lavoro citavano prodotti DotLink e note riservate; la vecchia
+resta nel ramo locale `storia-locale`, mai pushato. Indirizzo italiaciv.marcoreds.com invece di
+italiaciv.dotlink.ai: è un progetto personale, non un prodotto DotLink. Basta un record A su GoDaddy, i
+nameserver restano dove sono per non spegnere marcoreds.com su Lovable. Deploy da CLI su Vercel Hobby (€0,
+uso non commerciale), senza collegamento Git: si pubblica solo quando lo decide Marco.
