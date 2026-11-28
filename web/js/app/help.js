@@ -42,7 +42,7 @@ export function initHelp() {
       Il link nella barra degli indirizzi riapre sempre questa vista esatta.</p>
     <p class="help-foot">italiaciv è un progetto di <a href="https://marcoreds.com/?utm_source=italiaciv" target="_blank" rel="noopener"><b>Marco Rossi</b></a> (Venture Bottega). È un port italiano di
       <a href="https://karpathy.ai/usaciv/" target="_blank" rel="noopener">usaciv</a> di Andrej Karpathy (licenza MIT),
-      di cui riprende l'idea e il codice. Non è affiliato né approvato da alcun editore di videogiochi.</p>`;
+      di cui riprende l'idea e il codice. Il codice è aperto su <a href="https://github.com/MacroReds/italiaciv" target="_blank" rel="noopener">GitHub</a>. Non è affiliato né approvato da alcun editore di videogiochi.</p>`;
 
   const close = () => {
     if (modal.hidden) return;

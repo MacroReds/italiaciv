@@ -55,7 +55,7 @@ export function initPedia(data) {
       <h4>Crediti</h4>
       <p>italiaciv è un progetto di <a href="https://marcoreds.com/?utm_source=italiaciv" target="_blank" rel="noopener"><b>Marco Rossi</b></a> (Venture Bottega). È un port italiano di
       <a href="https://karpathy.ai/usaciv/" target="_blank" rel="noopener">usaciv</a> di Andrej Karpathy (licenza MIT).
-      Non è affiliato né approvato da alcun editore di videogiochi.</p>`,
+      Il codice è aperto su <a href="https://github.com/MacroReds/italiaciv" target="_blank" rel="noopener">GitHub</a>. Non è affiliato né approvato da alcun editore di videogiochi.</p>`,
     Yields: () => `
       ${h2("y-production", "⚙️", PAGE_LABEL.Yields)}
       <p>Le rese dei giochi di civiltà, tradotte in misure reali. Le rese basate sul lavoro contano gli occupati di un
