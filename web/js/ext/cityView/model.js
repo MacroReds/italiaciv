@@ -37,7 +37,8 @@ export const LAND = [
 ];
 
 const sum = (o) => Object.values(o || {}).reduce((a, v) => a + (Number.isFinite(v) ? v : 0), 0);
-const HEX_AREA = (R) => (3 * Math.sqrt(3) / 2) * R * R; // km² of one hex
+// km² of one hex. R is in map units; italiaciv's world.json projection.scale says how many per km (8.33: R 25 = 3 km).
+const HEX_AREA = (R, perKm = 1) => (3 * Math.sqrt(3) / 2) * (R / perKm) ** 2;
 
 /** Industries by jobs (ISTAT, where residents work) with location quotients vs the nation. */
 export function jobIndustries(city, nation) {
@@ -141,7 +142,7 @@ export function buildModel(app, city) {
 
   // Per-hex tile yields.
   const density = lenses?.lenses?.find((l) => l.id === "density");
-  const area = HEX_AREA(grid.R);
+  const area = HEX_AREA(grid.R, w.raw?.projection?.scale || 1);
   const tiles = footprint.map((cell) => {
     const d = density?.values?.[cell];
     return {
