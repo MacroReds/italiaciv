@@ -321,7 +321,7 @@ function paintTab(ctx, ox, oy, W, badge) {
 /**
  * Paint one banner with its upper-left plate corner at (ox, oy). W = plate width, H = total height (both tiers).
  */
-function paintBanner(ctx, ox, oy, W, m, L, col, { selected, showYields, ptr = null, badge = null }) {
+function paintBanner(ctx, ox, oy, W, m, L, col, { selected, showYields, ptr = null, badge = null, below = false }) {
   const NH = L.h;
   if (badge) paintTab(ctx, ox, oy, W, badge); // first: the plate covers its foot
   const metal = selected ? GOLD : BRONZE;
@@ -353,14 +353,15 @@ function paintBanner(ctx, ox, oy, W, m, L, col, { selected, showYields, ptr = nu
     ctx.restore();
   }
 
-  // pointer down to the city
+  // pointer down to the city (up to it, for a plate placed below its city)
   const pcx = ox + (ptr == null ? W / 2 : ptr);
+  const pBase = below ? oy + 1 : bottom - 1, tip = below ? oy - POINTER : bottom + POINTER;
   ctx.beginPath();
-  ctx.moveTo(pcx - 4.5, bottom - 1);
-  ctx.lineTo(pcx + 4.5, bottom - 1);
-  ctx.lineTo(pcx, bottom + POINTER);
+  ctx.moveTo(pcx - 4.5, pBase);
+  ctx.lineTo(pcx + 4.5, pBase);
+  ctx.lineTo(pcx, tip);
   ctx.closePath();
-  ctx.fillStyle = vGrad(ctx, bottom - 1, bottom + POINTER, [metal[1], metal[2]]);
+  ctx.fillStyle = vGrad(ctx, Math.min(pBase, tip), Math.max(pBase, tip), [metal[1], metal[2]]);
   ctx.fill();
   ctx.lineWidth = 0.8;
   ctx.strokeStyle = INK;
@@ -557,9 +558,10 @@ function badgeFor(badges, city) {
   return { label: b.label, color: b.color, rgb };
 }
 
-/** Population floor for a hex radius in screen px: national view shows the big metros, close zoom everything. */
+/** Population floor for a hex radius in screen px: national view shows the big metros, close zoom everything.
+ *  Italy: the floors are provinces, not US metros (only 4 provinces pass 2 mln, 47 pass 400k); collisions thin the rest. */
 function popFloor(Rpx) {
-  return Rpx < 5 ? 2e6 : Rpx < 8 ? 7e5 : Rpx < 14 ? 2.5e5 : Rpx < 24 ? 1.5e5 : Rpx < 40 ? 1e5 : Rpx < 70 ? 4e4 : 0;
+  return Rpx < 5 ? 4e5 : Rpx < 8 ? 2.5e5 : Rpx < 14 ? 2.5e5 : Rpx < 24 ? 1.5e5 : Rpx < 40 ? 1e5 : Rpx < 70 ? 4e4 : 0;
 }
 
 /**
@@ -640,6 +642,29 @@ export function drawBanners(ctx, cam, w, state, yields, nation = state.nation) {
       tiered = false; // no room for the yield row: try the one-line plate
       layout();
     }
+    // Still blocked: slide the plate sideways so the city sits under one of its ends (the pointer follows),
+    // e.g. Torino beside Milano. Only within the plate bounds.
+    if (blocked(rect)) {
+      const x0 = x, ptr0 = ptr;
+      for (const p of [width - 12, 12]) {
+        const nx = Math.round(sx - p);
+        if (nx < bx0 + EDGE || nx + width > bx1 - EDGE) continue;
+        x = nx; ptr = p;
+        rect = { ...rect, x: x - GAP_X };
+        if (!blocked(rect)) break;
+      }
+      if (blocked(rect)) { x = x0; ptr = ptr0; }
+    }
+    // Still blocked: the one-line plate below the city, pointer up (e.g. Torino under Milano's plate).
+    let below = false;
+    if (blocked(rect) && !tiered) {
+      const y0 = y, x0 = x, ptr0 = ptr;
+      x = Math.round(sx - width / 2); ptr = null;
+      y = Math.round(sy + Math.max(6, Rpx * 0.55) + POINTER);
+      rect = { x: x - GAP_X, y: y - POINTER - GAP_Y, w: width + 2 * GAP_X, h: height + POINTER + 2 * GAP_Y };
+      if (blocked(rect) || x < bx0 + EDGE || x + width > bx1 - EDGE) { x = x0; y = y0; ptr = ptr0; }
+      else below = true;
+    }
     if (blocked(rect)) continue;
     placed.push(rect);
     const onScreen = x + width > 0 && x < cam.w && y + height > 0 && y < cam.h;
@@ -653,8 +678,8 @@ export function drawBanners(ctx, cam, w, state, yields, nation = state.nation) {
     const dimmed = !selected && w.dim && w.dim[city.cell];
     const alpha = Math.min(focused || city === hov ? 1 : FOCUS_FADE, dimmed ? 0.5 : 1);
     const badge = tab ? badge0 : null;
-    const flags = { selected, showYields: tiered, ptr, badge };
-    const key = `${city.id}|${L.name}|${tiered ? 1 : 0}|${selected ? 1 : 0}|${scale}|${col.join(",")}|${width}|${ptr ?? ""}|${badge ? `${badge.label}|${badge.color}` : ""}`;
+    const flags = { selected, showYields: tiered, ptr, badge, below };
+    const key = `${city.id}|${L.name}|${tiered ? 1 : 0}|${selected ? 1 : 0}|${scale}|${col.join(",")}|${width}|${ptr ?? ""}|${below ? "b" : ""}|${badge ? `${badge.label}|${badge.color}` : ""}`;
     const sp = bannerSprite(key, m, L, col, width, height, scale, flags);
     if (alpha < 1) ctx.globalAlpha = alpha;
     if (sp) {
