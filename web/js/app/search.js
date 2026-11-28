@@ -1,4 +1,4 @@
-// Ricerca nella barra in alto su città e regioni: prima i prefissi, poi i prefissi di parola, poi le sottostringhe; a parità, per popolazione.
+// Ricerca nella barra in alto su città, regioni e comuni (questi caricati a parte, vedi addComuni): prima i prefissi, poi i prefissi di parola, poi le sottostringhe; a parità, per popolazione.
 import { esc, popShort } from "../format.js";
 import { icon } from "../ui/icon.js";
 
@@ -14,7 +14,7 @@ export function initSearch(opts) {
   if (!input || !box) return { focus() {}, close() {}, get isOpen() { return false; } };
   // Il testo completo entra solo nel campo largo; quelli stretti dicono solo "Cerca".
   const narrow = matchMedia("(max-width: 1120px)");
-  const setPlaceholder = () => (input.placeholder = narrow.matches ? "Cerca" : "Cerca città e regioni");
+  const setPlaceholder = () => (input.placeholder = narrow.matches ? "Cerca" : "Cerca città, regioni, comuni");
   setPlaceholder();
   narrow.addEventListener?.("change", setPlaceholder);
 
@@ -35,6 +35,7 @@ export function initSearch(opts) {
   function score(e, q) {
     if (e.abbr && e.abbr === q) return 0;
     if (e.n.startsWith(q)) return e.n === q ? 0 : 1;
+    if (e.kind === "comune") return (" " + e.n).includes(" " + q) ? 2 : e.n.includes(q) ? 4 : -1; // niente ricerca su sigle e province
     if ((" " + e.n).includes(" " + q)) return 2;
     if ((" " + e.full).includes(" " + q)) return 3;
     if (e.n.includes(q)) return 4;
@@ -50,7 +51,8 @@ export function initSearch(opts) {
       const s = score(e, q);
       if (s >= 0) out.push([s, e]);
     }
-    out.sort((a, b) => a[0] - b[0] || b[1].pop - a[1].pop);
+    // A parità: prima città e regioni, poi i comuni; dentro ciascun gruppo per popolazione.
+    out.sort((a, b) => a[0] - b[0] || (a[1].kind === "comune") - (b[1].kind === "comune") || b[1].pop - a[1].pop);
     return out.slice(0, MAX).map((x) => x[1]);
   }
 
@@ -64,7 +66,7 @@ export function initSearch(opts) {
 
   function render() {
     if (!results.length) {
-      box.innerHTML = input.value.trim() ? `<div class="sr-empty">Nessuna città o regione corrisponde a “${esc(input.value.trim())}”</div>` : "";
+      box.innerHTML = input.value.trim() ? `<div class="sr-empty">Nessuna città, regione o comune corrisponde a “${esc(input.value.trim())}”</div>` : "";
       box.hidden = !input.value.trim();
       input.setAttribute("aria-expanded", String(!box.hidden));
       input.removeAttribute("aria-activedescendant");
@@ -73,7 +75,7 @@ export function initSearch(opts) {
     }
     box.innerHTML = results
       .map((e, i) => `<div class="sr-item ${i === sel ? "sel" : ""}" role="option" id="sr-${i}" aria-selected="${i === sel}" data-i="${i}">
-        <span class="sr-ic">${e.kind === "state" ? icon("terrain", "🗺️", { size: 16 }) : icon("pop", "🏙️", { size: 16 })}</span>
+        <span class="sr-ic">${e.kind === "state" ? icon("terrain", "🗺️", { size: 16 }) : e.kind === "comune" ? icon("pop", "🏘️", { size: 13 }) : icon("pop", "🏙️", { size: 16 })}</span>
         <span class="sr-main"><b>${esc(e.label)}</b><span class="sr-sub">${esc(e.sub)}</span></span>
         <span class="sr-pop">${e.pop ? popShort(e.pop) : ""}</span></div>`)
       .join("");
@@ -90,7 +92,7 @@ export function initSearch(opts) {
     close();
     input.value = "";
     input.blur();
-    opts.onPick(e.kind === "city" ? { kind: "city", city: e.city } : { kind: "state", index: e.index });
+    opts.onPick(e.kind === "city" ? { kind: "city", city: e.city } : e.kind === "comune" ? { kind: "comune", index: e.index } : { kind: "state", index: e.index });
   }
 
   function close() {
@@ -150,7 +152,18 @@ export function initSearch(opts) {
   });
   window.addEventListener("resize", () => !box.hidden && position());
 
+  // I comuni arrivano dopo (counties.json è grande): list = [{index, name, sub, pop}].
+  function addComuni(list) {
+    for (const c of list) entries.push({ kind: "comune", index: c.index, name: c.name, n: norm(c.name), full: "", abbr: "", pop: c.pop || 0, sub: c.sub, label: c.name });
+    if (document.activeElement === input && input.value.trim()) {
+      results = query(input.value);
+      sel = results.length ? 0 : -1;
+      render();
+    }
+  }
+
   return {
+    addComuni,
     focus() {
       input.focus();
       input.select();

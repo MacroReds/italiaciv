@@ -7,6 +7,7 @@ import { showCellTooltip, showCityTooltip, showHtmlTooltip, hideTooltip } from "
 import { initLensDock, formatLensValue, lensValueAt } from "./ui/lenses.js";
 import { openCityPanel, closeCityPanel } from "./ui/cityPanel.js";
 import { openStatePanel } from "./ui/statePanel.js";
+import { openComunePanel } from "./ui/comunePanel.js";
 import { installSheetSwipe } from "./ui/infoPanel.js";
 import { initPedia } from "./ui/pedia.js";
 import { initYieldReports } from "./ui/yieldReport.js";
@@ -550,8 +551,64 @@ async function main() {
     onCity: (city) => selectCity(city, { fly: true }),
   });
 
+  // --- comuni (dalla ricerca) ---------------------------------------------------------------------------------------
+  // counties.json si carica solo quando serve. Un comune più piccolo di un esagono non possiede tessere: lo si mostra
+  // sull'esagono più vicino al suo centro (colonna `cell`).
+  let comuni = null, comuneHL = null;
+  function loadComuni() {
+    if (comuni) return comuni.ready;
+    comuni = { ready: app.loadCounties().then((c) => {
+      if (!c) return null;
+      const col = Object.fromEntries(c.columns.map((k, j) => [k, j]));
+      const owned = new Set();
+      for (const k of w.raw.county) if (k >= 0) owned.add(k);
+      const worldIdx = new Map((w.raw.counties || []).map((x, k) => [x.geoid, k]));
+      const stateByAbbr = new Map(w.raw.states.map((x, k) => [x.abbr, k]));
+      const cityOf = new Map(cities.map((x) => [x.id, x]));
+      Object.assign(comuni, { c, col, owned, worldIdx, stateByAbbr });
+      search.addComuni(c.rows.map((r, index) => {
+        const city = cityOf.get(r[col.cbsa]);
+        const reg = w.raw.states[stateByAbbr.get(r[col.state])]?.name;
+        return { index, name: r[col.name], pop: r[col.population], sub: ["Comune", city?.sigla || city?.name, reg].filter(Boolean).join(" · ") };
+      }));
+      return comuni;
+    }).catch((err) => { console.warn("comuni non caricati", err); return null; }) };
+    return comuni.ready;
+  }
+  function clearComuneHL() {
+    if (comuneHL && state.highlight === comuneHL) { state.highlight = null; invalidateHighlight(); }
+    comuneHL = null;
+  }
+  async function selectComune(index) {
+    const cm = await loadComuni();
+    const r = cm?.c.rows[index];
+    if (!r) return;
+    const row = Object.fromEntries(cm.c.columns.map((k, j) => [k, r[j]]));
+    state.selectedCity = null;
+    state.selectedState = null;
+    clearComuneHL();
+    // Prima la scheda, poi il volo: l'area visibile (visibleArea) tiene conto del pannello aperto.
+    openComunePanel(row, {
+      ...panelCtx(),
+      vintage: cm.c.vintage,
+      ownsHex: cm.owned.has(cm.worldIdx.get(row.geoid)),
+      stateIdx: cm.stateByAbbr.get(row.state) ?? -1,
+      onClose: () => clearSelection(),
+    });
+    const cell = row.cell;
+    if (cell != null && cell >= 0) {
+      comuneHL = { cells: new Set([cell]) };
+      state.highlight = comuneHL;
+      invalidateHighlight();
+      flyToVisible(w.grid.cx(cell), w.grid.cy(cell), Math.min(cam.maxScale, Math.max(cam.scale, 1.6)));
+    }
+    announce(`${row.name} selezionato.`);
+    afterSelect();
+  }
+
   function selectCity(city, { fly = true } = {}) {
     if (!city) return clearSelection();
+    clearComuneHL();
     state.selectedCity = city;
     state.selectedState = null;
     app.panels.city(city, panelCtx());
@@ -562,6 +619,7 @@ async function main() {
 
   function selectState(idx, { fly = false } = {}) {
     if (idx == null || !w.raw.states[idx]) return clearSelection();
+    clearComuneHL();
     state.selectedCity = null;
     state.selectedState = idx;
     app.panels.state(idx, panelCtx());
@@ -571,7 +629,8 @@ async function main() {
   }
 
   function clearSelection() {
-    const had = state.selectedCity || state.selectedState != null;
+    const had = state.selectedCity || state.selectedState != null || comuneHL;
+    clearComuneHL();
     state.selectedCity = null;
     state.selectedState = null;
     app.panels.close();
@@ -675,9 +734,15 @@ async function main() {
     states: w.raw.states.map((s, i) => ({ name: states?.[i]?.name || s.name, abbr: s.abbr, population: states?.[i]?.population })),
     onPick(r) {
       if (r.kind === "city") selectCity(r.city, { fly: true });
+      else if (r.kind === "comune") selectComune(r.index);
       else selectState(r.index, { fly: true });
     },
   });
+  // I comuni (counties.json, ~1 MB) si scaricano al primo uso della ricerca, non all'avvio.
+  // Anche su "input": se il campo aveva già il fuoco prima che l'app fosse pronta, "focus" non scatta più.
+  const searchInput = document.getElementById("search-input");
+  for (const ev of ["focus", "input"]) searchInput?.addEventListener(ev, () => loadComuni());
+  if (document.activeElement === searchInput) loadComuni();
 
   const toastEl = document.getElementById("toast");
   let toastTimer = 0;

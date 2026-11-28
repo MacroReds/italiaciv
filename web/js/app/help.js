@@ -15,7 +15,7 @@ const ROWS = [
   ["Esplorare", [
     [["Clic su una città"], "Apre la schermata della città"],
     [["Clic sul territorio"], "Apre quella regione"],
-    [["/", `${MOD} K`], "Cerca città e regioni"],
+    [["/", `${MOD} K`], "Cerca città, regioni e comuni"],
     [["L", "Shift L"], "Lente successiva / precedente"],
     [["Legenda"], "Passa il mouse o trascina sulla scala per mostrare solo quell'intervallo"],
     [["R"], "Mostra o nascondi le risorse"],
