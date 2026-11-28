@@ -7,7 +7,7 @@ import { section, tiles, segmented, mapPicker, frameBtn, sourcesHtml, topBy } fr
 import { rowsHighlight } from "../core/data.js";
 import { growthLens } from "../core/lenses.js";
 
-const METRO_MIN = 250000;
+const METRO_MIN = 100000; // Italy: 106 of 107 provinces (usaciv: 250k US metros)
 
 export function mount(ctx) {
   const { app, data, el, link } = ctx;
@@ -31,7 +31,7 @@ export function mount(ctx) {
     value: "growth",
     options: [
       { value: "growth", label: "Crescita", lens: () => growthLens(data, gLevel) },
-      ...(counties ? [lensOpt("density", "Densità", "density"), lensOpt("age", "Età", "age"), lensOpt("foreign_born", "Nati all'estero", "foreign_born")] : []),
+      ...(counties ? [lensOpt("density", "Densità", "density"), lensOpt("age", "Età", "age"), lensOpt("foreign_born", "Stranieri", "foreign_born")] : []),
       { value: "terrain", label: "Rilievo", lens: () => null },
     ],
   });
@@ -112,11 +112,11 @@ export function mount(ctx) {
   drawHist();
 
   // --- age and foreign-born -------------------------------------------------------------------------------------
-  const aBody = section(el, { title: "Età e immigrazione", note: "Ogni punto è un comune: età mediana in orizzontale, quota di nati all'estero in verticale, dimensione = popolazione, colore = densità. Trascina un rettangolo per selezionare dei comuni: si illuminano sulla mappa. Passa sulla mappa per trovare un comune qui." });
+  const aBody = section(el, { title: "Età e immigrazione", note: "Ogni punto è un comune: età mediana in orizzontale, quota di stranieri (cittadinanza) in verticale, dimensione = popolazione, colore = densità. Trascina un rettangolo per selezionare dei comuni: si illuminano sulla mappa. Passa sulla mappa per trovare un comune qui." });
   const aCtl = document.createElement("div");
   aCtl.className = "adv-row";
   aBody.appendChild(aCtl);
-  aCtl.innerHTML = `<span class="adv-note">Colora la mappa per</span><button type="button" class="adv-mini" data-map="age">età mediana</button><button type="button" class="adv-mini" data-map="foreign_born">nati all'estero</button>`;
+  aCtl.innerHTML = `<span class="adv-note">Colora la mappa per</span><button type="button" class="adv-mini" data-map="age">età mediana</button><button type="button" class="adv-mini" data-map="foreign_born">stranieri</button>`;
   aCtl.addEventListener("click", (e) => { const v = e.target.closest("[data-map]")?.dataset.map; if (v) picker.set(v); });
   const dDom = robustDomain(counties.rows.map((r) => r.v.density), 0.02, true) || [1, 2000];
   const dColor = colorScale({ type: "seq", domain: dDom, log: true, ramp: RAMPS.heat });
@@ -125,7 +125,7 @@ export function mount(ctx) {
     height: 310,
     points: counties.rows.map((r) => ({ key: r.key, x: r.v.median_age, y: r.v.foreign_born, s: r.v.population, c: r.v.density, label: r.name, sub: r.sub, row: r })),
     x: { label: "Età mediana", fmt: (v) => String(+v.toFixed(0)) },
-    y: { label: "Nati all'estero", fmt: (v) => fmtShort("pct", v) },
+    y: { label: "Stranieri", fmt: (v) => fmtShort("pct", v) },
     size: { label: "Popolazione", fmt: count3, max: 14, min: 1.4 },
     color: (c) => dColor(c), colorLabel: "Densità", colorFmt: (v) => `${fmtValue("float", v)} /km²`,
     labels: big,

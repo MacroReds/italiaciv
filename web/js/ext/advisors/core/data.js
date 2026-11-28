@@ -8,6 +8,7 @@
 import { fin, ratio } from "./util.js";
 import { frameBox } from "./frame.js";
 import { fx } from "../../../format.js";
+import { jobsTotal } from "../../../jobs.js";
 
 const COUNTY_LENS = {
   density: "density", income: "income", home_value: "home", poverty: "poverty", median_age: "age", foreign_born: "foreign_born",
@@ -23,14 +24,15 @@ const ROLLUP = ["density", "poverty", "median_age", "foreign_born", "bachelors",
 const US_SOURCE = {
   acs_1yr: "istat_popolazione", acs_5yr: "istat_popolazione", pep_population: "istat_popolazione",
   census_gazetteer: "istat_confini", cbsa_delineation: "istat_confini", bea_gdp: "istat_conti_territoriali",
-  nlcd: "worldcover", bls_qcew: "istat_asia",
+  nlcd: "worldcover", bls_qcew: "istat_asia", eia_860m: "osm_centrali",
 };
 // Rolled-up means that only approximate the area's true value (a median, a mean of rates or of an index).
 const APPROX = new Set(["median_age", "commute", "faith", "amenities", "poverty"]);
 // County counts summed to states and metros, with their share recomputed from the implied denominators
 // (count ÷ share = the county's base population), so the area's share is exact, not a mean of county shares.
 const SUMS = [["veterans", "veterans_pct"], ["armed_forces", "armed_forces_pct"]];
-const LAND_KEYS = ["forest", "crop", "pasture", "grass", "shrub", "wetland", "developed"];
+// No "pasture": ESA WorldCover has no pasture class (it is 0 everywhere in world.json); grassland goes to "grass".
+const LAND_KEYS = ["forest", "crop", "grass", "shrub", "wetland", "developed"];
 export const LAND_LABEL = {
   forest: "Boschi", crop: "Coltivi", pasture: "Prati e pascoli", grass: "Praterie", shrub: "Arbusteti e aree aride", wetland: "Zone umide", developed: "Costruito",
 };
@@ -85,7 +87,7 @@ export function buildData(app) {
     F("rent_burden", "Affitto ÷ reddito", "pct", { unit: "affitto mediano × 12 ÷ reddito mediano", higher_is: "bad", source: src, group: "Benessere", description: "Affitto mediano × 12 ÷ reddito mediano (un rapporto tra mediane, non la quota di inquilini in difficoltà)." }),
     F("unemployment", "Disoccupazione (censimento)", "pct", { unit: "disoccupati ÷ forze di lavoro", higher_is: "bad", source: "istat_lavoro", group: "Benessere", description: `${nation.unemployment_note?.text || "Censimento permanente ISTAT."}${Number.isFinite(nation.unemployment_note?.lfs_rate) ? ` Indagine sulle forze di lavoro ${nation.unemployment_note.lfs_year}: ${(nation.unemployment_note.lfs_rate * 100).toFixed(1).replace(".", ",")}%.` : ""}` }),
     F("employed", "Occupati", "int", { unit: "residenti occupati", source: src, description: `Residenti occupati, dove vivono (${vintage}).` }),
-    ...(nation.yields || []).filter((y) => y.unit !== "usd").map((y) => F(`y_${y.key}`, `${y.label}: addetti`, "int", { unit: "addetti", source: src, group: "Rese", description: y.description })),
+    ...(nation.yields || []).filter((y) => !["usd", "eur"].includes(y.unit)).map((y) => F(`y_${y.key}`, `${y.label}: addetti`, "int", { unit: "addetti", source: src, group: "Rese", description: y.description })),
   ];
   const rollupFields = () => counties ? [...ROLLUP.map((k) => {
     const f = counties.fields.find((x) => x.key === k);
@@ -173,7 +175,8 @@ export function buildData(app) {
     rent_burden: o.rent_burden ?? null,
     unemployment: o.unemployment ?? null,
     employed: o.employed ?? null,
-    ...Object.fromEntries((nation.yields || []).filter((y) => y.unit !== "usd").map((y) => [`y_${y.key}`, o.yields?.[y.key] ?? null])),
+    jobs_total: jobsTotal(o), // denominatore delle quote di addetti (vedi jobs.js)
+    ...Object.fromEntries((nation.yields || []).filter((y) => !["usd", "eur"].includes(y.unit)).map((y) => [`y_${y.key}`, o.yields?.[y.key] ?? null])),
   });
 
   // --- resources by place ---------------------------------------------------------------------------------------

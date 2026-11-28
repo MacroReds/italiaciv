@@ -7,9 +7,10 @@ import { compact, euros as dollars, esc, fx, int, money, pct } from "../format.j
 import { hasIcon } from "../icons.js";
 import { icon, glyph } from "./icon.js";
 import { DISTRICT_ICON } from "./infoPanel.js";
+import { jobsTotal } from "../jobs.js";
 
-export const METRO_MIN = 250000; // metros in growth / specialisation / per-person rankings
-export const BIG_METRO_MIN = 500000; // metros in the unemployment rankings
+export const METRO_MIN = 100000; // provinces in growth / specialisation / per-person rankings (Italy: 106 of 107; usaciv had 250k for US metros)
+export const BIG_METRO_MIN = 250000; // provinces in the unemployment rankings (79 of 107; usaciv had 500k)
 const TOP = 8;
 const GDP_ROWS = 8; // industries shown before "Show all"
 // Una lente collegata per alcuni rapporti (solo se lenses.json la contiene). Sono misure affini, non il totale
@@ -254,8 +255,13 @@ function reportGold(rep, nation, n, st, metros) {
 
 function reportJobs(rep, def, nation, n, st, metros) {
   const key = def.key;
-  const nShare = ratio(rep.total, n.employed);
-  if (nShare != null) rep.context.push(`${pct(nShare)} dei ${compact(n.employed)} occupati`);
+  // Agricoltura (cibo): occupati dove abitano, quindi sugli occupati residenti. Gli altri: addetti delle imprese dove
+  // lavorano, quindi sul totale dei posti di lavoro (vedi jobs.js).
+  const byHome = (def.yield?.industries || []).includes("agriculture");
+  const denom = (o) => (byHome ? o.employed : jobsTotal(o));
+  const word = byHome ? "occupati" : "addetti";
+  const nShare = ratio(rep.total, denom(n));
+  if (nShare != null) rep.context.push(`${pct(nShare)} dei ${compact(denom(n))} ${word}`);
   const per1k = ratio(rep.total, n.population);
   if (per1k != null) rep.context.push(`${Math.round(per1k * 1000)} ogni 1.000 residenti`);
 
@@ -274,9 +280,9 @@ function reportJobs(rep, def, nation, n, st, metros) {
       const v = n.jobs?.[k];
       if (!fin(v)) return null;
       const { label, full } = industryLabel(nation, k);
-      const s = ratio(v, n.employed);
+      const s = ratio(v, denom(n));
       const g = n.gdp_by_industry?.[k];
-      const sub = [s != null ? `${pct(s)} di tutti gli occupati` : "", fin(g) ? `valore aggiunto ${money(g)}` : ""].filter(Boolean).join(" · ");
+      const sub = [s != null ? `${pct(s)} di tutti gli ${word}` : "", fin(g) ? `valore aggiunto ${money(g)}` : ""].filter(Boolean).join(" · ");
       return { label, full, iconId: industryIcon(k), emoji: DISTRICT_ICON[k] || "•", value: v, text: compact(v), sub };
     })
     .filter(Boolean)
@@ -284,10 +290,10 @@ function reportJobs(rep, def, nation, n, st, metros) {
   if (rows.length) rep.breakdown = { title: "Occupati per settore", note: "Persone occupate, secondo la fonte indicata sopra.", groups: [{ rows }] };
 
   const y = (o) => o.yields?.[key];
-  const lq = (o) => (nShare ? ratio(ratio(y(o), o.employed), nShare) : null);
+  const lq = (o) => (nShare ? ratio(ratio(y(o), denom(o)), nShare) : null);
   const shareSub = (o) => {
-    const s = ratio(y(o), o.employed);
-    return s != null ? `${pct(s)} degli occupati` : "";
+    const s = ratio(y(o), denom(o));
+    return s != null ? `${pct(s)} degli ${word}` : "";
   };
   const fmtLq = (v) => `×${fx(v, 2)}`;
   const exactLq = (v) => `×${fx(v, 3)}`;

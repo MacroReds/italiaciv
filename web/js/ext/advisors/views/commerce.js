@@ -31,7 +31,7 @@ export async function mount(ctx) {
   el.insertAdjacentHTML("beforeend", tiles([
     { label: "Merci interne", value: fin(nm.domestic) ? money(nm.domestic * MUSD) : "–", sub: `${esc(trade?.vintage || "")} · a valore` },
     { label: "Porto più attivo", value: topPort ? `${count3(topPort.tons)} t` : "–", sub: topPort ? topPort.name : "" },
-    { label: "Aeroporto più attivo", value: topAir ? count3(topAir.enplanements) : "–", sub: topAir ? `${topAir.id} passeggeri imbarcati ${topAir.year}` : "" },
+    { label: "Aeroporto più attivo", value: topAir ? count3(topAir.enplanements) : "–", sub: topAir ? `${topAir.id} · passeggeri ${topAir.year}` : "" },
   ]) + (trade ? `<p class="adv-callout">I valori delle merci sono stime di modello, in euro correnti: quello che si sposta tra luoghi, non quello che ogni luogo produce. Importazioni (${money(nm.import * MUSD)}) ed esportazioni (${money(nm.export * MUSD)}) sono contate a parte.</p>` : ""));
 
   // --- trade routes ---------------------------------------------------------------------------------------------
@@ -259,22 +259,22 @@ export async function mount(ctx) {
   let portBars = null, airBars = null, portBubbles = null, airBubbles = null;
   if (infra) {
     const v = infra.vintage || {};
-    const pBody = section(el, { title: "Porti", kicker: esc(v.ports || ""), note: `${esc(infra.rules?.ports || "")} Le barre dividono il tonnellaggio di ogni porto in interno, importazioni ed esportazioni.` });
+    const pBody = section(el, { title: "Porti", kicker: esc(v.ports || ""), note: "I porti del rilevamento ISTAT sul trasporto marittimo, ordinati per merci movimentate. Le barre dividono le merci di ogni porto in imbarcate e sbarcate: per porto l'ISTAT non distingue interno, importazioni ed esportazioni." });
     const ports = (infra.ports || []).map((p) => ({ ...p, key: `p${p.id}` }));
-    const PK = [{ key: "domestic", label: "Interno", color: "#8fcbb8" }, { key: "imports", label: "Importazioni", color: "#4f9ad6" }, { key: "exports", label: "Esportazioni", color: "#d9a457" }];
+    const PK = [{ key: "loaded_t", label: "Imbarcate", color: "#d9a457" }, { key: "unloaded_t", label: "Sbarcate", color: "#4f9ad6" }];
     const portHover = (p) => {
       link.hover(p ? { cells: new Set(p.cell != null ? [p.cell] : []), label: p.name } : null);
       portBubbles?.setHot(p ? p.key : null);
     };
     portBars = stackedBars(pBody, {
-      rows: ports.slice(0, 15).map((p) => ({ key: p.key, label: p.name, sub: p.state, parts: { domestic: p.domestic, imports: p.imports, exports: p.exports }, total: p.tons, text: `${count3(p.tons)} t` })),
+      rows: ports.slice(0, 15).map((p) => ({ key: p.key, label: p.name, sub: p.state, parts: { loaded_t: p.loaded_t, unloaded_t: p.unloaded_t }, total: p.tons, text: `${count3(p.tons)} t` })),
       keys: PK, fmt: (x) => `${count3(x)} t`, ariaLabel: "Porti più attivi per tonnellaggio",
       onHover: (x) => portHover(x ? ports.find((p) => p.key === x.row.key) : null),
       onClick: (x) => flyTo(ports.find((p) => p.key === x.row.key)),
     });
     pBody.insertAdjacentHTML("beforeend", swatchLegend(PK) + `<p class="adv-note">Primi 15 su ${int(ports.length)} porti principali (tonnellate).</p>`);
 
-    const aBody = section(el, { title: "Aeroporti", kicker: esc(v.airports || ""), note: esc(infra.rules?.airports || "") });
+    const aBody = section(el, { title: "Aeroporti", kicker: esc(v.airports || ""), note: "Gli aeroporti del rilevamento ISTAT sul trasporto aereo: passeggeri (arrivi più partenze) e merci e posta in tonnellate." });
     const airports = (infra.airports || []).map((a) => ({ ...a, key: `a${a.id}` }));
     let aMode = "pax";
     const aHost = mk("div");
@@ -286,7 +286,7 @@ export async function mount(ctx) {
     };
     function drawAir() {
       aHost.innerHTML = "";
-      const k = aMode === "pax" ? "enplanements" : "cargo_lbs";
+      const k = aMode === "pax" ? "enplanements" : "cargo_t";
       const list = airports.filter((a) => fin(a[k])).sort((a, b) => b[k] - a[k]).slice(0, 15);
       airBars = barList(aHost, {
         rank: true, ariaLabel: aMode === "pax" ? "Aeroporti più attivi per passeggeri" : "Aeroporti più attivi per merci",
@@ -294,7 +294,7 @@ export async function mount(ctx) {
           const ch = aMode === "pax" && fin(a.enplanements_prev) && a.enplanements_prev > 0 ? a.enplanements / a.enplanements_prev - 1 : null;
           return {
             key: a.key, label: `${a.id} ${a.city || a.name}`, full: a.name, value: a[k],
-            text: aMode === "pax" ? count3(a[k]) : `${count3(a[k] * 0.000453592)} t`,
+            text: aMode === "pax" ? count3(a[k]) : `${count3(a[k])} t`,
             sub: aMode === "pax" ? (fin(ch) ? `${signedPct(ch)} sul ${a.year - 1}` : "") : `${a.state}`,
             tone: fin(ch) ? (ch >= 0 ? "good" : "bad") : undefined, color: AIR_COLOR,
           };
@@ -302,7 +302,7 @@ export async function mount(ctx) {
         onHover: (r) => airHover(r ? airports.find((a) => a.key === r.key) : null),
         onClick: (r) => flyTo(airports.find((a) => a.key === r.key)),
       });
-      aHost.insertAdjacentHTML("beforeend", `<p class="adv-note">${aMode === "pax" ? "Passeggeri imbarcati nell\u2019anno; variazione sull\u2019anno precedente." : "Peso atterrato dei voli solo merci, in tonnellate (peso degli aerei atterrati, non delle merci trasportate)."}</p>`);
+      aHost.insertAdjacentHTML("beforeend", `<p class="adv-note">${aMode === "pax" ? "Passeggeri nell\u2019anno, arrivi più partenze (ISTAT)." : "Merci e posta movimentate nell\u2019anno, in tonnellate (ISTAT)."}</p>`);
     }
     drawAir();
 
@@ -318,22 +318,22 @@ export async function mount(ctx) {
     mBody.appendChild(sizeBox);
     portBubbles = ctx.bubbles("ports", {
       rMax: 20, alpha: 0.5,
-      tip: (b) => `<b>${esc(b.it.name)}</b><br>Porto · <b>${count3(b.it.tons)} t</b> (${b.it.year}) · posizione ${b.it.rank}<br><span class="sub">interno ${count3(b.it.domestic)} · importazioni ${count3(b.it.imports)} · esportazioni ${count3(b.it.exports)}</span>`,
+      tip: (b) => `<b>${esc(b.it.name)}</b><br>Porto · <b>${count3(b.it.tons)} t</b> (${b.it.year}) · posizione ${b.it.rank}<br><span class="sub">imbarcate ${count3(b.it.loaded_t)} t · sbarcate ${count3(b.it.unloaded_t)} t</span>`,
       onHover: (b) => portBars?.setHot(b ? b.key : null),
       onClick: (b) => { portBars?.setHot(b.key); flyTo(b.it); },
     });
     airBubbles = ctx.bubbles("airports", {
       rMax: 16, alpha: 0.5,
-      tip: (b) => `<b>${esc(b.it.id)} · ${esc(b.it.name)}</b><br>${esc(infra.hubs?.[b.it.hub] || "Aeroporto merci")} · <b>${count3(b.it.enplanements)}</b> passeggeri imbarcati${fin(b.it.cargo_lbs) ? `<br><span class="sub">solo merci: ${count3(b.it.cargo_lbs * 0.000453592)} t atterrate</span>` : ""}`,
+      tip: (b) => `<b>${esc(b.it.id)} · ${esc(b.it.name)}</b><br>Aeroporto · <b>${count3(b.it.enplanements)}</b> passeggeri (arrivi + partenze)${fin(b.it.cargo_t) ? `<br><span class="sub">merci e posta: ${count3(b.it.cargo_t)} t</span>` : ""}`,
       onHover: (b) => airBars?.setHot(b ? b.key : null),
       onClick: (b) => { airBars?.setHot(b.key); flyTo(b.it); },
     });
     function drawSites() {
       const pMax = Math.max(1, ...ports.map((p) => p.tons || 0)), aMax = Math.max(1, ...airports.map((a) => a.enplanements || 0));
       portBubbles.set(show === "both" || show === "ports" ? ports.filter((p) => fin(p.tons)).map((p) => ({ key: p.key, x: p.x, y: p.y, value: p.tons, color: PORT_COLOR, it: p })) : [], { vMax: pMax });
-      airBubbles.set(show === "both" || show === "air" ? airports.filter((a) => fin(a.enplanements) && a.hub && a.hub !== "N").map((a) => ({ key: a.key, x: a.x, y: a.y, value: a.enplanements, color: AIR_COLOR, it: a })) : [], { vMax: aMax });
+      airBubbles.set(show === "both" || show === "air" ? airports.filter((a) => fin(a.enplanements)).map((a) => ({ key: a.key, x: a.x, y: a.y, value: a.enplanements, color: AIR_COLOR, it: a })) : [], { vMax: aMax });
       sizeBox.innerHTML = (show === "both" || show === "ports" ? sizeLegend([10e6, 100e6], (x) => 20 * Math.sqrt(x / pMax), (x) => `${count3(x)} t`, "Porti (blu): tonnellaggio") : "")
-        + (show === "both" || show === "air" ? sizeLegend([1e6, 20e6], (x) => 16 * Math.sqrt(x / aMax), (x) => count3(x), "Aeroporti (oro): passeggeri, solo hub") : "");
+        + (show === "both" || show === "air" ? sizeLegend([1e6, 20e6], (x) => 16 * Math.sqrt(x / aMax), (x) => count3(x), "Aeroporti (oro): passeggeri") : "");
     }
     drawSites();
 

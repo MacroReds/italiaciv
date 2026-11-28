@@ -41,7 +41,7 @@ export function mount(ctx) {
 
   el.insertAdjacentHTML("beforeend", tiles([
     { label: "Boschi", value: pct(share.forest, 0), sub: "del territorio", color: LAND_COLOR.forest },
-    { label: "Terreni agricoli", value: pct(share.crop + share.pasture, 0), sub: "coltivi + pascoli", color: LAND_COLOR.crop },
+    { label: "Terreni agricoli", value: pct(share.crop, 0), sub: "coltivi (ESA WorldCover)", color: LAND_COLOR.crop },
     { label: "Costruito", value: pct(share.developed, 1), sub: "territorio edificato", color: LAND_COLOR.developed },
   ]));
 

@@ -8,8 +8,9 @@ import { createScatter } from "../core/scatter.js";
 import { section, tiles, segmented, mapPicker, frameBtn, sourcesHtml, topBy } from "../core/view.js";
 import { rowsHighlight } from "../core/data.js";
 import { scienceLens } from "../core/lenses.js";
+import { jobsTotal } from "../../../jobs.js";
 
-const METRO_MIN = 250000;
+const METRO_MIN = 100000; // Italy: 106 of 107 provinces (usaciv: 250k US metros)
 
 export function mount(ctx) {
   const { app, data, el, link } = ctx;
@@ -18,7 +19,7 @@ export function mount(ctx) {
   const { metros, counties } = data.levels;
   const sci = nation.yields?.find((y) => y.key === "science");
   const usSci = n.yields?.science;
-  const usShare = ratio(usSci, n.employed);
+  const usShare = ratio(usSci, jobsTotal(n));
   const wavg = (k) => {
     if (!counties) return null;
     let a = 0, w = 0;
@@ -27,7 +28,7 @@ export function mount(ctx) {
   };
 
   el.insertAdjacentHTML("beforeend", tiles([
-    { label: "Addetti alla Scienza", value: count3(usSci), sub: `${pct(usShare)} degli occupati`, color: sci?.color },
+    { label: "Addetti alla Scienza", value: count3(usSci), sub: `${pct(usShare)} dei posti di lavoro`, color: sci?.color },
     { label: "Laureati", value: pct(wavg("bachelors")), sub: "adulti 25+, laurea o superiore" },
   ]));
 
@@ -48,7 +49,7 @@ export function mount(ctx) {
   const sBody = section(el, { title: "La resa Scienza", note: `${esc(sci?.description || "Addetti a servizi professionali, scientifici e tecnici e all'informazione.")} Per la classifica per quota si considerano le città con più di ${count3(METRO_MIN)} abitanti.` });
   const sHost = document.createElement("div");
   let mode = "share";
-  segmented(sBody, { label: "Ordina per", value: mode, options: [{ value: "share", label: "Quota di occupati" }, { value: "abs", label: "Più addetti" }], onChange: (v) => { mode = v; drawSci(); } });
+  segmented(sBody, { label: "Ordina per", value: mode, options: [{ value: "share", label: "Quota di addetti" }, { value: "abs", label: "Più addetti" }], onChange: (v) => { mode = v; drawSci(); } });
   const sMap = document.createElement("button");
   sMap.type = "button";
   sMap.className = "adv-mini";
@@ -56,7 +57,7 @@ export function mount(ctx) {
   sMap.addEventListener("click", () => picker.set("science"));
   sBody.querySelector(".adv-seg")?.after(sMap);
   sBody.appendChild(sHost);
-  const share = (r) => ratio(r.v.y_science, r.v.employed);
+  const share = (r) => ratio(r.v.y_science, r.v.jobs_total);
   function drawSci() {
     sHost.innerHTML = "";
     const list = mode === "abs" ? topBy(metros.rows, (r) => r.v.y_science, { n: 12 }) : topBy(metros.rows, share, { n: 12, min: METRO_MIN });

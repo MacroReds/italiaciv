@@ -8,8 +8,8 @@ import { createScatter } from "../core/scatter.js";
 import { section, tiles, segmented, lensButton, sourcesHtml, topBy, frameBtn } from "../core/view.js";
 import { rowsHighlight } from "../core/data.js";
 
-const METRO_MIN = 250000;
-const BIG_METRO = 500000;
+const METRO_MIN = 100000; // Italy: 106 of 107 provinces (usaciv: 250k US metros)
+const BIG_METRO = 250000; // Italy: 79 of 107 provinces (usaciv: 500k)
 
 export function mount(ctx) {
   const { app, data, el, link } = ctx;
@@ -34,7 +34,7 @@ export function mount(ctx) {
     if (b) aCtl.appendChild(b);
   }
   // Colore: m² per anno di reddito. Più m² = casa più accessibile, quindi la scala calda va al contrario (pochi m² = caldo).
-  const ratioDomain = [10, 40];
+  const ratioDomain = [8, 45]; // Italia: 9–46 m² per anno di reddito sulle province; i comuni oltre saturano
   const heat = colorScale({ type: "seq", domain: ratioDomain, ramp: RAMPS.heat });
   const ratioColor = (v) => heat(ratioDomain[0] + ratioDomain[1] - v);
   const lv = () => data.levels[level];

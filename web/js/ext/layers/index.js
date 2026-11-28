@@ -25,7 +25,9 @@ export function install(app) {
   const layers = makeLayers(model, on, { tips, app });
   for (const l of layers) app.registerStaticLayer(l);
 
+  const omitted = new Set(app.omittedData || []); // italiaciv: no military or trade data, so no dead switches
   for (const t of TOGGLES) {
+    if (omitted.has(t.id)) continue;
     app.ui.addMapToggle({
       id: t.id, label: t.label, icon: t.icon, title: t.title, default: t.def,
       get: () => on[t.id],

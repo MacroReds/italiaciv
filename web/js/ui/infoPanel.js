@@ -1,6 +1,7 @@
 // Shared building blocks for the city and state panels (both render into #city-panel).
 import { compact, euros, eurM2, eurM2Month, esc, fx, int, money, pct, yieldValue } from "../format.js";
 import { icon, glyph } from "./icon.js";
+import { jobsTotal } from "../jobs.js";
 
 // Industry → a "district" glyph: SVG icons i-<key> from icons.js; these emoji are only the fallback.
 export const DISTRICT_ICON = {
@@ -56,8 +57,8 @@ export function amenities(o, n) {
 // Occupati per settore con quoziente di localizzazione rispetto all'Italia ("specializzazione"). limit = massimo di righe (0 = tutte).
 export function industries(o, nation, limit = 0) {
   const n = nation.nation;
-  const total = o.employed || 1;
-  const nTotal = n.employed || 1;
+  const total = jobsTotal(o) || 1; // quote dei posti di lavoro, non degli occupati residenti (vedi jobs.js)
+  const nTotal = jobsTotal(n) || 1;
   let rows = Object.entries(o.jobs || {})
     .filter(([, v]) => v > 0)
     .sort((a, b) => b[1] - a[1]);
@@ -69,7 +70,7 @@ export function industries(o, nation, limit = 0) {
       const share = v / total;
       const nShare = (n.jobs?.[k] || 0) / nTotal;
       const lq = nShare > 0 ? share / nShare : 1;
-      const tip = `La quota di occupati è ${fx(lq, 1)} volte quella nazionale`;
+      const tip = `La quota di addetti è ${fx(lq, 1)} volte quella nazionale`;
       const badge = lq >= 1.3 ? `<span class="lq hi" title="${tip}">×${fx(lq, 1)}</span>`
         : lq <= 0.6 ? `<span class="lq lo" title="${tip}">×${fx(lq, 1)}</span>` : "";
       return `<div class="ind"><span aria-hidden="true">${icon(`i-${k}`, DISTRICT_ICON[k] || "•")}</span>

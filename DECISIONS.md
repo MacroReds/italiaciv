@@ -66,3 +66,23 @@ quello che rende riconoscibile una provincia (Prato, Fermo, Pesaro, Modena, Bell
 (71 tavole Eurostat del censimento 2021, ricerca in `docs/ricerca_cittadini_fonti.md`). Marco ha scelto la strada
 «solo dati recenti»: lavoro per settore (censimento 2021), età 2025, titoli 2024, cittadinanza 2025; niente
 pendolarismo, invece di dati del 2011.
+
+### 2026-11-28 · Revisione del codice del sito: le ipotesi americane rimaste
+
+Dopo l'errore degli abitanti per esagono (scala della mappa presa per chilometri, ×69) una revisione del frontend
+cercando le ipotesi di usaciv sopravvissute. Scelte:
+- **Quote per settore e QL sul totale dei posti di lavoro**, non sugli occupati residenti: `jobs` sono addetti ASIA
+  dove sta l'impresa (agricoltura dal censimento, dove si abita), e divisi per i residenti occupati davano fino al 124%
+  (Milano, pendolari) o il 66% (Rieti). Una funzione sola, `web/js/jobs.js`. L'agricoltura nel rapporto «Cibo»
+  resta sugli occupati residenti, perché è contata dove si abita.
+- **Soglie delle classifiche a misura di province**: 100mila abitanti (106 province su 107) invece di 250mila,
+  250mila per la disoccupazione (79 su 107) invece di 500mila. Le soglie di usaciv erano per metropoli americane.
+- **Stranieri per comune in counties.json** (stesso dato della lente), così il grafico età-immigrazione non è vuoto;
+  detto «stranieri», non «nati all'estero».
+- **Commercio**: porti divisi in merci imbarcate e sbarcate (l'unico dettaglio ISTAT per porto), aeroporti con
+  passeggeri totali e merci in tonnellate, tutti sulla mappa (la classe «hub» è americana).
+- Tolti: classe «pascoli» (WorldCover non ce l'ha), interruttori Militare e Rotte (dati assenti), «Oro: addetti»
+  nell'Esploratore (era il valore aggiunto in euro).
+- **Controllo automatico del frontend** (`tests/js/invariants.mjs`, lanciato dai test): abitanti degli esagoni ≈
+  residenti di ogni provincia, area dell'esagono in km², quote per settore che sommano al 100%. Rimettendo apposta
+  i due errori, il controllo li segnala.

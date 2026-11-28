@@ -11,6 +11,7 @@ import { sparkline, meter, bar } from "./charts.js";
 import { popSeries, rankCount, resourceValue, LAND } from "./model.js";
 import { citizensHtml, mountCitizens } from "./citizens.js";
 import { badgeHtml, cityDistricts, districtsHtml } from "./districts.js";
+import { jobsTotal } from "../../jobs.js";
 
 // Optional data this map does not have (italiaciv: citizens, districts…): set by render() from h.omitted.
 let OMIT = new Set();
@@ -247,7 +248,7 @@ function workforce(m) {
   return `
   <section class="cv-sec" id="cv-workforce" data-sec="workforce" aria-labelledby="cv-h-workforce">
     <h3 id="cv-h-workforce">${icon("y-production", "⚙️", { size: 15 })}Lavoro</h3>
-    <p class="cv-lead">In quali settori lavorano i ${int(m.city.employed)} occupati della città. <span class="cv-lq hi">×N</span> confronta la quota di occupati del settore con la quota italiana.</p>
+    <p class="cv-lead">Come si dividono tra i settori i ${int(jobsTotal(m.city))} posti di lavoro della città (addetti delle imprese dove lavorano; l'agricoltura dove abitano). <span class="cv-lq hi">×N</span> confronta la quota del settore con la quota italiana.</p>
     <div class="cv-blds">${cards || `<p class="muted cv-note">Nessun dato sui settori.</p>`}</div>
     <p class="cv-note">${esc(m.nation.vintage)}. Per le fonti di ogni settore vedi l'Almanacco.</p>
   </section>`;

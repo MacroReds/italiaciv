@@ -1,4 +1,5 @@
 import { fx } from "../../format.js";
+import { jobsTotal } from "../../jobs.js";
 // City View data model: everything the city screen and its map layer show, derived from cities.json,
 // nation.json, lenses.json, world.json and resources.json. Pure functions over app.data / app.w (no DOM).
 
@@ -40,11 +41,11 @@ const sum = (o) => Object.values(o || {}).reduce((a, v) => a + (Number.isFinite(
 // km² of one hex. R is in map units; italiaciv's world.json projection.scale says how many per km (8.33: R 25 = 3 km).
 const HEX_AREA = (R, perKm = 1) => (3 * Math.sqrt(3) / 2) * (R / perKm) ** 2;
 
-/** Industries by jobs (ISTAT, where residents work) with location quotients vs the nation. */
+/** Industries by jobs (ISTAT ASIA by workplace; agriculture by residence) with location quotients vs the nation. */
 export function jobIndustries(city, nation) {
   const n = nation.nation;
-  const total = city.employed || sum(city.jobs) || 1;
-  const nTotal = n.employed || sum(n.jobs) || 1;
+  const total = jobsTotal(city) || 1; // shares of jobs, not of employed residents (see jobs.js)
+  const nTotal = jobsTotal(n) || 1;
   return Object.entries(city.jobs || {})
     .filter(([, v]) => Number.isFinite(v) && v > 0)
     .map(([key, jobs]) => {

@@ -26,7 +26,7 @@ from .lenses import comune_table
 
 REQUIRES = ["_world", "istat_confini", "istat_popolazione", "istat_asia", "istat_occupati_2021",
             "istat_istituzioni_pubbliche", "mef_redditi", "istat_codici", "istat_conti_territoriali", "istat_istruzione",
-            "ade_omi", "istat_sezioni", "_omi", "istat_lavoro", "cities.json"]
+            "ade_omi", "istat_sezioni", "_omi", "istat_lavoro", "istat_stranieri", "cities.json"]
 PRODUCES = ["counties.json"]
 
 OMI_RANGES = {"home_value": (100, 20000), "rent": (0.5, 60)}  # €/m² e €/m² al mese: fuori da qui è un errore di dati
@@ -92,6 +92,9 @@ def fields(C: Comuni, edu_year) -> list[dict]:
         _field("bachelors", "Laureati", "pct", "quota dei residenti di 25 anni e più", "good", "istat_istruzione",
                f"Residenti di 25 anni e più con un titolo terziario, sul totale dei residenti di 25 anni e più "
                f"(ISTAT, censimento permanente, {edu_year})."),
+        _field("foreign_born", "Stranieri", "pct", "quota dei residenti", "neutral", "istat_stranieri",
+               f"Residenti con cittadinanza straniera sul totale dei residenti al 1° gennaio {C.pop_year} (ISTAT). È la "
+               "cittadinanza, non il paese di nascita: per comune l'ISTAT non pubblica i nati all'estero."),
     ]
     for key, (_, label, desc) in LAND.items():
         out.append(_field(key, label, "pct", "quota della terra", "neutral", "worldcover", desc + LAND_NOTE))
@@ -166,6 +169,7 @@ def build() -> None:
             "omi_coverage": C.omi.coverage([g], "home"), "median_age": t["median_age"][g],
             "growth": None if growth is None else round(100 * growth, 2),
             "bachelors": t["bachelors"][g],
+            "foreign_born": t["foreign_born"][g],
             **{key: (round(sums[k][key] / n[k] / 100, 4) if n[k] else None) for key in LAND},
             "cbsa": city_of.get(g),
             "cell": cell if cell >= 0 else None,
@@ -195,7 +199,7 @@ def check(web_dir) -> list[tuple[str, str]]:
     out: list[tuple[str, str]] = []
     bad, warn = [], []
     expected = ["geoid", "name", "state", "population", "land_km2", "density", "income", "poverty", "unemployment", "home_value", "rent",
-                "omi_coverage", "median_age", "growth", "bachelors", "forest", "crop", "developed", "cbsa", "cell"]
+                "omi_coverage", "median_age", "growth", "bachelors", "foreign_born", "forest", "crop", "developed", "cbsa", "cell"]
     if cols != expected:
         warn.append(f"colonne diverse da quelle di italiaciv {expected}")
     world = _load(web_dir, "world.json") or {}
@@ -213,7 +217,7 @@ def check(web_dir) -> list[tuple[str, str]]:
         pop, area, dens = rec.get("population"), rec.get("land_km2"), rec.get("density")
         if pop is not None and area and dens is not None and abs(dens - pop / area) > 0.06 + 1e-9:
             warn.append(f"{g}: densità {dens} != residenti / superficie")
-        for k in ("forest", "crop", "developed", "bachelors", "omi_coverage", "unemployment", "poverty"):
+        for k in ("forest", "crop", "developed", "bachelors", "foreign_born", "omi_coverage", "unemployment", "poverty"):
             if rec.get(k) is not None and not 0 <= rec[k] <= 1:
                 bad.append(f"{g}: {k} fuori da 0..1")
         for k in ("population", "land_km2", "income", "median_age"):

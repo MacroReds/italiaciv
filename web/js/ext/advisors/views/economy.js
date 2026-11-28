@@ -9,8 +9,9 @@ import { section, tiles, segmented, selectBox, sourcesHtml, frameBtn } from "../
 import { rowsHighlight } from "../core/data.js";
 import { icon } from "../../../ui/icon.js";
 import { hasIcon } from "../../../icons.js";
+import { jobsTotal } from "../../../jobs.js";
 
-export const METRO_MIN = 250000;
+export const METRO_MIN = 100000; // Italy: 106 of 107 provinces (usaciv: 250k US metros)
 const short = (s) => String(s || "").replace(/\s*\(.*\)\s*$/, "");
 const indIcon = (k) => (hasIcon(`i-${k}`) ? icon(`i-${k}`, "•", { size: 14 }) : k === "government" ? icon("i-public_admin", "🏛", { size: 14 }) : "");
 
@@ -91,7 +92,7 @@ export function mount(ctx) {
   });
 
   // --- specialisation -------------------------------------------------------------------------------------------
-  const specBody = section(el, { title: "Chi si specializza in cosa", note: `Quoziente di localizzazione: la quota di occupati residenti della città nel settore ÷ la quota dell'Italia. ×2 vuol dire una concentrazione doppia rispetto al Paese. Città con più di ${count3(METRO_MIN)} abitanti; le 15 più specializzate sono evidenziate sulla mappa.` });
+  const specBody = section(el, { title: "Chi si specializza in cosa", note: `Quoziente di localizzazione: la quota di addetti della città nel settore ÷ la quota dell'Italia (addetti delle imprese dove lavorano; l'agricoltura dove abitano). ×2 vuol dire una concentrazione doppia rispetto al Paese. Città con più di ${count3(METRO_MIN)} abitanti; le 15 più specializzate sono evidenziate sulla mappa.` });
   let industry = params.industry && jobInd.includes(params.industry) ? params.industry : "manufacturing";
   const indSel = selectBox(specBody, {
     label: "Settore", value: industry,
@@ -103,14 +104,14 @@ export function mount(ctx) {
   specBody.appendChild(specInfo);
   const lq = (r, k = industry) => {
     const o = r.ref;
-    const us = ratio(n.jobs?.[k], n.employed);
-    return us ? ratio(ratio(o.jobs?.[k], o.employed), us) : null;
+    const us = ratio(n.jobs?.[k], jobsTotal(n));
+    return us ? ratio(ratio(o.jobs?.[k], jobsTotal(o)), us) : null;
   };
   const specTable = createTable(specBody, {
     caption: "Città più specializzate", rank: true, maxHeight: 260, rows: [],
     columns: [
       { key: "name", label: "Città", align: "l", value: (r) => r.name, html: (r) => `${esc(r.name)} <span class="sub">${esc(r.sub)}</span>` },
-      { key: "share", label: "Quota di occupati", value: (r) => ratio(r.ref.jobs?.[industry], r.ref.employed), text: (r) => pct(ratio(r.ref.jobs?.[industry], r.ref.employed)) },
+      { key: "share", label: "Quota di addetti", value: (r) => ratio(r.ref.jobs?.[industry], jobsTotal(r.ref)), text: (r) => pct(ratio(r.ref.jobs?.[industry], jobsTotal(r.ref))) },
       { key: "lq", label: "QL", value: (r) => lq(r), text: (r) => (fin(lq(r)) ? `×${fx(lq(r), 2)}` : "–"), bar: { max: 1, color: "rgba(74,134,214,.4)" } },
       { key: "workers", label: "Addetti", value: (r) => r.ref.jobs?.[industry], text: (r) => count3(r.ref.jobs?.[industry]) },
     ],
@@ -189,13 +190,13 @@ export function mount(ctx) {
     const maxLq = Math.max(1, ...list.slice(0, 40).map((r) => lq(r)));
     specTable.setColumns([
       { key: "name", label: "Città", align: "l", value: (r) => r.name, html: (r) => `${esc(r.name)} <span class="sub">${esc(r.sub)}</span>` },
-      { key: "share", label: "Quota di occupati", value: (r) => ratio(r.ref.jobs?.[industry], r.ref.employed), text: (r) => pct(ratio(r.ref.jobs?.[industry], r.ref.employed)) },
+      { key: "share", label: "Quota di addetti", value: (r) => ratio(r.ref.jobs?.[industry], jobsTotal(r.ref)), text: (r) => pct(ratio(r.ref.jobs?.[industry], jobsTotal(r.ref))) },
       { key: "lq", label: "QL", value: (r) => lq(r), text: (r) => (fin(lq(r)) ? `×${fx(lq(r), 2)}` : "–"), bar: { max: maxLq, color: "rgba(74,134,214,.45)" } },
       { key: "workers", label: "Addetti", value: (r) => r.ref.jobs?.[industry], text: (r) => count3(r.ref.jobs?.[industry]) },
     ], { key: "lq", dir: "desc" });
     specTable.setRows(list);
-    const us = ratio(n.jobs?.[k], n.employed);
-    specInfo.innerHTML = `Italia: il <b>${pct(us)}</b> degli occupati residenti (${count3(n.jobs?.[k])} persone) lavora in questo settore: ${esc(short(nation.industries[k]).toLowerCase())}.`;
+    const us = ratio(n.jobs?.[k], jobsTotal(n));
+    specInfo.innerHTML = `Italia: il <b>${pct(us)}</b> dei posti di lavoro (${count3(n.jobs?.[k])} addetti) è in questo settore: ${esc(short(nation.industries[k]).toLowerCase())}.`;
     if (!scatter.selected) link.base(specHighlight());
     indBars.setSelected(k === "public_admin" ? "government" : k);
     drawScatter();

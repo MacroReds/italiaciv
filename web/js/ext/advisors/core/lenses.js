@@ -2,6 +2,7 @@
 // Each is an ordinary lens object ({id, name, ramp, domain, scale, format, values: per cell}) that app.setLens()
 // accepts; they are built once per data model and cached, so the lens dock's histogram cache stays valid.
 import { fin, quantile } from "./util.js";
+import { jobsTotal } from "../../../jobs.js";
 
 // Diverging: shrinking (brick) ← no change (parchment) → growing (teal). Dark ends so the extremes read on the map.
 const GROWTH_RAMP = ["#7a1f2b", "#c2463d", "#e8a07a", "#efe6d2", "#8fcbb8", "#2e9c8a", "#0f5e57"];
@@ -55,20 +56,20 @@ export function growthLens(data, by = "metros") {
   });
 }
 
-/** Science-yield workers as a share of employed residents, per metro / micro area (other hexes grey). */
+/** Science-yield workers as a share of all jobs (jobs.js), per metro / micro area (other hexes grey). */
 export function scienceLens(data) {
   return memo(data, "science", () => {
     const { app, cellMetro } = data;
     const n = app.w.grid.size, owner = app.w.raw.owner;
     const values = new Array(n).fill(null);
-    const share = (c) => (fin(c.yields?.science) && c.employed > 0 ? c.yields.science / c.employed : null);
+    const share = (c) => (fin(c.yields?.science) && jobsTotal(c) ? c.yields.science / jobsTotal(c) : null);
     for (const [cell, city] of cellMetro) if (owner[cell] >= 0) values[cell] = share(city);
     const sci = app.data.nation?.yields?.find((y) => y.key === "science");
     return {
       id: "adv-science-share", group: "knowledge", name: "Lavori scientifici",
-      icon: "l-degrees", emoji: "🔬", unit: "dei residenti occupati", format: "pct", scale: "linear",
+      icon: "l-degrees", emoji: "🔬", unit: "dei posti di lavoro", format: "pct", scale: "linear",
       domain: robust(data.levels.metros.rows.map((r) => share(r.ref))), ramp: SCIENCE_RAMP, higher_is: "neutral", source: "acs_1yr",
-      description: `Addetti ${sci?.label ? "del settore «" + sci.label + "»" : "alla scienza"} come quota dei residenti occupati, per città (contati dove vivono). Gli esagoni grigi restano fuori.`,
+      description: `Addetti ${sci?.label ? "del settore «" + sci.label + "»" : "alla scienza"} come quota di tutti i posti di lavoro della città (addetti contati dove lavorano). Gli esagoni grigi restano fuori.`,
       values,
     };
   });

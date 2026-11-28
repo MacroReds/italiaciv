@@ -36,6 +36,12 @@ fuori militare (scelta), rotte commerciali e calamità. Gate: check 39/0/0, cope
 - Richiesta EarthCiv inviata: https://github.com/earthciv/earthciv/issues/49.
 - Resta il post LinkedIn (solo LinkedIn, niente X), previsto il 28/11: serve l'ok di Marco.
 
+## Revisione del frontend (28/11)
+
+Corretti, tutti con origine usaciv: abitanti per esagono ×69 (scala), quote per settore sugli occupati residenti
+(fino al 124%), soglie delle classifiche da metropoli USA, grafico stranieri vuoto, porti/aeroporti del Commercio,
+pascoli, interruttori morti, «Oro: addetti». Nuovo controllo del frontend in Node nei test. Dettagli in DECISIONS.md.
+
 ## Revisione esterna (27/11, sera)
 
 Corretto il reddito medio (÷ contribuenti con reddito complessivo, criterio MEF: Italia 25.818 €).
