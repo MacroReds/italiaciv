@@ -15,7 +15,7 @@ import { Minimap } from "./ui/minimap.js";
 import { icon } from "./ui/icon.js";
 import { initSearch } from "./app/search.js";
 import { createEmitter, createHashState, createModes, createUi, createMapToggles } from "./app/api.js";
-import { drawHighlight, drawOverlays, invalidateHighlight, highlightBounds } from "./render/overlays.js";
+import { drawHighlight, drawOverlays, invalidateHighlight, highlightBounds, drawPlaceLabel } from "./render/overlays.js";
 import { resourceFilterSig, layerActive, layerError, Z as LAYER_Z } from "./render/map.js";
 import { installExtensions } from "./ext/index.js";
 import { initShare } from "./app/share.js";
@@ -210,6 +210,9 @@ async function main() {
     if (list.length > 60) list.shift();
   }
 
+  // Il comune scelto dalla ricerca (vedi selectComune): dichiarato qui perché draw() lo legge.
+  let comuni = null, comuneHL = null;
+
   function draw(moving) {
     const t0 = performance.now();
     const v = cam.view();
@@ -248,6 +251,11 @@ async function main() {
     const d = isMobile() ? null : dockState();
     state.bannerBounds = d && d.open ? { x0: d.l, x1: cam.w - d.r } : null;
     hits = drawBanners(ctx, cam, w, state, nation.yields, nation);
+    // Il nome del comune scelto dalla ricerca, sopra il suo esagono (dopo i banner, così resta leggibile).
+    if (comuneHL && state.highlight === comuneHL && comuneHL.label) {
+      const [lx, ly] = cam.toScreen(w.grid.cx(comuneHL.cell), w.grid.cy(comuneHL.cell));
+      drawPlaceLabel(ctx, lx, ly - w.grid.R * s - 2, comuneHL.label);
+    }
     if (overlays.length) drawOverlays(ctx, cam, overlays, app, { dpr, zMin: 100 });
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     minimap.draw();
@@ -554,7 +562,6 @@ async function main() {
   // --- comuni (dalla ricerca) ---------------------------------------------------------------------------------------
   // counties.json si carica solo quando serve. Un comune più piccolo di un esagono non possiede tessere: lo si mostra
   // sull'esagono più vicino al suo centro (colonna `cell`).
-  let comuni = null, comuneHL = null;
   function loadComuni() {
     if (comuni) return comuni.ready;
     comuni = { ready: app.loadCounties().then((c) => {
@@ -597,7 +604,7 @@ async function main() {
     });
     const cell = row.cell;
     if (cell != null && cell >= 0) {
-      comuneHL = { cells: new Set([cell]) };
+      comuneHL = { cells: new Set([cell]), cell, label: row.name };
       state.highlight = comuneHL;
       invalidateHighlight();
       flyToVisible(w.grid.cx(cell), w.grid.cy(cell), Math.min(cam.maxScale, Math.max(cam.scale, 1.6)));

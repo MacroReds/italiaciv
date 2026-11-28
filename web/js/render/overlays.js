@@ -151,3 +151,45 @@ export function drawOverlays(ctx, cam, overlays, app, { dpr = 1, zMin = -Infinit
     ctx.restore();
   }
 }
+
+/**
+ * Etichetta col nome di un posto (per ora: il comune scelto dalla ricerca), in coordinate SCHERMO (css px).
+ * (x, y) = la punta della freccetta, che tocca il bordo alto dell'esagono. ctx con la trasformazione dpr.
+ */
+export function drawPlaceLabel(ctx, x, y, text) {
+  const SERIF_FONT = `600 13px "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif`;
+  ctx.save();
+  ctx.font = SERIF_FONT;
+  const tw = ctx.measureText(text).width;
+  const W = Math.ceil(tw + 18), H = 22, tip = 6;
+  const x0 = Math.round(x - W / 2), y0 = Math.round(y - tip - H);
+  ctx.shadowColor = "rgba(0,0,0,0.55)";
+  ctx.shadowBlur = 4;
+  ctx.shadowOffsetY = 1;
+  ctx.beginPath();
+  const r = 4;
+  ctx.moveTo(x0 + r, y0);
+  ctx.lineTo(x0 + W - r, y0);
+  ctx.arcTo(x0 + W, y0, x0 + W, y0 + r, r);
+  ctx.lineTo(x0 + W, y0 + H - r);
+  ctx.arcTo(x0 + W, y0 + H, x0 + W - r, y0 + H, r);
+  ctx.lineTo(x + tip, y0 + H);
+  ctx.lineTo(x, y);
+  ctx.lineTo(x - tip, y0 + H);
+  ctx.lineTo(x0 + r, y0 + H);
+  ctx.arcTo(x0, y0 + H, x0, y0 + H - r, r);
+  ctx.lineTo(x0, y0 + r);
+  ctx.arcTo(x0, y0, x0 + r, y0, r);
+  ctx.closePath();
+  ctx.fillStyle = "rgba(19,30,42,0.94)";
+  ctx.fill();
+  ctx.shadowColor = "transparent";
+  ctx.strokeStyle = DEFAULT_COLOR;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = "#f8f0d8";
+  ctx.fillText(text, x, y0 + H / 2 + 0.5);
+  ctx.restore();
+}
