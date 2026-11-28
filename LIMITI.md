@@ -32,9 +32,13 @@ Niente viene escluso in silenzio: se manca, è scritto qui. Le fonti escluse per
   Il comune è quello del domicilio fiscale. Le classi di reddito alte dei comuni piccoli sono oscurate dal MEF:
   sono `null` (fino a 2.712 comuni per la classe oltre 120.000 euro), e i totali per classe che le includono sono
   minimi, non stime.
-- **Porti** (`istat_porti`, anno 2025): per 30 dei 52 porti con traffico (tra cui Trieste e Venezia) la posizione è
-  il centro della località su Wikidata, non la banchina: può distare alcuni km (molto di più per Ravenna e Marghera).
-  NGA World Port Index (più preciso, pubblico dominio) non rispondeva; UN/LOCODE UNECE escluso per licenza ambigua.
+- **Porti** (`istat_porti`, anno 2025): 47 dei 55 porti sono sul porto vero: 23 con la voce Wikidata del porto che
+  porta il codice UN/LOCODE, 24 con la voce «porto» dello stesso comune (P131, entro 10 km, la più citata da
+  Wikipedia; esclusi arsenali, basi navali e fermate del vaporetto). **8 restano sul centro della località**, perché
+  Wikidata non ha una voce adatta: Bari (c'è solo il porto romano), Falconara Marittima, Marina di Carrara, Fiumicino,
+  Oristano, Formia, Positano, Porto Santo Stefano (`position: "località"` nel file). Rifiutate: OpenStreetMap
+  (i porti commerciali italiani non sono mappati come aree portuali, vicino ai nostri ci sono solo marine da diporto)
+  e NGA World Port Index (ancora non risponde, 503, il 27/11/2026); UN/LOCODE UNECE escluso per licenza ambigua.
   I traffici aggregati di Ischia, Elba, Egadi, Eolie e "altri porti" non hanno una posizione e non compaiono sulla
   mappa. Tre porti hanno dati riservati da ISTAT (es. Carloforte, Isola del Giglio): `null`. I passeggeri sono
   imbarcati + sbarcati.

@@ -55,7 +55,8 @@ RULES = {
             "Le linee fuori dall'Italia sono tagliate. Natural Earth non ha gestore né traffico e non copre tutta la "
             "rete: è disegno di mappa, non statistica.",
     "ports": "I porti con traffico nel rilevamento ISTAT del trasporto marittimo (codice UN/LOCODE), piazzati con le "
-             "coordinate della località su Wikidata (non la banchina). Rango per merci movimentate in tonnellate "
+             "coordinate Wikidata del porto (la voce con quel codice, o la voce porto dello stesso comune); per "
+             "8 porti senza voce adatta, il punto della località (`position`: \"porto\" o \"località\"). Rango per merci movimentate in tonnellate "
              "metriche (`tons`); i porti senza dato di merci (riservato da ISTAT o solo passeggeri) seguono in ordine di "
              "passeggeri e hanno `tons` null. `passengers` = imbarcati + sbarcati. `domestic`, `foreign`, `imports` e "
              "`exports` sono null: ISTAT per porto dà solo merci caricate e scaricate (`loaded_t`, `unloaded_t`), che "
@@ -296,12 +297,13 @@ def build_ports(loc: Locator, istat: dict, places: dict) -> tuple[list[dict], li
         placed.append({"id": p["code"], "name": p["name"], "type": "coastal", "tons": _int(p["cargo_t"]),
                        "loaded_t": _int(p["loaded_t"]), "unloaded_t": _int(p["unloaded_t"]),
                        "passengers": _int(p["passengers"]), "domestic": None, "foreign": None, "imports": None,
-                       "exports": None, "year": istat["cargo_year"], **at})
+                       "exports": None, "year": istat["cargo_year"],
+                       "position": {"locality": "località", None: None}.get(pl.get("basis"), "porto"), **at})
     placed.sort(key=lambda p: (p["tons"] is None, -(p["tons"] or 0), -(p["passengers"] or 0), p["id"]))
     for i, p in enumerate(placed, 1):
         p["rank"] = i
     order = ["id", "name", "type", "rank", "tons", "loaded_t", "unloaded_t", "passengers", "domestic", "foreign",
-             "imports", "exports", "year"]
+             "imports", "exports", "year", "position"]
     return [{**{k: p[k] for k in order}, **{k: p[k] for k in ("x", "y", "cell", "county", "cbsa", "state")}}
             for p in placed], dropped
 

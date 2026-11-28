@@ -2,7 +2,7 @@
 
 import unittest
 
-from pipeline.sources.wikidata_unlocode import parse
+from pipeline.sources.wikidata_unlocode import move_to_ports, parse, port_items
 
 
 def r(q, code, lat, lon, port):
@@ -24,6 +24,33 @@ class WikidataTest(unittest.TestCase):
                      r("Q8", "FRXXX", "1", "1", "false"), r("Q7", "ITNAP", "", "", "false")])
         self.assertEqual(list(out), ["ITTRS"])
         self.assertEqual(out["ITTRS"]["basis"], "locality")
+
+
+    def test_locality_moves_to_most_described_port_of_its_municipality(self):
+        places = {"ITVCE": {"qid": "Q641", "lat": 45.43972, "lon": 12.33194, "basis": "locality"},
+                  "ITBRI": {"qid": "Q3519", "lat": 41.12528, "lon": 16.86667, "basis": "locality"}}
+        e = "http://www.wikidata.org/entity/"
+        rows = [
+            {"item": e + "Q1", "lab": "porto di Venezia", "lat": "45.43", "lon": "12.31", "adm": e + "Q641", "sl": "8",
+             "cls": e + "Q44782"},
+            {"item": e + "Q2", "lab": "Porto Marghera", "lat": "45.45", "lon": "12.25", "adm": e + "Q641", "sl": "2",
+             "cls": e + "Q44782"},
+            {"item": e + "Q3", "lab": "fermata", "lat": "45.44", "lon": "12.33", "adm": e + "Q641", "sl": "20",
+             "cls": e + "Q16938673"},
+            {"item": e + "Q4", "lab": "porto romano di Bari", "lat": "41.13", "lon": "16.87", "adm": e + "Q3519",
+             "sl": "0", "cls": e + "Q44782"},
+        ]
+        self.assertEqual(move_to_ports(places, port_items(rows)), 1)
+        self.assertEqual(places["ITVCE"]["port_qid"], "Q1")
+        self.assertEqual(places["ITVCE"]["basis"], "port_in_municipality")
+        self.assertEqual(places["ITVCE"]["locality_point"], {"lat": 45.43972, "lon": 12.33194})
+        self.assertEqual(places["ITBRI"]["basis"], "locality")  # no Wikipedia article: not used
+
+    def test_far_port_is_not_the_towns(self):
+        places = {"ITXXX": {"qid": "Q9", "lat": 40.0, "lon": 9.0, "basis": "locality"}}
+        e = "http://www.wikidata.org/entity/"
+        rows = [{"item": e + "Q5", "lab": "x", "lat": "40.2", "lon": "9.0", "adm": e + "Q9", "sl": "5", "cls": e + "Q44782"}]
+        self.assertEqual(move_to_ports(places, port_items(rows)), 0)
 
 
 if __name__ == "__main__":

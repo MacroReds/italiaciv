@@ -2,7 +2,7 @@
 
 Generato da `uv run python -m pipeline.fonti` a partire da `web/data/sources.json` (registro delle fonti più i manifest dei download). Non modificare a mano: rigenerare dopo ogni `pipeline fetch`/`process`.
 
-26 fonti usate, 309 file scaricati.
+26 fonti usate, 310 file scaricati.
 
 ## Quotazioni immobiliari OMI, 1° semestre 2026 (`ade_omi`)
 
@@ -350,11 +350,12 @@ Generato da `uv run python -m pipeline.fonti` a partire da `web/data/sources.jso
 - **Editore:** Wikidata (Wikimedia Foundation)
 - **Pagina:** https://www.wikidata.org/wiki/Wikidata:Licensing
 - **Licenza:** CC0 1.0 (dati strutturati di Wikidata, pubblico dominio; wikidata.org/wiki/Wikidata:Licensing). Il codice UN/LOCODE è la chiave (P1937); la lista UNECE originale NON è usata perché la sua licenza è incerta
-- **Edizione:** Wikidata, interrogazione SPARQL (P1937 + P625)
+- **Edizione:** Wikidata, interrogazione SPARQL (P1937 + P625; porti per comune P131)
 - **Serve per:** Posizione dei porti sulla mappa
 
 | File | URL | Scaricato il | Byte |
 |---|---|---|---|
+| `wikidata_porti_it.csv` | https://query.wikidata.org/sparql?query=SELECT+%3Fitem+%3Flab+%3Flat+%3Flon+%3Fadm+%3Fsl+%28GROUP_CONCAT%28DISTINCT+%3Fc%3B+separator%3D%22+%22%29+AS+%3Fcls%29+WHERE+%7B%0A++%3Fitem+wdt%3AP31%2Fwdt%3AP279%2A+wd%3AQ44782+%3B+wdt%3AP17+wd%3AQ38+%3B+wdt%3AP131+%3Fadm+%3B+wikibase%3Asitelinks+%3Fsl+.%0A++%3Fitem+p%3AP625%2Fpsv%3AP625+%3Fco+.+%3Fco+wikibase%3AgeoLatitude+%3Flat+%3B+wikibase%3AgeoLongitude+%3Flon+.%0A++%3Fitem+wdt%3AP31+%3Fc+.%0A++OPTIONAL+%7B+%3Fitem+rdfs%3Alabel+%3Flab+FILTER%28LANG%28%3Flab%29%3D%22it%22%29+%7D%0A%7D+GROUP+BY+%3Fitem+%3Flab+%3Flat+%3Flon+%3Fadm+%3Fsl | 2026-11-27 | 70.279 |
 | `wikidata_unlocode_it.csv` | https://query.wikidata.org/sparql?query=SELECT+%3Fitem+%3Fcode+%3Flat+%3Flon+%3Flab+%3Fport+WHERE+%7B%0A++%3Fitem+wdt%3AP1937+%3Fcode+.+FILTER%28STRSTARTS%28%3Fcode%2C%22IT%22%29%29%0A++%3Fitem+p%3AP625%2Fpsv%3AP625+%3Fc+.+%3Fc+wikibase%3AgeoLatitude+%3Flat+%3B+wikibase%3AgeoLongitude+%3Flon+.%0A++OPTIONAL+%7B+%3Fitem+rdfs%3Alabel+%3Flab+FILTER%28LANG%28%3Flab%29%3D%22it%22%29+%7D%0A++BIND%28EXISTS+%7B+%3Fitem+wdt%3AP31%2Fwdt%3AP279%2A+wd%3AQ44782+%7D+AS+%3Fport%29%0A%7D | 2026-11-27 | 525.979 |
 
 ## ESA WorldCover 10 m 2021 v200 (`worldcover`)

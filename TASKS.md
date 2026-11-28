@@ -18,7 +18,8 @@
 - [ ] Livelli non fatti: `trade.json` (rotte commerciali, fonte solo regionale), `disasters.json` (vedi `LIMITI.md`).
 - [ ] Prima di aggiungere le lenti DotLink: riverificare le licenze a monte di ciascun punteggio (nota riservata in
       `Mio VENTURE BOTTEGA/00_Studio/Strategia/DotLink_NoteLicenze_v1.md`).
-- [ ] Porti: 30 posizioni sono il centro della località, non la banchina (NGA World Port Index non rispondeva).
+- [x] Porti sul porto vero: 47 su 55 (27/11). Restano sulla località Bari, Falconara, Marina di Carrara, Fiumicino,
+      Oristano, Formia, Positano, Porto S. Stefano: riprovare NGA World Port Index quando torna online.
 
 ## Fatto
 
