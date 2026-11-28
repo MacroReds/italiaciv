@@ -53,7 +53,7 @@ export function initPedia(data) {
       <p>La barra degli indirizzi contiene sempre un link a ciò che stai guardando (lente, selezione e vista): usa
       <i>Condividi</i> per copiarlo o per scaricare un'immagine.</p>
       <h4>Crediti</h4>
-      <p>italiaciv è un progetto di <b>Marco Rossi</b> (Venture Bottega). È un port italiano di
+      <p>italiaciv è un progetto di <a href="https://marcoreds.com/?utm_source=italiaciv" target="_blank" rel="noopener"><b>Marco Rossi</b></a> (Venture Bottega). È un port italiano di
       <a href="https://karpathy.ai/usaciv/" target="_blank" rel="noopener">usaciv</a> di Andrej Karpathy (licenza MIT).
       Non è affiliato né approvato da alcun editore di videogiochi.</p>`,
     Yields: () => `
