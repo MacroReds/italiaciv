@@ -666,6 +666,8 @@ export function drawBanners(ctx, cam, w, state, yields, nation = state.nation) {
       else below = true;
     }
     if (blocked(rect)) continue;
+    // A plate cut by the side edges (its city too far off screen to slide it in) would show half a name: skip it.
+    if (!pinned && x < bx1 && x + width > bx0 && (x < bx0 || x + width > bx1)) continue;
     placed.push(rect);
     const onScreen = x + width > 0 && x < cam.w && y + height > 0 && y < cam.h;
     if (!pinned && onScreen) {
