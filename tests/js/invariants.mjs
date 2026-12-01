@@ -50,6 +50,22 @@ for (const c of cities) {
 }
 add("quote_settori_sommano_100", over.length === 0, over.length ? over.slice(0, 8).join(", ") : `${cities.length} province al 100%`);
 
+// 4. Ricerca: ogni comune si trova col suo nome, e i nomi d'uso comune portano a quello ufficiale.
+const { norm, rank } = await import(join(WEB, "js", "app", "search.js"));
+const ct = JSON.parse(readFileSync(join(WEB, "data", "counties.json"), "utf8"));
+const cc = Object.fromEntries(ct.columns.map((k, j) => [k, j]));
+const entries = cities.map((c) => ({ kind: "city", name: c.name, n: norm(c.name), full: norm(c.full), abbr: (c.sigla || "").toLowerCase(), pop: c.population || 0 }));
+ct.rows.forEach((r, index) => entries.push({ kind: "comune", index, name: r[cc.name], n: norm(r[cc.name]), full: "", abbr: "", pop: r[cc.population] || 0 }));
+const lost = entries.filter((e) => e.kind === "comune" && !rank(entries, e.name).includes(e)).map((e) => e.name);
+add("ricerca_trova_tutti_i_comuni", lost.length === 0, lost.length ? lost.slice(0, 8).join(", ") : `${ct.rows.length} comuni`);
+const wrong = [];
+for (const [q, want] of [["reggio emilia", "Reggio nell'Emilia"], ["reggio calabria", "Reggio di Calabria"], ["s. giovanni rotondo", "San Giovanni Rotondo"],
+  ["sesto s. giovanni", "Sesto San Giovanni"], ["s. maria capua vetere", "Santa Maria Capua Vetere"], ["sant angelo lodigiano", "Sant'Angelo Lodigiano"], ["forli", "Forlì"]]) {
+  if (!rank(entries, q).slice(0, 2).some((e) => e.kind === "comune" && e.name === want)) wrong.push(`${q} → ${rank(entries, q).map((e) => e.name).join(" / ") || "niente"}`);
+}
+if (rank(entries, "xyzxyz").length) wrong.push("xyzxyz trova qualcosa");
+add("ricerca_nomi_comuni", wrong.length === 0, wrong.join("; ") || "ok");
+
 const ok = checks.every((c) => c.ok);
 console.log(JSON.stringify({ ok, checks }));
 process.exit(ok ? 0 : 1);

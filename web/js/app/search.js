@@ -2,8 +2,54 @@
 import { esc, popShort } from "../format.js";
 import { icon } from "../ui/icon.js";
 
-const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+export const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 const MAX = 8;
+
+// "s. giovanni", "sta maria": un'abbreviazione vale per qualunque forma di santo.
+const SAINT_ABBR = new Set(["s", "ss", "st", "sto", "sta"]);
+const SAINT = /^(san|sant|santo|santa|santi|sante)$/;
+
+/** Le parole di q nello stesso ordine ma non per forza di fila: "reggio emilia" trova "Reggio nell'Emilia". Solo da due parole in su. */
+function looseMatch(n, q) {
+  const toks = q.split(" "), words = n.split(" ");
+  if (toks.length < 2) return false;
+  let w = 0;
+  return toks.every((t, i) => {
+    const last = i === toks.length - 1;
+    while (w < words.length) {
+      const x = words[w++];
+      if (SAINT_ABBR.has(t) && SAINT.test(x)) return true;
+      if ((last || t.length > 1) && x.startsWith(t)) return true;
+    }
+    return false;
+  });
+}
+
+/** Punteggio di una voce {n, full, abbr, kind} per la ricerca q già normalizzata: più basso è meglio, -1 = non corrisponde. */
+export function score(e, q) {
+  if (e.abbr && e.abbr === q) return 0;
+  if (e.n.startsWith(q)) return e.n === q ? 0 : 1;
+  if ((" " + e.n).includes(" " + q)) return 2;
+  const comune = e.kind === "comune"; // niente ricerca su sigle e province
+  if (!comune && (" " + e.full).includes(" " + q)) return 3;
+  if (looseMatch(e.n, q)) return 3.5;
+  if (e.n.includes(q)) return 4;
+  if (!comune && e.full.includes(q)) return 5;
+  return -1;
+}
+
+/** Le prime MAX voci per la ricerca q. A parità: prima città e regioni, poi i comuni; dentro ciascun gruppo per popolazione. */
+export function rank(entries, q) {
+  q = norm(q);
+  if (!q) return [];
+  const out = [];
+  for (const e of entries) {
+    const s = score(e, q);
+    if (s >= 0) out.push([s, e]);
+  }
+  out.sort((a, b) => a[0] - b[0] || (a[1].kind === "comune") - (b[1].kind === "comune") || b[1].pop - a[1].pop);
+  return out.slice(0, MAX).map((x) => x[1]);
+}
 
 /**
  * opts: {cities (province e città metropolitane), states (le regioni: lista di {name, abbr, population?}), onPick({kind:'city'|'state', city?, index?})}
@@ -32,29 +78,7 @@ export function initSearch(opts) {
   let results = [];
   let sel = -1;
 
-  function score(e, q) {
-    if (e.abbr && e.abbr === q) return 0;
-    if (e.n.startsWith(q)) return e.n === q ? 0 : 1;
-    if (e.kind === "comune") return (" " + e.n).includes(" " + q) ? 2 : e.n.includes(q) ? 4 : -1; // niente ricerca su sigle e province
-    if ((" " + e.n).includes(" " + q)) return 2;
-    if ((" " + e.full).includes(" " + q)) return 3;
-    if (e.n.includes(q)) return 4;
-    if (e.full.includes(q)) return 5;
-    return -1;
-  }
-
-  function query(q) {
-    q = norm(q);
-    if (!q) return [];
-    const out = [];
-    for (const e of entries) {
-      const s = score(e, q);
-      if (s >= 0) out.push([s, e]);
-    }
-    // A parità: prima città e regioni, poi i comuni; dentro ciascun gruppo per popolazione.
-    out.sort((a, b) => a[0] - b[0] || (a[1].kind === "comune") - (b[1].kind === "comune") || b[1].pop - a[1].pop);
-    return out.slice(0, MAX).map((x) => x[1]);
-  }
+  const query = (q) => rank(entries, q);
 
   function position() {
     const r = input.getBoundingClientRect();
