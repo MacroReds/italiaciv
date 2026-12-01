@@ -63,7 +63,8 @@ svg.icon { display: inline-block; flex: none; }
 .yield.open { background: linear-gradient(180deg, rgba(90,74,36,.85), rgba(58,47,21,.85)); border-color: var(--gold-bright); }
 .yield.open .caret { opacity: 1; transform: rotate(180deg); border-top-color: var(--gold-bright); }
 .spacer { flex: 1; min-width: 0; }
-.turn { font-family: var(--serif); color: var(--ink-dim); font-size: 13px; white-space: nowrap; flex: none; }
+/* Il testo degli anni è lungo in italiano: cede lui per primo, così i pulsanti a destra restano nello schermo. */
+.turn { font-family: var(--serif); color: var(--ink-dim); font-size: 13px; white-space: nowrap; flex: 0 1000 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .turn b { color: var(--gold-bright); }
 .tb-buttons { display: flex; gap: 6px; flex: none; }
 .btn {

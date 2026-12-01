@@ -21,6 +21,7 @@ export function renderTopbar(nation) {
   check();
   watchBarOverflow(document.getElementById("topbar"));
   document.getElementById("turn").innerHTML = `Anno <b>${esc(nation.year ?? "")}</b> · ${esc(nation.vintage || "")}`;
+  document.getElementById("turn").title = nation.vintage || ""; // il testo può essere troncato
 }
 
 // Phones scroll the whole bar sideways. Mark which ends have more to show (.more-l / .more-r) so CSS can fade
