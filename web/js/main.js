@@ -211,7 +211,8 @@ async function main() {
   }
 
   // Il comune scelto dalla ricerca (vedi selectComune): dichiarato qui perché draw() lo legge.
-  let comuni = null, comuneHL = null;
+  // comuneSel = codice ISTAT del comune aperto (o in apertura da un link); è quello che finisce nell'URL.
+  let comuni = null, comuneHL = null, comuneSel = null, comuneName = null;
 
   function draw(moving) {
     const t0 = performance.now();
@@ -585,8 +586,9 @@ async function main() {
   function clearComuneHL() {
     if (comuneHL && state.highlight === comuneHL) { state.highlight = null; invalidateHighlight(); }
     comuneHL = null;
+    comuneSel = comuneName = null;
   }
-  async function selectComune(index) {
+  async function selectComune(index, { fly = true } = {}) {
     const cm = await loadComuni();
     const r = cm?.c.rows[index];
     if (!r) return;
@@ -594,6 +596,8 @@ async function main() {
     state.selectedCity = null;
     state.selectedState = null;
     clearComuneHL();
+    comuneSel = row.geoid;
+    comuneName = row.name;
     // Prima la scheda, poi il volo: l'area visibile (visibleArea) tiene conto del pannello aperto.
     openComunePanel(row, {
       ...panelCtx(),
@@ -607,10 +611,19 @@ async function main() {
       comuneHL = { cells: new Set([cell]), cell, label: row.name };
       state.highlight = comuneHL;
       invalidateHighlight();
-      flyToVisible(w.grid.cx(cell), w.grid.cy(cell), Math.min(cam.maxScale, Math.max(cam.scale, 1.6)));
+      if (fly) flyToVisible(w.grid.cx(cell), w.grid.cy(cell), Math.min(cam.maxScale, Math.max(cam.scale, 1.6)));
     }
     announce(`${row.name} selezionato.`);
     afterSelect();
+  }
+  // Da un link (#comune=<codice ISTAT>): se il link porta anche la vista (at=) la mappa è già al posto giusto.
+  async function openComuneLink(geoid, { fly }) {
+    comuneSel = geoid;
+    const cm = await loadComuni();
+    if (comuneSel !== geoid) return; // nel frattempo si è scelto altro
+    const index = cm ? cm.c.rows.findIndex((r) => r[cm.col.geoid] === geoid) : -1;
+    if (index >= 0) return selectComune(index, { fly });
+    clearSelection(); // codice inesistente
   }
 
   function selectCity(city, { fly = true } = {}) {
@@ -636,7 +649,7 @@ async function main() {
   }
 
   function clearSelection() {
-    const had = state.selectedCity || state.selectedState != null || comuneHL;
+    const had = state.selectedCity || state.selectedState != null || comuneSel;
     clearComuneHL();
     state.selectedCity = null;
     state.selectedState = null;
@@ -852,7 +865,8 @@ async function main() {
     lens: state.lens,
     formatValue: (lens, t) => formatLensValue(lens, lensValueAt(lens, t)),
     selection: state.selectedCity ? { kind: "city", name: state.selectedCity.name }
-      : state.selectedState != null ? { kind: "state", name: stateName(state.selectedState) } : null,
+      : state.selectedState != null ? { kind: "state", name: stateName(state.selectedState) }
+        : comuneName ? { kind: "comune", name: comuneName } : null,
   });
   const slug = (s) => String(s).toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const share = initShare({
@@ -1113,7 +1127,7 @@ async function main() {
       else if (owner >= 0) {
         // On phones the bottom sheet would hide the state, so bring it into the visible part of the map.
         if (owner !== state.selectedState) selectState(owner, { fly: isMobile() });
-      } else if (state.selectedCity || state.selectedState != null) clearSelection();
+      } else if (state.selectedCity || state.selectedState != null || comuneSel) clearSelection();
     }, DOUBLE_MS);
     // A click changes what is on screen (a panel, a mode, a flight), so drop the tooltip until the pointer moves again.
     hideTooltip();
@@ -1169,7 +1183,7 @@ async function main() {
     if (pedia.isOpen) return pedia.close();
     if (modes.escape()) return; // the active mode (e.g. the City view) goes before the panels
     if (events.emit("escape", {})) return;
-    if (state.selectedCity || state.selectedState != null) return clearSelection();
+    if (state.selectedCity || state.selectedState != null || comuneSel) return clearSelection();
   }
 
   window.addEventListener("keydown", (e) => {
@@ -1339,6 +1353,15 @@ async function main() {
   setLens(null);
   dock.render(null, null);
   url.applyCurrent(true); // after the home fit, so "at" zoom is relative to it
+  url.register("comune", {
+    get: () => comuneSel,
+    set(v) {
+      if (v === comuneSel) return;
+      if (state.selectedCity || state.selectedState != null) return; // una provincia o una regione nel link vince
+      if (v) openComuneLink(v, { fly: !url.value("at") });
+      else clearSelection();
+    },
+  });
   document.getElementById("loading").remove();
   // Small optional map-layer files load once the first frame is on screen (extensions can await app.loadData).
   // (A timer backs up the frame callback, which never fires while the page is in a background tab.)
