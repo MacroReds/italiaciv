@@ -276,6 +276,20 @@ one icon per cell at low zoom (the highest-ranked type wins) and may show more w
 present there. `value` is the sum of the items' `value` (nulls skipped), or `null` for a type whose values are not
 additive: oil and gas items each carry their whole play's area, so summing them is meaningless.
 
+## hexcomuni.json (italiaciv)
+
+Tutti i comuni che cadono in ogni esagono di terra italiana (`world.county` ne dà uno solo), da `build/hexcomuni.py`:
+intersezione tra l'esagono e i confini `istat_confini`. Caricato su richiesta.
+
+```jsonc
+{
+  "vintage": "Confini ISTAT, 2025-01-01", "source": "istat_confini", "unit": "ha",
+  "rule": "...",                              // soglia: almeno 10 ha o almeno il 10% del comune
+  "cells": {"9130": [12, 1480, 40, 210]},    // cella → coppie (indice in world.json counties, ettari), dal più esteso
+  "vicini": {"9131": [77]}                    // comuni solo in esagoni di mare o esteri, sotto il loro counties.json `cell`
+}
+```
+
 ## counties.json
 
 One row per county on the map (the lower 48 + DC, world.json `counties` order), **column-oriented**:

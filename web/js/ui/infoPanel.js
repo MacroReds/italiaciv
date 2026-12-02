@@ -121,7 +121,7 @@ export function showPanel(spec) {
       ${spec.sub ? `<div class="cp-full">${spec.sub}</div>` : ""}
       ${spec.headExtra || ""}
     </div>
-    ${spec.sections.filter(Boolean).map((s) => `<section class="cp-section"><h3>${s.title}</h3>${s.html}</section>`).join("")}
+    ${spec.sections.filter(Boolean).map((s) => `<section class="cp-section">${s.title ? `<h3>${s.title}</h3>` : ""}${s.html}</section>`).join("")}
     <div class="cp-foot">${spec.foot || ""} <a href="#" data-pedia>Almanacco ›</a></div>`;
   panel.hidden = false;
   panel.scrollTop = 0;

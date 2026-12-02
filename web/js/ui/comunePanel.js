@@ -36,8 +36,8 @@ export function openComunePanel(row, ctx) {
     row.developed != null && statRow(null, "🏘️", "Costruito", row.developed, null, (x) => pct(x, 0), null),
   ].filter(Boolean);
 
-  const small = ctx.ownsHex ? "" : `<p class="muted">${esc(row.name)} è più piccolo di un esagono: sulla mappa è segnato l'esagono più
-    vicino al suo centro, che porta il nome di un comune vicino.</p>`;
+  const small = ctx.ownsHex ? "" : `<p class="muted">${esc(row.name)} è più piccolo di un esagono: sulla mappa nessuno porta
+    il suo nome; quello segnato è un esagono in cui cade o il più vicino.</p>`;
   const provBtn = city ? `<div class="city-list"><button class="city-row" data-city="${esc(city.id)}">
       <span class="cr-name">Apri ${esc(prov)}</span><span class="cr-go" aria-hidden="true">›</span></button></div>` : "";
 
@@ -52,6 +52,7 @@ export function openComunePanel(row, ctx) {
       { title: "Reddito e persone", html: people.join("") },
       home.length && { title: "Casa", html: home.join("") },
       { title: "Territorio", html: small + land.join("") },
+      ctx.hexSection,
       city && { title: "Provincia", html: provBtn },
     ],
     foot: `Fonte: ${esc(ctx.vintage || "ISTAT e MEF")}. Il confronto ▲▼ è con la media italiana.`,

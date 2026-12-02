@@ -66,6 +66,25 @@ for (const [q, want] of [["reggio emilia", "Reggio nell'Emilia"], ["reggio calab
 if (rank(entries, "xyzxyz").length) wrong.push("xyzxyz trova qualcosa");
 add("ricerca_nomi_comuni", wrong.length === 0, wrong.join("; ") || "ok");
 
+// 5. Comuni nell'esagono: ogni esagono di terra ha un elenco, le quote fanno 100% e l'elenco contiene il comune della mappa.
+const { comuniInCell, hexComuniHtml } = await import(join(WEB, "js", "ui", "hexComuni.js"));
+const hc = load("hexcomuni.json");
+const badHex = [], seenK = new Set();
+let noMain = 0;
+world.owner.forEach((o, cell) => {
+  if (o < 0) return;
+  const rows = comuniInCell(hc, cell);
+  rows.forEach((x) => seenK.add(x.k));
+  const sum = rows.reduce((a, x) => a + (x.share ?? 0), 0);
+  if (!rows.length || Math.abs(sum - 1) > 1e-9) badHex.push(cell);
+  if (world.county[cell] >= 0 && !rows.some((x) => x.k === world.county[cell])) noMain++;
+});
+add("comuni_per_esagono", badHex.length === 0 && seenK.size === ct.rows.length && noMain === 0,
+  `esagoni senza elenco o quote ≠ 100%: ${badHex.length}; comuni presenti ${seenK.size}/${ct.rows.length}; comune della mappa assente in ${noMain}`);
+const atrani = ct.rows.find((r) => r[cc.name] === "Atrani");
+const html = hexComuniHtml(comuniInCell(hc, atrani[cc.cell]), ct.rows, cc, atrani[cc.geoid]);
+add("comuni_per_esagono_html", html.includes("Atrani") && html.includes("accanto") && !/undefined|NaN/.test(html), "Atrani, solo in un esagono di mare");
+
 const ok = checks.every((c) => c.ok);
 console.log(JSON.stringify({ ok, checks }));
 process.exit(ok ? 0 : 1);

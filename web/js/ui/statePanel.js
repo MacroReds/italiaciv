@@ -40,6 +40,7 @@ export function openStatePanel(idx, ctx) {
     sub: `${esc(abbr)}`,
     headExtra: hasEcon ? popLine(st, growthSpan(st, n)) : "",
     sections: [
+      ctx.hexSection,
       st.yields && { title: "Rese · posizione tra le regioni", html: `<div class="yield-grid">${yieldGrid(nation, st.yields, st.ranks, count)}</div>` },
       hasEcon && { title: "Reddito e lavoro", html: amenities(st, n) + gdpRow(st) },
       st.jobs && { title: "Settori principali · dove lavorano le persone", html: industries(st, nation, 8) },

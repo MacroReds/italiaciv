@@ -25,7 +25,7 @@ EXPECTED_SOURCES = [
     "istat_codici", "istat_istruzione", "istat_stranieri", "istat_porti", "istat_aeroporti", "ourairports", "wikidata_unlocode",
     "wikidata_unesco", "wikidata_parchi", "mur_atenei", "osm_centrali", "istat_sezioni", "ade_omi", "istat_lavoro", "eurostat_disoccupazione",
 ]
-EXPECTED_LAYERS = ["districts", "citizens", "infrastructure", "resources", "wonders", "counties"]
+EXPECTED_LAYERS = ["districts", "citizens", "infrastructure", "resources", "wonders", "counties", "hexcomuni"]
 OMITTED_LAYERS = {"military": "livello militare", "trade": "rotte commerciali",
                   "disasters": "disastri"}
 

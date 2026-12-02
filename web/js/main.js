@@ -8,6 +8,7 @@ import { initLensDock, formatLensValue, lensValueAt } from "./ui/lenses.js";
 import { openCityPanel, closeCityPanel } from "./ui/cityPanel.js";
 import { openStatePanel } from "./ui/statePanel.js";
 import { openComunePanel } from "./ui/comunePanel.js";
+import { comuniInCell, hexComuniHtml } from "./ui/hexComuni.js";
 import { installSheetSwipe } from "./ui/infoPanel.js";
 import { initPedia } from "./ui/pedia.js";
 import { initYieldReports } from "./ui/yieldReport.js";
@@ -583,12 +584,41 @@ async function main() {
     }).catch((err) => { console.warn("comuni non caricati", err); return null; }) };
     return comuni.ready;
   }
+  // Sezione "Comuni in questo esagono": una riga chiusa. I dati (comuni + hexcomuni) si scaricano solo alla prima
+  // apertura, così chi non la usa non paga nulla e il resto del pannello resta dov'era.
+  const hexSection = (cell) => (cell == null || cell < 0 ? null
+    : { title: null, html: `<details class="hex-toggle" data-hexcomuni><summary>Comuni in questo esagono</summary>`
+        + `<div class="hex-body"><p class="muted">Carico i comuni…</p></div></details>` });
+  function fillHexSection(cell, current = null, { open = false } = {}) {
+    const det = document.querySelector("#city-panel [data-hexcomuni]");
+    if (!det) return;
+    let loaded = false;
+    det.addEventListener("toggle", async () => {
+      if (!det.open || loaded) return;
+      loaded = true;
+      const box = det.querySelector(".hex-body");
+      const [cm, hc] = await Promise.all([loadComuni(), app.loadData("hexcomuni").catch(() => null)]);
+      if (!det.isConnected) return; // nel frattempo si è aperto altro
+      if (!cm || !hc) { box.innerHTML = `<p class="muted">Elenco dei comuni non disponibile.</p>`; loaded = false; return; }
+      box.innerHTML = hexComuniHtml(comuniInCell(hc, cell), cm.c.rows, cm.col, current);
+      box.querySelectorAll("[data-comune]").forEach((b) => {
+        b.onclick = () => selectComune(+b.dataset.comune, { fly: false, cell });
+      });
+    });
+    if (open) det.open = true; // arrivando dall'elenco lo si ritrova aperto
+  }
+  // L'esagono cliccato resta evidenziato finché il suo pannello è aperto.
+  function highlightHex(cell) {
+    comuneHL = { cells: new Set([cell]), cell, label: null };
+    state.highlight = comuneHL;
+    invalidateHighlight();
+  }
   function clearComuneHL() {
     if (comuneHL && state.highlight === comuneHL) { state.highlight = null; invalidateHighlight(); }
     comuneHL = null;
     comuneSel = comuneName = null;
   }
-  async function selectComune(index, { fly = true } = {}) {
+  async function selectComune(index, { fly = true, cell: fromCell = null } = {}) {
     const cm = await loadComuni();
     const r = cm?.c.rows[index];
     if (!r) return;
@@ -604,9 +634,12 @@ async function main() {
       vintage: cm.c.vintage,
       ownsHex: cm.owned.has(cm.worldIdx.get(row.geoid)),
       stateIdx: cm.stateByAbbr.get(row.state) ?? -1,
+      hexSection: hexSection(fromCell ?? row.cell),
       onClose: () => clearSelection(),
     });
-    const cell = row.cell;
+    // Dall'elenco di un esagono si resta su quell'esagono; dalla ricerca si va a quello del centro del comune.
+    const cell = fromCell ?? row.cell;
+    fillHexSection(cell, row.geoid, { open: fromCell != null });
     if (cell != null && cell >= 0) {
       comuneHL = { cells: new Set([cell]), cell, label: row.name };
       state.highlight = comuneHL;
@@ -637,12 +670,13 @@ async function main() {
     afterSelect();
   }
 
-  function selectState(idx, { fly = false } = {}) {
+  function selectState(idx, { fly = false, cell = null } = {}) {
     if (idx == null || !w.raw.states[idx]) return clearSelection();
     clearComuneHL();
     state.selectedCity = null;
     state.selectedState = idx;
-    app.panels.state(idx, panelCtx());
+    app.panels.state(idx, { ...panelCtx(), hexSection: hexSection(cell) });
+    if (cell != null) { highlightHex(cell); fillHexSection(cell); }
     if (fly) focusState(idx);
     announce(`${stateName(idx)} selezionata.`);
     afterSelect();
@@ -1126,7 +1160,8 @@ async function main() {
       if (city) selectCity(city);
       else if (owner >= 0) {
         // On phones the bottom sheet would hide the state, so bring it into the visible part of the map.
-        if (owner !== state.selectedState) selectState(owner, { fly: isMobile() });
+        // La stessa regione si riapre lo stesso: cambia l'esagono, e con lui l'elenco dei comuni.
+        selectState(owner, { fly: isMobile() && owner !== state.selectedState, cell });
       } else if (state.selectedCity || state.selectedState != null || comuneSel) clearSelection();
     }, DOUBLE_MS);
     // A click changes what is on screen (a panel, a mode, a flight), so drop the tooltip until the pointer moves again.

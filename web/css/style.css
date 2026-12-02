@@ -272,6 +272,16 @@ button.chip:hover { background: rgba(201,164,92,.2); }
   padding: 6px 8px; border-radius: 4px; background: rgba(0,0,0,.22); border: 1px solid rgba(201,164,92,.2); font-size: 13px;
 }
 .city-row:hover, .city-row:focus-visible { border-color: var(--gold); background: rgba(201,164,92,.12); }
+.city-row.here { border-color: var(--gold); background: rgba(201,164,92,.18); }
+.hex-comuni { max-height: 260px; overflow-y: auto; }
+.hex-toggle > summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center;
+  font-size: 13px; color: var(--gold); padding: 2px 0; }
+.hex-toggle > summary::-webkit-details-marker { display: none; }
+.hex-toggle > summary::after { content: "›"; transition: transform .15s; }
+.hex-toggle[open] > summary::after { transform: rotate(90deg); }
+.hex-toggle > summary:hover { color: var(--gold-bright); }
+.hex-toggle > summary:focus-visible { outline: 1px solid var(--gold); outline-offset: 2px; }
+.hex-toggle .hex-body { margin-top: 6px; }
 .cr-name { font-family: var(--serif); color: var(--gold-bright); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cr-name .muted { font-family: var(--sans); font-size: 11px; }
 .cr-pop { color: var(--ink-dim); font-variant-numeric: tabular-nums; font-size: 12px; }

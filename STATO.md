@@ -17,6 +17,13 @@ storia ripartita da un solo commit; la vecchia storia (31 commit) resta solo nel
 - Gate: `pipeline check` 30/0/0, `python -m pipeline.copertura` 0 buchi, 161 test verdi.
 - Architettura spiegata in `docs/italiaciv_Architettura_v1.html`.
 
+## Comuni nell'esagono (2/12, pubblicato)
+
+Suggerito da Antonio Caruso nei commenti LinkedIn. Versione discreta: cliccando un esagono il pannello della regione
+ha una sola riga chiusa, "Comuni in questo esagono ›"; aprendola si vedono tutti i comuni che vi cadono, con quota e
+abitanti, e ognuno apre la sua scheda (dove l'elenco resta aperto). I dati (`hexcomuni.json`, 187 kB compressi, più
+counties.json) si scaricano solo alla prima apertura. Non c'è nei 107 esagoni delle città (lì si apre la vista città).
+
 ## Distretti e Cittadini (27/11, notte; solo in locale)
 
 Portati due dei livelli mancanti dell'originale. `districts.json`: 100 province su 107 con almeno un distretto e un
