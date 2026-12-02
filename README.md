@@ -5,6 +5,14 @@
 
 ![L'Italia disegnata come una mappa di strategia a turni: terreno a esagoni, rilievo, nomi delle regioni e i banner delle città](docs/images/hero.jpg)
 
+> **🇬🇧 In English.** italiaciv draws the real Italy as a turn-based strategy map: 12,856 land hexes of 3 km,
+> 20 regions, 107 provinces and 7,896 municipalities. Every number links to its public source, date and licence,
+> from ISTAT, MEF, Agenzia delle Entrate (OMI property values), Eurostat and OpenStreetMap. It is an Italian port of
+> Andrej Karpathy's [usaciv](https://karpathy.ai/usaciv): a static site (ES modules and Canvas 2D, no framework, no
+> build) fed by a small standard-library Python pipeline. The interface is in Italian; the map speaks for itself.
+> Listed on [EarthCiv](https://earthciv.org/?country=it). Try it at
+> **[italiaciv.marcoreds.com](https://italiaciv.marcoreds.com)**; the full documentation below is in Italian.
+
 Un visualizzatore, non un gioco. Disegna l'Italia **vera** come la mappa di un gioco di strategia a turni:
 
 - il terreno a esagoni viene dalla quota e dalla copertura del suolo;
