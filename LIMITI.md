@@ -96,12 +96,17 @@ Niente viene escluso in silenzio: se manca, è scritto qui. Le fonti escluse per
 - **Centrali elettriche** (`osm_centrali`, OpenStreetMap ODbL): solo 143 impianti con potenza dichiarata ≥ 50 MW. La
   maggior parte degli impianti in OSM non dichiara la potenza (5.837 su 6.314): la mappa sottostima il parco
   elettrico e non va letta come censimento. Terna e GSE sono esclusi per licenza. Possibili doppioni (area + nodo).
-- **Startup innovative** (`registro_startup`, startup.registroimprese.it, elenco del 30/11/2026): l'elenco va scaricato
-  a mano (il portale chiede di dimostrare di essere umani) e le condizioni d'uso ne vietano la ridistribuzione, quindi
-  si pubblicano solo i conteggi per comune e il file grezzo resta fuori da git. Il file non ha il codice ISTAT: il
-  comune si abbina per sigla di provincia e nome (11.572 su 11.582; le 10 rimaste hanno la sede all'estero). Conta la
-  sede legale, non dove si lavora; dove una regione ha finanziato bandi per le startup (la Campania, per esempio) le
-  iscrizioni crescono anche per questo. Il registro non dice chi ha finanziato le imprese.
+- **Imprese innovative** (`registro_startup`, startup.registroimprese.it, elenchi del 30/11/2026): startup innovative
+  (11.582), PMI innovative (3.315) e incubatori certificati (71). Gli elenchi vanno scaricati a mano (il portale chiede
+  di dimostrare di essere umani) e le note legali ne vietano la distribuzione, quindi si pubblicano solo i conteggi per
+  comune e i file grezzi restano fuori da git; gli incubatori sono un conteggio, non simboli con il nome. I file non
+  hanno il codice ISTAT: il comune si abbina per sigla di provincia e nome (startup 11.572, PMI 3.314, incubatori 71;
+  le 11 rimaste hanno la sede all'estero). La lente somma startup e PMI (le due sezioni si escludono) e mostra il
+  **tasso della provincia** su tutti i suoi esagoni: per comune i numeri sono troppo piccoli (con una sola impresa un
+  paese di 300 abitanti supererebbe Milano). Il tasso del comune è nella scheda solo dai 10.000 abitanti in su; il
+  conteggio sempre. Conta la sede legale, non dove si lavora; dove una regione ha finanziato bandi (la Campania, per
+  esempio) le iscrizioni crescono anche per questo. «Startup innovativa» è uno status che scade: chi cresce esce
+  dall'elenco, e una parte si ritrova fra le PMI. Il registro non dice chi ha finanziato le imprese.
 
 ## Livelli dell'originale non presenti
 

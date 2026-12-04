@@ -1,16 +1,20 @@
-"""Innovative startups by municipality, from the weekly list of the Registro delle imprese (InfoCamere for the MIMIT).
+"""Innovative businesses by municipality: the three weekly lists of the Registro delle imprese (InfoCamere for the MIMIT).
 
-Source: startup.registroimprese.it, "Elenco delle startup innovative" (``/isin/report?fileId=startup.zip``). The page
-asks the browser to prove it is human, so the file is NOT downloaded by the pipeline: Marco downloads it by hand and
-saves it as ``data/raw/registro_startup/startup.zip`` (same pattern as ade_omi). Inside: ``startup_DDMMYYYY.csv``
-(the list date) and ``startup.xls`` (same rows). CSV: cp1252, separator ``|``, a header line, fields padded with
-spaces, one row per startup, 27 fields (denominazione, codice fiscale, pv = province code, comune, ateco 2025,
-sezione attività, prevalenza femminile/giovanile/straniera, ...). There is NO ISTAT municipal code.
+Source: startup.registroimprese.it, "Accesso ai dati": the weekly lists of **innovative startups** (``startup.zip``),
+**innovative SMEs** (``pminnovative.zip``) and **certified incubators** (``incubatori.zip``), ``/isin/report?fileId=…``.
+The portal asks the browser to prove it is human, so the files are NOT downloaded by the pipeline: Marco downloads
+them by hand and saves them in ``data/raw/registro_startup/`` (same pattern as ade_omi). Inside each zip: one
+``<list>_DDMMYYYY.csv`` (the list date; prefixes ``startup_``, ``pmi_``, ``incubatori_``) and an ``.xls`` with the same
+rows. CSV: cp1252, separator ``|``, a header line, fields padded with spaces, one row per business. The three layouts
+share the fields used here (pv = province code, comune, regione, sezione attività; startups and SMEs also have the
+prevalenza femminile/giovanile/straniera). There is NO ISTAT municipal code.
 
-Terms. The API terms of the same service (CondUso_v2.pdf, art. 3.2) forbid redistributing the information; art. 3.3
-lets a site *represent* the data citing startup.registroimprese.it. So this module keeps ONLY COUNTS: the interim and
-everything built from it never contain a company name, tax code, website or any row of the list. The raw file stays
-in data/raw (git-ignored) and is never published.
+Terms. The portal's legal notes (informative.infocamere.it/startup-e-pmi-innovative) forbid distributing the data and
+extracting them "per via automatica e massiva" to build separate databases; the API terms (CondUso_v2.pdf, art.
+3.2-3.3) forbid redistributing them and allow representing them citing startup.registroimprese.it. So this module
+keeps ONLY COUNTS: the interim and everything built from it never contain a company name, tax code, website or any
+row of the lists. Tax codes are read only in memory, to count the businesses that are on two lists. The raw files stay
+in data/raw (git-ignored) and are never published.
 
 Matching a row to a 2025 municipality: province code (``pv``) + normalized name, where a name is indexed whole and by
 each part of a bilingual ISTAT name ("Bolzano/Bozen", "Savogna d'Isonzo-Sovodnje ob Soči"), plus a few aliases. If
@@ -20,16 +24,25 @@ in Italy. Rows that still do not match (seats abroad written in the comune field
 Interim: data/interim/registro_startup.json
 
     {
-      "date": "2026-11-30",                       # date of the list (from the CSV file name)
-      "comuni": {"015146": {"total": int, "sections": {"K": int, ...}, "female": int, "young": int,
-                            "foreign": int}, ...},   # only municipalities with at least one startup
-      "sections": {"K": "TELECOMUNICAZIONI, ...", ...},   # ATECO 2025 section letter → label in the file
-      "italia": {"total": int, ...},
-      "coverage": {"rows": int, "matched": int, "unmatched": {"<pv> <comune>": n, ...}}
+      "date": "2026-11-30",                       # date of the lists (from the CSV file names; all three must agree)
+      "lists": {
+        "startup": {
+          "comuni": {"015146": {"total": int, "sections": {"K": int, ...}, "female": int, "young": int,
+                                "foreign": int}, ...},   # only municipalities with at least one business
+          "italia": {...same shape...},
+          "regioni": {"LOMBARDIA": int, ...},     # rows per region as written in the file (check against the portal)
+          "coverage": {"rows": int, "matched": int, "unmatched": {"<pv> <comune>": n, ...}}
+        },
+        "pmi": {...}, "incubatori": {...}
+      },
+      "sections": {"K": "TELECOMUNICAZIONI, ...", ...},   # ATECO 2025 section letter → label in the files
+      "overlap": {"startup_pmi": int, "incubatori_startup": int, "incubatori_pmi": int}
     }
 
-``female`` / ``young`` / ``foreign``: startups whose declared prevalence (female, under-35, foreign) is "Maggioritaria",
-"Forte" or "Esclusiva". Sections are ATECO **2025** (ICT is K, not J as in ATECO 2007).
+"Innovative businesses" (the lens) = startups + SMEs: the two sections exclude each other (``overlap.startup_pmi`` is
+checked to be 0). Incubators are counted apart: some of them are also startups or SMEs. ``female`` / ``young`` /
+``foreign``: prevalence "Maggioritaria", "Forte" or "Esclusiva" (incubators have no such field: 0). Sections are ATECO
+**2025** (ICT is K, not J as in ATECO 2007).
 """
 
 from __future__ import annotations
@@ -48,7 +61,12 @@ from ..core.source import Source, SourceInfo
 from ..core.store import atomic_write_text, load_interim
 
 PAGE = "https://startup.registroimprese.it/isin/home"
-ZIP_NAME = "startup.zip"
+LISTS = {  # id → (zip name, CSV prefix, label)
+    "startup": ("startup.zip", "startup_", "startup innovative"),
+    "pmi": ("pminnovative.zip", "pmi_", "PMI innovative"),
+    "incubatori": ("incubatori.zip", "incubatori_", "incubatori certificati"),
+}
+ZIP_NAME = LISTS["startup"][0]
 ALIAS = {"reggio emilia": "reggio nell emilia", "reggio calabria": "reggio di calabria"}
 PREVALENCE = {"maggioritaria", "forte", "esclusiva"}
 
@@ -91,14 +109,14 @@ class Index:
         return None
 
 
-def read_list(zf_bytes: bytes) -> tuple[str, list[dict]]:
-    """startup.zip → (ISO date of the list, rows as {header: stripped value})."""
+def read_list(zf_bytes: bytes, prefix: str = "startup_") -> tuple[str, list[dict]]:
+    """A list zip → (ISO date of the list, rows as {header: stripped value})."""
     with zipfile.ZipFile(io.BytesIO(zf_bytes)) as z:
-        names = [n for n in z.namelist() if re.fullmatch(r"startup_\d{8}\.csv", n.rsplit("/", 1)[-1])]
+        names = [n for n in z.namelist() if re.fullmatch(re.escape(prefix) + r"\d{8}\.csv", n.rsplit("/", 1)[-1])]
         if len(names) != 1:
-            raise ValueError(f"expected one startup_DDMMYYYY.csv in the zip, found {z.namelist()}")
+            raise ValueError(f"expected one {prefix}DDMMYYYY.csv in the zip, found {z.namelist()}")
         text = z.read(names[0]).decode("cp1252")
-    d = re.search(r"(\d{2})(\d{2})(\d{4})", names[0].rsplit("/", 1)[-1])
+    d = re.search(r"(\d{2})(\d{2})(\d{4})\.csv$", names[0])
     date = f"{d[3]}-{d[2]}-{d[1]}"
     rows = csv.reader(io.StringIO(text, newline=""), delimiter="|")
     header = [h.strip() for h in next(rows)]
@@ -118,84 +136,115 @@ def empty() -> dict:
 
 def add(acc: dict, row: dict) -> None:
     acc["total"] += 1
-    sec = row["sezione attività"][:1]
+    sec = row.get("sezione attività", "")[:1]
     if sec:
         acc["sections"][sec] += 1
     for key, col in (("female", "prevalenza femminile"), ("young", "prevalenza giovanile"),
                      ("foreign", "prevalenza straniera")):
-        if row[col].lower() in PREVALENCE:
+        if row.get(col, "").lower() in PREVALENCE:
             acc[key] += 1
+
+
+def plain(a: dict) -> dict:
+    return {**a, "sections": dict(sorted(a["sections"].items()))}
+
+
+def count_list(rows: list[dict], idx: Index, labels: dict[str, str]) -> dict:
+    """Rows of one list → counts per municipality, for Italy and per region (as written in the file)."""
+    comuni: dict[str, dict] = defaultdict(empty)
+    italia = empty()
+    regioni: Counter = Counter()
+    unmatched: Counter = Counter()
+    for r in rows:
+        add(italia, r)
+        regioni[r["regione"]] += 1
+        sec = r.get("sezione attività", "")
+        if sec:
+            labels.setdefault(sec[:1], sec[1:].strip())
+        geoid = idx.match(r["pv"], r["comune"], r["regione"])
+        if geoid is None:
+            unmatched[f"{r['pv']} {r['comune']}"] += 1
+            continue
+        add(comuni[geoid], r)
+    matched = sum(c["total"] for c in comuni.values())
+    if matched + sum(unmatched.values()) != len(rows) or italia["total"] != len(rows):
+        raise ValueError("counts do not add up")
+    if matched < 0.995 * len(rows):
+        raise ValueError(f"only {matched}/{len(rows)} businesses matched a municipality: {unmatched.most_common(20)}")
+    return {
+        "comuni": {g: plain(comuni[g]) for g in sorted(comuni)},
+        "italia": plain(italia),
+        "regioni": dict(sorted(regioni.items())),
+        "coverage": {"rows": len(rows), "matched": matched, "unmatched": dict(sorted(unmatched.items()))},
+    }
 
 
 class RegistroStartup(Source):
     info = SourceInfo(
         id="registro_startup",
-        title="Startup innovative (Registro delle imprese, sezione speciale)",
+        title="Startup e PMI innovative, incubatori certificati (Registro delle imprese, sezioni speciali)",
         publisher="InfoCamere per il Ministero delle Imprese e del Made in Italy",
         homepage=PAGE,
-        license="Dati rappresentati citando la fonte startup.registroimprese.it; l'elenco non è ridistribuito: "
+        license="Dati rappresentati citando la fonte startup.registroimprese.it; gli elenchi non sono ridistribuiti: "
         "italiaciv pubblica solo i conteggi per comune",
-        description="Elenco settimanale delle startup innovative iscritte alla sezione speciale del Registro delle "
-        "imprese (art. 25 DL 179/2012), scaricato a mano dal portale. Ogni startup è contata nel comune della sede "
-        "legale; si tengono solo i conteggi per comune, per sezione ATECO 2025 e per prevalenza femminile, "
-        "giovanile e straniera, mai i nomi delle imprese.",
-        used_for=["Startup innovative ogni 10.000 abitanti, per comune, città, regione e Italia"],
+        description="Elenchi settimanali delle startup innovative, delle PMI innovative e degli incubatori certificati "
+        "iscritti alle sezioni speciali del Registro delle imprese, scaricati a mano dal portale. Ogni impresa è "
+        "contata nel comune della sede legale; si tengono solo i conteggi per comune, per sezione ATECO 2025 e per "
+        "prevalenza femminile, giovanile e straniera, mai i nomi delle imprese.",
+        used_for=["Imprese innovative (startup e PMI) ogni 10.000 abitanti, per provincia sulla mappa; conteggi per "
+                  "comune, città, regione e Italia; incubatori certificati per provincia e regione"],
     )
 
     def fetch(self, force=False):
-        path = self.raw_dir / ZIP_NAME
-        if not path.exists():
+        missing = [z for z, _, _ in LISTS.values() if not (self.raw_dir / z).exists()]
+        if missing:
             raise FileNotFoundError(
-                f"{path} manca. Il portale {PAGE} chiede di dimostrare di essere umani: l'elenco delle startup "
-                f"innovative (icona CSV, startup.zip) va scaricato a mano da un browser e salvato come {path}. "
-                "Resta fuori da git: le condizioni d'uso vietano di ridistribuirlo.")
+                f"mancano {', '.join(missing)} in {self.raw_dir}. Il portale {PAGE} chiede di dimostrare di essere "
+                "umani: gli elenchi settimanali (menu «Accesso ai dati», icona verde XLS/zip di startup, PMI e "
+                f"incubatori) vanno scaricati a mano da un browser e salvati in {self.raw_dir} con questi nomi. "
+                "Restano fuori da git: le condizioni d'uso vietano di ridistribuirli.")
         manifest = fetch.read_manifest(self.id)
-        if ZIP_NAME in manifest and not force:
-            return
-        data = path.read_bytes()
-        date, _ = read_list(data)
-        manifest[ZIP_NAME] = {"url": PAGE, "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data),
-                              "retrieved": date, "note": "scaricato a mano dal portale (captcha)"}
-        atomic_write_text(fetch.manifest_path(self.id), json.dumps(manifest, indent=2, sort_keys=True))
-        print(f"    registrato nel manifest: {ZIP_NAME} (elenco del {date})")
+        changed = False
+        for zip_name, prefix, _ in LISTS.values():
+            if zip_name in manifest and not force:
+                continue
+            data = (self.raw_dir / zip_name).read_bytes()
+            date, _ = read_list(data, prefix)
+            manifest[zip_name] = {"url": PAGE, "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data),
+                                  "retrieved": date, "note": "scaricato a mano dal portale (captcha)"}
+            changed = True
+            print(f"    registrato nel manifest: {zip_name} (elenco del {date})")
+        if changed:
+            atomic_write_text(fetch.manifest_path(self.id), json.dumps(manifest, indent=2, sort_keys=True))
 
     def process(self):
-        path = self.raw_dir / ZIP_NAME
-        if not path.exists():
+        if any(not (self.raw_dir / z).exists() for z, _, _ in LISTS.values()):
             self.fetch()  # raises with the instructions
-        date, rows = read_list(path.read_bytes())
         idx = Index()
-        comuni: dict[str, dict] = defaultdict(empty)
-        italia = empty()
         labels: dict[str, str] = {}
-        unmatched: Counter = Counter()
-        for r in rows:
-            add(italia, r)
-            sec = r["sezione attività"]
-            if sec:
-                labels.setdefault(sec[:1], sec[1:].strip())
-            geoid = idx.match(r["pv"], r["comune"], r["regione"])
-            if geoid is None:
-                unmatched[f"{r['pv']} {r['comune']}"] += 1
-                continue
-            add(comuni[geoid], r)
-        matched = sum(c["total"] for c in comuni.values())
-        if matched + sum(unmatched.values()) != len(rows) or italia["total"] != len(rows):
-            raise ValueError("counts do not add up")
-        if matched < 0.995 * len(rows):
-            raise ValueError(f"only {matched}/{len(rows)} startups matched a municipality: {unmatched.most_common(20)}")
-
-        def plain(a: dict) -> dict:
-            return {**a, "sections": dict(sorted(a["sections"].items()))}
-
-        print(f"    elenco del {date}: {len(rows)} startup, {matched} abbinate a {len(comuni)} comuni; "
-              f"non abbinate: {dict(unmatched)}")
+        lists, dates, tax_codes = {}, set(), {}
+        for key, (zip_name, prefix, label) in LISTS.items():
+            date, rows = read_list((self.raw_dir / zip_name).read_bytes(), prefix)
+            dates.add(date)
+            tax_codes[key] = {r["codice fiscale"] for r in rows}  # in memory only, for the overlaps below
+            lists[key] = count_list(rows, idx, labels)
+            cov = lists[key]["coverage"]
+            print(f"    {label}, elenco del {date}: {cov['rows']}, abbinate {cov['matched']}; "
+                  f"non abbinate: {cov['unmatched']}")
+        if len(dates) != 1:
+            raise ValueError(f"the three lists have different dates: {sorted(dates)}; download them the same week")
+        date = dates.pop()
+        overlap = {"startup_pmi": len(tax_codes["startup"] & tax_codes["pmi"]),
+                   "incubatori_startup": len(tax_codes["incubatori"] & tax_codes["startup"]),
+                   "incubatori_pmi": len(tax_codes["incubatori"] & tax_codes["pmi"])}
+        if overlap["startup_pmi"]:
+            raise ValueError(f"{overlap['startup_pmi']} businesses are both startup and SME: the sum would count "
+                             "them twice")
         return {
-            "vintage": f"startup.registroimprese.it (InfoCamere – MIMIT), elenco del {date[8:]}/{date[5:7]}/{date[:4]}",
+            "vintage": f"startup.registroimprese.it (InfoCamere – MIMIT), elenchi del {date[8:]}/{date[5:7]}/{date[:4]}",
             "date": date,
-            "comuni": {g: plain(comuni[g]) for g in sorted(comuni)},
+            "lists": lists,
             "sections": dict(sorted(labels.items())),
-            "italia": plain(italia),
-            "coverage": {"rows": len(rows), "matched": matched, "unmatched": dict(sorted(unmatched.items()))},
-            "_files": [ZIP_NAME],
+            "overlap": overlap,
+            "_files": [z for z, _, _ in LISTS.values()],
         }

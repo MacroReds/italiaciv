@@ -1,0 +1,99 @@
+"""Innovative businesses (registro_startup), shared by the lenses, counties and cities builders. Not a builder itself.
+
+"Imprese innovative" = innovative startups + innovative SMEs (the two sections of the register exclude each other;
+registro_startup checks it). Certified incubators are counted apart. Only counts: never a company.
+
+The rate per 10,000 residents is noisy where few people live (one business in a village of 300 outranks Milan), so:
+- on the MAP the rate is the PROVINCE's, painted on every hex of the province (``province_rate``);
+- for a MUNICIPALITY the rate is given only from ``RATE_MIN_POP`` residents up (null below), the count always.
+"""
+
+from __future__ import annotations
+
+import functools
+
+from ..core.store import load_interim, load_interim_payload
+
+RATE_MIN_POP = 10_000
+
+# ATECO 2025 sections, short names (the files' own labels are cut at 64 characters)
+SECTIONS = {
+    "K": "Informatica e telecomunicazioni", "N": "Ricerca e professioni", "C": "Manifattura",
+    "J": "Editoria e media", "G": "Commercio", "O": "Servizi alle imprese", "Q": "Istruzione", "F": "Costruzioni",
+    "A": "Agricoltura", "R": "Sanità e assistenza", "S": "Arte, sport e svago", "D": "Energia",
+    "I": "Alloggio e ristorazione", "H": "Trasporti e logistica", "E": "Acqua e rifiuti", "L": "Finanza e assicurazioni",
+    "M": "Immobiliare", "P": "Pubblica amministrazione", "T": "Altri servizi",
+}
+
+
+@functools.cache
+def _payload() -> dict:
+    return load_interim_payload("registro_startup")
+
+
+def date() -> str:
+    return _payload()["data"]["date"]
+
+
+def italian_date() -> str:
+    y, m, d = date().split("-")
+    return f"{d}/{m}/{y}"
+
+
+def vintage() -> str:
+    return _payload()["vintage"]
+
+
+@functools.cache
+def per_comune() -> dict[str, dict]:
+    """PRO_COM_T → {"startup", "pmi", "incubatori", "innov" (= startup + pmi), "sections" (startup + pmi)}."""
+    lists = _payload()["data"]["lists"]
+    out: dict[str, dict] = {}
+    for key in ("startup", "pmi", "incubatori"):
+        for g, c in lists[key]["comuni"].items():
+            row = out.setdefault(g, {"startup": 0, "pmi": 0, "incubatori": 0, "innov": 0, "sections": {}})
+            row[key] = c["total"]
+            if key != "incubatori":
+                row["innov"] += c["total"]
+                for s, v in c["sections"].items():
+                    row["sections"][s] = row["sections"].get(s, 0) + v
+    return out
+
+
+def count(g: str, key: str = "innov") -> int:
+    """Businesses of one list in a municipality: 0 when absent (every municipality is covered by the lists)."""
+    return per_comune().get(g, {}).get(key, 0)
+
+
+def rate(n: int, pop: float | None) -> float | None:
+    return round(1e4 * n / pop, 2) if pop else None
+
+
+def comune_rate(g: str, pop: float | None) -> float | None:
+    """Rate of a municipality, only from RATE_MIN_POP residents up."""
+    return rate(count(g), pop) if pop and pop >= RATE_MIN_POP else None
+
+
+def totals(members: list[str], pop: float | None) -> dict:
+    """Counts and rate for a set of municipalities (a province, a region, Italy)."""
+    sec: dict[str, int] = {}
+    for g in members:
+        for s, v in per_comune().get(g, {}).get("sections", {}).items():
+            sec[s] = sec.get(s, 0) + v
+    t = {k: sum(count(g, k) for g in members) for k in ("startup", "pmi", "incubatori", "innov")}
+    return {
+        "innov": t["innov"], "innov_per10k": rate(t["innov"], pop),
+        "startups": t["startup"], "pmi": t["pmi"], "incubators": t["incubatori"],
+        "innov_sections": dict(sorted(sec.items(), key=lambda kv: (-kv[1], kv[0]))),
+    }
+
+
+def province_rate(info: dict, population, codes: list[str]) -> dict[str, float | None]:
+    """PRO_COM_T → innovative businesses per 10,000 residents of the comune's PROVINCE (what the map paints)."""
+    n: dict[str, int] = {}
+    p: dict[str, float] = {}
+    for g in codes:
+        prov = info[g]["province"]
+        n[prov] = n.get(prov, 0) + count(g)
+        p[prov] = p.get(prov, 0) + (population.get(g) or 0)
+    return {g: rate(n[info[g]["province"]], p[info[g]["province"]]) for g in codes}

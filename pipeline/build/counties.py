@@ -22,6 +22,7 @@ from ..core.store import load_interim, write_web
 from .cities import ring_centroid, ring_search
 from .comuni import Comuni
 from .growth import BASELINE_YEAR
+from . import innovation
 from .lenses import comune_table
 
 REQUIRES = ["_world", "istat_confini", "istat_popolazione", "istat_asia", "istat_occupati_2021",
@@ -96,11 +97,16 @@ def fields(C: Comuni, edu_year) -> list[dict]:
                f"Residenti con cittadinanza straniera sul totale dei residenti al 1° gennaio {C.pop_year} (ISTAT). È la "
                "cittadinanza, non il paese di nascita: per comune l'ISTAT non pubblica i nati all'estero."),
         _field("startups_n", "Startup innovative", "int", "imprese", "neutral", "registro_startup",
-               "Startup innovative con sede legale nel comune, iscritte alla sezione speciale del Registro delle "
-               "imprese (startup.registroimprese.it, InfoCamere – MIMIT). Solo il conteggio: l'elenco delle imprese "
-               "non è ridistribuito."),
-        _field("startups", "Startup ogni 10.000 abitanti", "float", "startup ogni 10.000 abitanti", "neutral",
-               "registro_startup", "Startup innovative del comune ogni 10.000 residenti."),
+               "Startup innovative con sede legale nel comune (startup.registroimprese.it, InfoCamere – MIMIT). Solo "
+               "il conteggio: gli elenchi delle imprese non sono ridistribuiti."),
+        _field("pmi_n", "PMI innovative", "int", "imprese", "neutral", "registro_startup",
+               "PMI innovative con sede legale nel comune (stessa fonte)."),
+        _field("incubators_n", "Incubatori certificati", "int", "imprese", "neutral", "registro_startup",
+               "Incubatori certificati con sede legale nel comune (stessa fonte). Alcuni sono anche startup o PMI."),
+        _field("innov", "Imprese innovative ogni 10.000 abitanti", "float", "imprese ogni 10.000 abitanti",
+               "neutral", "registro_startup",
+               f"Startup e PMI innovative del comune ogni 10.000 residenti. Null sotto i {innovation.RATE_MIN_POP} "
+               "abitanti: con numeri così piccoli il tasso dipende da una o due imprese."),
     ]
     for key, (_, label, desc) in LAND.items():
         out.append(_field(key, label, "pct", "quota della terra", "neutral", "worldcover", desc + LAND_NOTE))
@@ -176,7 +182,8 @@ def build() -> None:
             "growth": None if growth is None else round(100 * growth, 2),
             "bachelors": t["bachelors"][g],
             "foreign_born": t["foreign_born"][g],
-            "startups_n": t["startups_n"][g], "startups": t["startups"][g],
+            "startups_n": t["startups_n"][g], "pmi_n": t["pmi_n"][g], "incubators_n": t["incubators_n"][g],
+            "innov": t["innov"][g],
             **{key: (round(sums[k][key] / n[k] / 100, 4) if n[k] else None) for key in LAND},
             "cbsa": city_of.get(g),
             "cell": cell if cell >= 0 else None,
@@ -206,7 +213,7 @@ def check(web_dir) -> list[tuple[str, str]]:
     out: list[tuple[str, str]] = []
     bad, warn = [], []
     expected = ["geoid", "name", "state", "population", "land_km2", "density", "income", "poverty", "unemployment", "home_value", "rent",
-                "omi_coverage", "median_age", "growth", "bachelors", "foreign_born", "startups_n", "startups", "forest", "crop", "developed", "cbsa", "cell"]
+                "omi_coverage", "median_age", "growth", "bachelors", "foreign_born", "startups_n", "pmi_n", "incubators_n", "innov", "forest", "crop", "developed", "cbsa", "cell"]
     if cols != expected:
         warn.append(f"colonne diverse da quelle di italiaciv {expected}")
     world = _load(web_dir, "world.json") or {}

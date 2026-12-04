@@ -50,8 +50,9 @@ export function amenities(o, n) {
     ["l-home", "🏠", "Valore delle case", "home_value", eurM2, null],
     ["l-homeownership", "🔑", "Affitto al mese", "median_rent", eurM2Month, false],
     [null, "⚖️", "Affitto ÷ reddito", "rent_burden", (x) => pct(x), false],
-    ["l-startups", "🚀", "Startup innovative", "startups", (x) => (x == null ? "–" : int(x)), null, false],
-    [null, "➗", "Startup ogni 10.000 abitanti", "startups_per10k", (x) => (x == null ? "–" : fx(x, 1)), null],
+    ["l-startups", "🚀", "Imprese innovative (startup e PMI)", "innov", (x) => (x == null ? "–" : int(x)), null, false],
+    [null, "➗", "Imprese innovative ogni 10.000 abitanti", "innov_per10k", (x) => (x == null ? "–" : fx(x, 1)), null],
+    [null, "🐣", "Incubatori certificati", "incubators", (x) => (x == null ? "–" : int(x)), null, false],
   ].filter(([, , , k]) => o[k] != null || n[k] != null);
   // compare = false: a count (the number of startups) is not compared with the national total
   return rows.map(([ic, fb, label, k, fmt, good, compare = true]) =>

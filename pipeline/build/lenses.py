@@ -22,6 +22,7 @@ from ..core.store import load_interim, write_web
 from ..sources.istat_codici import remap
 from .cities import ring_centroid
 from .comuni import Comuni, table_for
+from . import innovation
 from .growth import BASELINE_YEAR, rate
 
 REQUIRES = ["_world", "istat_confini", "istat_popolazione", "istat_asia", "istat_occupati_2021",
@@ -52,11 +53,6 @@ def percentile_domain(values: list, log: bool) -> list[float] | None:
     lo, hi = vals[int(0.02 * (len(vals) - 1))], vals[int(0.98 * (len(vals) - 1))]
     lo, hi = nice(lo, False), nice(hi, True)
     return [lo, hi] if hi > lo else [lo, nice(vals[-1], True) if vals[-1] > lo else lo + 1]
-
-
-def italian_date(iso: str) -> str:
-    y, m, d = iso.split("-")
-    return f"{d}/{m}/{y}"
 
 
 def median_age(ages: list) -> float | None:
@@ -106,12 +102,12 @@ def comune_table(C: Comuni) -> dict[str, dict[str, float | None]]:
     foreign = {code: r.get("total") for code, r in stra["comuni"].items()}
     t["foreign_born"] = {c: (round(foreign[c] / C.population.get(c), 4) if foreign.get(c) is not None
                              and C.population.get(c) else None) for c in C.codes}
-    # startup innovative: ogni comune è nell'elenco nazionale, quindi un comune assente ne ha 0 (non è un dato mancante)
-    st = load_interim("registro_startup")
-    t["startups_n"] = {c: st["comuni"].get(c, {}).get("total", 0) for c in C.codes}
-    t["startups"] = {c: (round(1e4 * t["startups_n"][c] / C.population.get(c), 2) if C.population.get(c) else None)
-                     for c in C.codes}
-    t["_startup_date"] = st["date"]
+    # imprese innovative (startup + PMI): ogni comune è negli elenchi nazionali, quindi un comune assente ne ha 0. Il
+    # tasso del comune c'è solo da RATE_MIN_POP residenti in su; la mappa usa quello della provincia (innovation.py).
+    for key, lst in (("startups_n", "startup"), ("pmi_n", "pmi"), ("incubators_n", "incubatori")):
+        t[key] = {c: innovation.count(c, lst) for c in C.codes}
+    t["innov"] = {c: innovation.comune_rate(c, C.population.get(c)) for c in C.codes}
+    t["innov_province"] = innovation.province_rate(C.info, C.population, C.codes)
     return t
 
 
@@ -264,15 +260,19 @@ def build() -> None:
              f"Residenti di 25 anni e più con un titolo terziario (laurea di primo o secondo livello, dottorato), "
              f"sul totale dei residenti di 25 anni e più: ISTAT, censimento permanente, {t['_edu_year']}." + DOMAIN_NOTE,
              mask(col("bachelors", 4))),
-        lens("startups", "knowledge", "Startup", "l-startups", "🚀", "startup innovative ogni 10.000 abitanti", "float",
+        lens("startups", "knowledge", "Innovazione", "l-startups", "🚀",
+             "imprese innovative ogni 10.000 abitanti, per provincia", "float",
              "linear", ["#2b3a40", "#1f5560", "#14797f", "#13a39a", "#4fd8b4", "#d9fbe8"], "neutral", "registro_startup",
-             "Startup innovative iscritte alla sezione speciale del Registro delle imprese, contate nel comune della "
-             "sede legale, ogni 10.000 residenti (fonte: startup.registroimprese.it, InfoCamere – MIMIT, elenco del "
-             f"{italian_date(t['_startup_date'])}); mediate sui comuni dell'esagono pesando i residenti." + DOMAIN_NOTE,
-             mask(col("startups", 2)),
-             note="Conta la sede legale, non dove si lavora. Dove una regione ha finanziato bandi per le startup "
-                  "(la Campania, per esempio) i numeri crescono anche per questo: la mappa misura le iscrizioni al "
-                  "registro, non il successo delle imprese."),
+             "Startup e PMI innovative iscritte alle sezioni speciali del Registro delle imprese, contate nel comune "
+             "della sede legale, ogni 10.000 residenti DELLA PROVINCIA: ogni esagono prende il valore della sua "
+             "provincia (fonte: startup.registroimprese.it, InfoCamere – MIMIT, elenchi del "
+             f"{innovation.italian_date()})." + DOMAIN_NOTE,
+             mask(col("innov_province", 2)),
+             note="Per provincia perché i numeri sono piccoli: per comune una sola impresa in un paese di 300 abitanti "
+                  "supererebbe Milano. Il tasso del comune è nella sua scheda, dai "
+                  + f"{innovation.RATE_MIN_POP:,}".replace(",", ".") + " abitanti in su. "
+                  "Conta la sede legale, non dove si lavora; dove una regione ha finanziato bandi "
+                  "(la Campania, per esempio) le iscrizioni crescono anche per questo."),
         lens("forest", "land", "Boschi", "l-forest", "🌲", "quota della terra dell'esagono", "pct", "linear",
              ["#0b1f0f", "#14401c", "#1f6b2b", "#3a9443", "#7fc07a", "#d5efcd"], "neutral", "worldcover",
              "Quota della terra dell'esagono coperta da alberi (ESA WorldCover 2021, classe 10).",

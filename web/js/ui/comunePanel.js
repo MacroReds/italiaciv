@@ -29,9 +29,16 @@ export function openComunePanel(row, ctx) {
     row.rent != null && statRow("l-homeownership", "🔑", "Affitto al mese", row.rent, n.median_rent, eurM2Month, false),
   ].filter(Boolean);
   const perTen = (x) => (x == null ? "–" : fx(x, 1));
-  const startups = [
-    statRow("l-startups", "🚀", "Startup innovative", row.startups_n, null, (x) => (x == null ? "–" : int(x)), null),
-    row.startups_n > 0 && statRow(null, "➗", "Ogni 10.000 abitanti", row.startups, n.startups_per10k, perTen, null),
+  const cnt = (x) => (x == null ? "–" : int(x));
+  const minPop = ctx.nation.innov_note?.rate_min_pop || 10000;
+  const innov = [
+    statRow("l-startups", "🚀", "Startup innovative", row.startups_n, null, cnt, null),
+    statRow(null, "🏭", "PMI innovative", row.pmi_n, null, cnt, null),
+    row.incubators_n > 0 && statRow(null, "🐣", "Incubatori certificati", row.incubators_n, null, cnt, null),
+    row.innov != null
+      ? statRow(null, "➗", "Startup e PMI ogni 10.000 abitanti", row.innov, n.innov_per10k, perTen, null)
+      : `<p class="muted">Il tasso ogni 10.000 abitanti si calcola dai ${int(minPop)} abitanti in su: con numeri così
+        piccoli dipenderebbe da una o due imprese.</p>`,
   ].filter(Boolean);
   const land = [
     statRow(null, "📐", "Superficie", row.land_km2, null, (x) => (x == null ? "–" : fx(x, 1) + " km²"), null),
@@ -56,12 +63,12 @@ export function openComunePanel(row, ctx) {
     sections: [
       { title: "Reddito e persone", html: people.join("") },
       home.length && { title: "Casa", html: home.join("") },
-      row.startups_n != null && { title: "Impresa", html: startups.join("") },
+      row.startups_n != null && { title: "Innovazione", html: innov.join("") },
       { title: "Territorio", html: small + land.join("") },
       ctx.hexSection,
       city && { title: "Provincia", html: provBtn },
     ],
-    foot: `Fonte: ${esc(ctx.vintage || "ISTAT e MEF")}${ctx.nation.startups_note ? `; startup: ${esc(ctx.nation.startups_note.vintage)}` : ""}. Il confronto ▲▼ è con la media italiana.`,
+    foot: `Fonte: ${esc(ctx.vintage || "ISTAT e MEF")}${ctx.nation.innov_note ? `; imprese innovative: ${esc(ctx.nation.innov_note.vintage)}` : ""}. Il confronto ▲▼ è con la media italiana.`,
     onClose: ctx.onClose,
     onPedia: ctx.onPedia,
     wire(panel) {

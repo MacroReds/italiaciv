@@ -193,8 +193,8 @@ const SECTION_ICON = {
 };
 // What the startups of the province do (ATECO 2025 sections), with the Italian share as the tick on each bar.
 function sectorsHtml(c, n, nat) {
-  const sec = c.startup_sections || {}, nsec = n.startup_sections || {};
-  const tot = c.startups, ntot = n.startups;
+  const sec = c.innov_sections || {}, nsec = n.innov_sections || {};
+  const tot = c.innov, ntot = n.innov;
   if (!tot || !ntot) return "";
   const rows = Object.entries(sec).map(([k, v]) => ({ k, v, share: v / tot, nat: (nsec[k] || 0) / ntot }));
   const top = rows.slice(0, 4), others = rows.slice(4);
@@ -204,8 +204,8 @@ function sectorsHtml(c, n, nat) {
   }
   const max = Math.max(...top.map((r) => Math.max(r.share, r.nat)));
   const row = (r) => {
-    const label = r.label || nat.startups_note?.sections?.[r.k] || r.k;
-    return `<div class="cv-ind" title="${esc(label)}: ${int(r.v)} startup, ${pct(r.share, 0)} di quelle della città (Italia ${pct(r.nat, 0)})">
+    const label = r.label || nat.innov_note?.sections?.[r.k] || r.k;
+    return `<div class="cv-ind" title="${esc(label)}: ${int(r.v)} imprese innovative, ${pct(r.share, 0)} di quelle della città (Italia ${pct(r.nat, 0)})">
       <span class="cv-ind-ic" style="--bg:#13a39a">${icon(r.k ? SECTION_ICON[r.k] : "i-other", "•", { size: 13 })}</span>
       <span class="cv-ind-n">${esc(label)}</span>
       <span class="cv-ind-v">${int(r.v)} <small>${pct(r.share, 0)}</small></span>
@@ -217,22 +217,24 @@ function sectorsHtml(c, n, nat) {
 }
 
 function startupsHtml(c, n, nat) {
-  if (c.startups == null) return "";
+  if (c.innov == null) return "";
   const per = (x) => (x == null ? "–" : fx(x, 1));
-  const list = c.startup_comuni || [];
-  const shown = list.slice(0, 12).map(([name, k]) => `<span class="cv-st-c">${esc(name)} <b>${int(k)}</b></span>`).join(" · ");
+  const list = c.innov_comuni || [];
+  const item = ([name, k, r]) => `<span class="cv-st-c">${esc(name)} <b>${int(k)}</b>${r != null ? ` <small>(${per(r)})</small>` : ""}</span>`;
+  const shown = list.slice(0, 12).map(item).join(" · ");
   const rest = list.length > 12 ? ` · <span class="muted">altri ${list.length - 12} comuni: ${int(list.slice(12).reduce((a, [, k]) => a + k, 0))}</span>` : "";
+  const minPop = nat.innov_note?.rate_min_pop || 10000;
   return `
-    <h4 class="cv-h4">Startup innovative <span class="muted">sede legale</span></h4>
+    <h4 class="cv-h4">Imprese innovative <span class="muted">startup e PMI, sede legale</span></h4>
     <div class="cv-gdp">
-      <div><span class="lbl">Startup innovative</span><b>${int(c.startups)}</b><small>${n.startups ? pct(c.startups / n.startups, 1) + " di quelle italiane" : ""}</small></div>
-      <div><span class="lbl">Ogni 10.000 abitanti</span><b>${per(c.startups_per10k)}</b>${
-        n.startups_per10k != null ? `<small class="${c.startups_per10k >= n.startups_per10k ? "good" : "bad"}">Italia ${per(n.startups_per10k)}</small>` : ""}</div>
-      <div><span class="lbl">Comuni con almeno una</span><b>${int(list.length)}</b><small>su ${int((c.counties || []).length)}</small></div>
+      <div><span class="lbl">Startup e PMI innovative</span><b>${int(c.innov)}</b><small>${int(c.startups)} startup · ${int(c.pmi)} PMI</small></div>
+      <div><span class="lbl">Ogni 10.000 abitanti</span><b>${per(c.innov_per10k)}</b>${
+        n.innov_per10k != null ? `<small class="${c.innov_per10k >= n.innov_per10k ? "good" : "bad"}">Italia ${per(n.innov_per10k)}</small>` : ""}</div>
+      <div><span class="lbl">Incubatori certificati</span><b>${int(c.incubators || 0)}</b><small>${n.incubators ? `su ${int(n.incubators)} in Italia` : ""}</small></div>
     </div>
     ${sectorsHtml(c, n, nat)}
-    ${list.length ? `<p class="cv-note cv-st-list">${shown}${rest}</p>` : `<p class="muted cv-note">Nessuna startup innovativa con sede in questa provincia.</p>`}
-    <p class="cv-note">${esc(nat.startups_note?.vintage || "startup.registroimprese.it")}: startup iscritte alla sezione speciale del Registro delle imprese, contate nel comune della sede legale. Solo i conteggi: l'elenco delle imprese non è ridistribuito.</p>`;
+    ${list.length ? `<h4 class="cv-h4">Comuni <span class="muted">imprese innovative (ogni 10.000 abitanti, dai ${int(minPop)} in su)</span></h4><p class="cv-note cv-st-list">${shown}${rest}</p>` : `<p class="muted cv-note">Nessuna startup o PMI innovativa con sede in questa provincia.</p>`}
+    <p class="cv-note">${esc(nat.innov_note?.vintage || "startup.registroimprese.it")}. ${esc(nat.innov_note?.text || "")}</p>`;
 }
 
 function economy(m) {

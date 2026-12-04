@@ -11,13 +11,13 @@ Every figure is a sum of the province's municipalities (build/comuni.py), except
 
 from __future__ import annotations
 
-import functools
 
 import math
 
 from ..core.geo import MapProjection
 from ..core.hexgrid import HexGrid
-from ..core.store import load_interim, load_interim_payload, write_web
+from ..core.store import load_interim, write_web
+from . import innovation
 from .comuni import Comuni
 from .growth import rate, BASELINE_YEAR
 from .yields import GDP_BRANCHES, GDP_INDUSTRIES, INDUSTRIES, INDUSTRY_NOTE, YIELDS, yields_from
@@ -139,40 +139,6 @@ def gdp_profile(area: dict | None) -> dict | None:
     return {key: b.get(code) for code, (key, _) in GDP_BRANCHES.items()}
 
 
-@functools.cache
-def startup_counts() -> dict[str, int]:
-    """PRO_COM_T → innovative startups with their registered office there (registro_startup; absent = 0)."""
-    return {g: c["total"] for g, c in load_interim("registro_startup")["comuni"].items()}
-
-
-# ATECO 2025 sections of the startup list, short names (the file's own labels are cut at 64 characters)
-STARTUP_SECTIONS = {
-    "K": "Informatica e telecomunicazioni", "N": "Ricerca e professioni", "C": "Manifattura",
-    "J": "Editoria e media", "G": "Commercio", "O": "Servizi alle imprese", "Q": "Istruzione", "F": "Costruzioni",
-    "A": "Agricoltura", "R": "Sanità e assistenza", "S": "Arte, sport e svago", "D": "Energia", "I": "Alloggio e ristorazione",
-    "H": "Trasporti e logistica", "E": "Acqua e rifiuti", "L": "Finanza e assicurazioni", "M": "Immobiliare",
-    "P": "Pubblica amministrazione", "T": "Altri servizi",
-}
-
-
-@functools.cache
-def startup_sections_by_comune() -> dict[str, dict[str, int]]:
-    return {g: c["sections"] for g, c in load_interim("registro_startup")["comuni"].items()}
-
-
-def startup_sections(members: list[str]) -> dict[str, int]:
-    out: dict[str, int] = {}
-    for g in members:
-        for k, v in startup_sections_by_comune().get(g, {}).items():
-            out[k] = out.get(k, 0) + v
-    return dict(sorted(out.items(), key=lambda kv: (-kv[1], kv[0])))
-
-
-def startups(members: list[str], pop: float | None) -> tuple[int, float | None]:
-    n = sum(startup_counts().get(g, 0) for g in members)
-    return n, (round(1e4 * n / pop, 2) if pop else None)
-
-
 def economy(C: Comuni, members: list[str], gdp_area: dict | None, gdp_year: int) -> dict:
     """The economic profile of a set of municipalities (a province, a region, the nation)."""
     jobs = C.jobs(members)
@@ -202,9 +168,9 @@ def economy(C: Comuni, members: list[str], gdp_area: dict | None, gdp_year: int)
         "gdp_by_industry": gdp_profile(gdp_area), "gdp_undisclosed": None, "gdp_estimated": None,
         "growth": rate(series.get(end), series.get(str(BASELINE_YEAR))),
         "growth_years": [BASELINE_YEAR, C.pop_year],
-        # innovative startups (registro_startup): count with the registered office here, and per 10,000 residents
-        "startups": startups(members, pop)[0], "startups_per10k": startups(members, pop)[1],
-        "startup_sections": startup_sections(members),
+        # innovative businesses (registro_startup, build/innovation.py): startups + SMEs ("innov"), per 10,000
+        # residents, the two lists apart, certified incubators, and the ATECO 2025 sections of startups + SMEs
+        **innovation.totals(members, pop),
         "pop_series": series,
     }
 
@@ -254,9 +220,11 @@ def build() -> None:
             "x": round(x, 1), "y": round(y, 1),
             "cell": grid.cell_at(x, y),
             **economy(C, members, area, conti["year"]),
-            # comuni of the province with at least one innovative startup, most first: [name, count] (counts only)
-            "startup_comuni": sorted(([C.info[g]["name"], startup_counts()[g]] for g in members
-                                      if startup_counts().get(g)), key=lambda x: (-x[1], x[0])),
+            # comuni of the province with at least one innovative business, most first (counts only):
+            # [name, startups + SMEs, rate per 10,000 residents or null under RATE_MIN_POP]
+            "innov_comuni": sorted(([C.info[g]["name"], innovation.count(g),
+                                     innovation.comune_rate(g, C.population.get(g))] for g in members
+                                    if innovation.count(g)), key=lambda x: (-x[1], x[0])),
             "counties": sorted(members),
         })
     cities.sort(key=lambda c: -(c["population"] or 0))
@@ -323,11 +291,13 @@ def build() -> None:
             "coverage_home": C.omi.coverage(C.codes, "home"),
             "coverage_rent": C.omi.coverage(C.codes, "rent"),
         },
-        "startups_note": {
-            "vintage": load_interim_payload("registro_startup")["vintage"],
-            "sections": STARTUP_SECTIONS,
-            "text": "Startup innovative iscritte alla sezione speciale del Registro delle imprese, contate nel comune "
-                    "della sede legale. Solo i conteggi: l'elenco delle imprese non è ridistribuito.",
+        "innov_note": {
+            "vintage": innovation.vintage(),
+            "sections": innovation.SECTIONS,
+            "rate_min_pop": innovation.RATE_MIN_POP,
+            "text": "Startup e PMI innovative iscritte alle sezioni speciali del Registro delle imprese, contate nel "
+                    "comune della sede legale; gli incubatori certificati a parte (alcuni sono anche startup o PMI). "
+                    "Solo i conteggi: gli elenchi delle imprese non sono ridistribuiti.",
         },
         "currency": "EUR",
         "country": {"name": "Italia", "abbr": "IT"},

@@ -95,3 +95,32 @@ Prime letture (da controllare prima di raccontarle):
 2. Si costruisce la pipeline che produce solo conteggi: lente «startup ogni 10.000 abitanti», distretti delle startup
    per provincia, riga nella scheda del comune, voce nell'Almanacco con fonte e data.
 3. Facoltativo: chiedere conferma a InfoCamere sull'uso degli aggregati (o attivare le API).
+
+## 6. PMI innovative e incubatori certificati (verificati il 4/12/2026)
+
+Stesso portale, stessa sezione «Accesso ai dati», stesso scarico a mano (`pminnovative.zip`, `incubatori.zip`), elenchi
+del **30/11/2026**, stesso formato (cp1252, separatore `|`, campi con spazi di riempimento).
+
+- **PMI innovative: 3.315** righe; **incubatori certificati: 71**. I totali per regione dei file sono **identici**, regione
+  per regione, a quelli pubblicati sul portale (controllo a mano: PMI Lombardia 917, Lazio 474, Campania 296…;
+  incubatori Lombardia 15, Campania 12, Lazio 8…; Molise e Valle d'Aosta senza incubatori).
+- Tracciato: gli stessi campi utili delle startup (pv, comune, regione, ATECO 2025, sezione, classi). Le PMI hanno le
+  prevalenze e gli indicatori di innovazione (ricerca e sviluppo, personale qualificato, brevetti); gli incubatori no.
+- Abbinamento al comune: PMI 3.314 su 3.315 (resta una sede a Bamako), incubatori 71 su 71.
+- Sovrapposizioni (per codice fiscale, solo in memoria): startup ∩ PMI = **0** (le sezioni si escludono, la somma è
+  corretta); 9 incubatori sono anche startup e 1 anche PMI (per questo restano a parte).
+- Il passaggio startup → PMI non si vede da questi file (nessun campo «ex startup»): servirebbe un elenco startup
+  vecchio dallo storico, confrontato per codice fiscale. Indizio: 1.599 PMI su 3.315 iscritte al Registro dal 2017.
+
+**Note legali del portale** (informative.infocamere.it/startup-e-pmi-innovative, valgono per startup e PMI): i dati sono
+«disponibili in formato aperto, secondo i termini e le condizioni di utilizzo stabilite dalla legge»; è vietata la
+«distribuzione e/o vendita dei dati» ed estrarli «per via automatica e massiva» per «creare autonome banche dati».
+La lettura prudente non cambia: solo conteggi, fonte citata, file grezzi fuori da git, scarico a mano.
+
+## 7. Numeri piccoli: scelta del 4/12/2026
+
+Confronto fatto su startup + PMI (14.886 imprese): col tasso per comune senza soglia 13 dei primi 20 comuni entrano con
+una o due imprese (Ruffrè-Mendola 73,9 con 3 imprese su 406 abitanti). Scelta di Marco: **mappa per provincia**
+(ogni esagono prende il tasso della sua provincia), **tasso del comune solo dai 10.000 abitanti** (primi: Milano 20,6,
+Fisciano 15,6, Caserta 15,1, Rende 15,0), conteggio sempre. Una soglia sul comune avrebbe lasciato grigi circa metà
+degli esagoni.

@@ -12,7 +12,7 @@ HEADER = ("denominazione|nat.giuridica|codice fiscale |pv|comune|sezione attivit
           "prevalenza giovanile |prevalenza straniera |")
 
 
-def make_zip(rows: list[str], name="startup_30112026.csv") -> bytes:
+def make_zip(rows: list[str], name="startup_30112026.csv") -> bytes:  # noqa: D103
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w") as z:
         z.writestr(name, ("\r\n".join([HEADER] + rows) + "\r\n").encode("cp1252"))
@@ -39,8 +39,8 @@ CONFINI = {
 }
 
 
-def row(name, pv, comune, regione, sez="K TELECOMUNICAZIONI", fem="NO", gio="NO", stra="NO"):
-    return f"{name}   |SRL|01234567890 |{pv}|{comune}    |{sez}|{regione}  |{fem}|{gio}|{stra}|"
+def row(name, pv, comune, regione, sez="K TELECOMUNICAZIONI", fem="NO", gio="NO", stra="NO", cf="01234567890"):
+    return f"{name}   |SRL|{cf} |{pv}|{comune}    |{sez}|{regione}  |{fem}|{gio}|{stra}|"
 
 
 class ReadList(unittest.TestCase):
@@ -75,25 +75,57 @@ class Match(unittest.TestCase):
 
 
 class Process(unittest.TestCase):
+    def run_process(self, lists):
+        """lists: {zip name: bytes}."""
+        src = rs.RegistroStartup()
+        files = {name: mock.MagicMock() for name in lists}
+        for name, f in files.items():
+            f.exists.return_value = True
+            f.read_bytes.return_value = lists[name]
+        raw = mock.MagicMock()
+        raw.__truediv__.side_effect = lambda name: files[name]
+        with mock.patch.object(rs, "load_interim", return_value=CONFINI), \
+                mock.patch.object(type(src), "raw_dir", new_callable=mock.PropertyMock, return_value=raw):
+            return src.process()
+
+    def three(self, startup_rows, pmi_rows=None, inc_rows=None):
+        return {"startup.zip": make_zip(startup_rows),
+                "pminnovative.zip": make_zip(pmi_rows or [row("PMI SEGRETA", "MI", "MILANO", "LOMBARDIA", cf="99")],
+                                             name="pmi_30112026.csv"),
+                "incubatori.zip": make_zip(inc_rows or [row("INCUBA SEGRETO", "BZ", "BOLZANO", "TRENTINO", cf="77")],
+                                           name="incubatori_30112026.csv")}
+
     def test_only_counts_leave_the_module(self):
         rows = [row("SEGRETA ALFA S.R.L.", "MI", "MILANO", "LOMBARDIA", fem="Forte"),
-                row("SEGRETA BETA S.R.L.", "MI", "MILANO", "LOMBARDIA", sez="N ATTIVITÀ PROFESSIONALI", gio="Esclusiva"),
-                row("SEGRETA GAMMA S.R.L.", "BZ", "BOLZANO", "TRENTINO-ALTO ADIGE", stra="Maggioritaria")]
-        src = rs.RegistroStartup()
-        with mock.patch.object(rs, "load_interim", return_value=CONFINI), \
-                mock.patch.object(type(src), "raw_dir", new_callable=mock.PropertyMock) as raw:
-            raw.return_value = mock.MagicMock()
-            path = raw.return_value / rs.ZIP_NAME
-            path.exists.return_value = True
-            path.read_bytes.return_value = make_zip(rows)
-            out = src.process()
-        self.assertEqual(out["comuni"]["015146"], {"total": 2, "sections": {"K": 1, "N": 1}, "female": 1, "young": 1,
-                                                   "foreign": 0})
-        self.assertEqual(out["comuni"]["021008"]["foreign"], 1)
-        self.assertEqual(out["italia"]["total"], 3)
+                row("SEGRETA BETA S.R.L.", "MI", "MILANO", "LOMBARDIA", sez="N ATTIVITÀ PROFESSIONALI", gio="Esclusiva",
+                    cf="02"),
+                row("SEGRETA GAMMA S.R.L.", "BZ", "BOLZANO", "TRENTINO-ALTO ADIGE", stra="Maggioritaria", cf="03")]
+        out = self.run_process(self.three(rows))
+        st = out["lists"]["startup"]
+        self.assertEqual(st["comuni"]["015146"], {"total": 2, "sections": {"K": 1, "N": 1}, "female": 1, "young": 1,
+                                                  "foreign": 0})
+        self.assertEqual(st["comuni"]["021008"]["foreign"], 1)
+        self.assertEqual(st["regioni"], {"LOMBARDIA": 2, "TRENTINO-ALTO ADIGE": 1})
+        self.assertEqual(out["lists"]["pmi"]["comuni"]["015146"]["total"], 1)
+        self.assertEqual(out["lists"]["incubatori"]["comuni"]["021008"]["total"], 1)
+        self.assertEqual(out["date"], "2026-11-30")
         text = json.dumps(out, default=str)
-        self.assertNotIn("SEGRETA", text)
-        self.assertNotIn("01234567890", text)
+        for secret in ("SEGRETA", "SEGRETO", "01234567890", "PMI SEGRETA"):
+            self.assertNotIn(secret, text)
+
+    def test_overlaps_are_counted_and_startup_pmi_refused(self):
+        same = row("DOPPIA", "MI", "MILANO", "LOMBARDIA", cf="55")
+        out = self.run_process(self.three([same], inc_rows=[row("INC", "MI", "MILANO", "LOMBARDIA", cf="55")]))
+        self.assertEqual(out["overlap"], {"startup_pmi": 0, "incubatori_startup": 1, "incubatori_pmi": 0})
+        with self.assertRaises(ValueError):
+            self.run_process(self.three([same], pmi_rows=[same]))
+
+    def test_lists_of_different_weeks_are_refused(self):
+        lists = self.three([row("A", "MI", "MILANO", "LOMBARDIA")])
+        lists["incubatori.zip"] = make_zip([row("I", "MI", "MILANO", "LOMBARDIA", cf="8")],
+                                           name="incubatori_23112026.csv")
+        with self.assertRaises(ValueError):
+            self.run_process(lists)
 
 
 if __name__ == "__main__":
