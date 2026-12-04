@@ -22,7 +22,7 @@ from .yields import YIELDS
 
 REQUIRES = ["_world", "istat_confini", "istat_popolazione", "istat_asia", "istat_occupati_2021",
             "istat_istituzioni_pubbliche", "mef_redditi", "istat_codici", "istat_conti_territoriali", "ade_omi",
-            "istat_sezioni", "_omi", "istat_lavoro"]
+            "istat_sezioni", "_omi", "istat_lavoro", "registro_startup"]
 PRODUCES = ["states.json"]
 
 MIN_LABEL_KM, MAX_LABEL_KM = 14.0, 110.0  # suggested font height range, map units (hex radius = 25)

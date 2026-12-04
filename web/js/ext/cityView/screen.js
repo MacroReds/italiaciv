@@ -184,6 +184,57 @@ function districts(m) {
 }
 
 // --- economy -------------------------------------------------------------------------------------------------------
+// Startup innovative (registro_startup): only counts, never the companies; the comuni of the province that have any.
+const SECTION_ICON = {
+  K: "i-information", N: "i-professional", C: "i-manufacturing", J: "i-information", G: "i-retail", O: "i-admin",
+  Q: "i-education", F: "i-construction", A: "i-agriculture", R: "i-health", S: "i-arts", D: "i-utilities",
+  I: "i-accommodation", H: "i-transportation", E: "i-utilities", L: "i-finance", M: "i-real_estate", P: "i-public_admin",
+  T: "i-other",
+};
+// What the startups of the province do (ATECO 2025 sections), with the Italian share as the tick on each bar.
+function sectorsHtml(c, n, nat) {
+  const sec = c.startup_sections || {}, nsec = n.startup_sections || {};
+  const tot = c.startups, ntot = n.startups;
+  if (!tot || !ntot) return "";
+  const rows = Object.entries(sec).map(([k, v]) => ({ k, v, share: v / tot, nat: (nsec[k] || 0) / ntot }));
+  const top = rows.slice(0, 4), others = rows.slice(4);
+  if (others.length) {
+    const v = others.reduce((a, r) => a + r.v, 0);
+    top.push({ k: null, v, share: v / tot, nat: others.reduce((a, r) => a + r.nat, 0), label: `Altri ${others.length} settori` });
+  }
+  const max = Math.max(...top.map((r) => Math.max(r.share, r.nat)));
+  const row = (r) => {
+    const label = r.label || nat.startups_note?.sections?.[r.k] || r.k;
+    return `<div class="cv-ind" title="${esc(label)}: ${int(r.v)} startup, ${pct(r.share, 0)} di quelle della città (Italia ${pct(r.nat, 0)})">
+      <span class="cv-ind-ic" style="--bg:#13a39a">${icon(r.k ? SECTION_ICON[r.k] : "i-other", "•", { size: 13 })}</span>
+      <span class="cv-ind-n">${esc(label)}</span>
+      <span class="cv-ind-v">${int(r.v)} <small>${pct(r.share, 0)}</small></span>
+      ${bar(r.share / max, "#4fd8b4", r.nat / max)}
+    </div>`;
+  };
+  return `<h4 class="cv-h4">Di cosa si occupano <span class="muted">tacca = quota italiana</span></h4>
+    <div class="cv-inds">${top.map(row).join("")}</div>`;
+}
+
+function startupsHtml(c, n, nat) {
+  if (c.startups == null) return "";
+  const per = (x) => (x == null ? "–" : fx(x, 1));
+  const list = c.startup_comuni || [];
+  const shown = list.slice(0, 12).map(([name, k]) => `<span class="cv-st-c">${esc(name)} <b>${int(k)}</b></span>`).join(" · ");
+  const rest = list.length > 12 ? ` · <span class="muted">altri ${list.length - 12} comuni: ${int(list.slice(12).reduce((a, [, k]) => a + k, 0))}</span>` : "";
+  return `
+    <h4 class="cv-h4">Startup innovative <span class="muted">sede legale</span></h4>
+    <div class="cv-gdp">
+      <div><span class="lbl">Startup innovative</span><b>${int(c.startups)}</b><small>${n.startups ? pct(c.startups / n.startups, 1) + " di quelle italiane" : ""}</small></div>
+      <div><span class="lbl">Ogni 10.000 abitanti</span><b>${per(c.startups_per10k)}</b>${
+        n.startups_per10k != null ? `<small class="${c.startups_per10k >= n.startups_per10k ? "good" : "bad"}">Italia ${per(n.startups_per10k)}</small>` : ""}</div>
+      <div><span class="lbl">Comuni con almeno una</span><b>${int(list.length)}</b><small>su ${int((c.counties || []).length)}</small></div>
+    </div>
+    ${sectorsHtml(c, n, nat)}
+    ${list.length ? `<p class="cv-note cv-st-list">${shown}${rest}</p>` : `<p class="muted cv-note">Nessuna startup innovativa con sede in questa provincia.</p>`}
+    <p class="cv-note">${esc(nat.startups_note?.vintage || "startup.registroimprese.it")}: startup iscritte alla sezione speciale del Registro delle imprese, contate nel comune della sede legale. Solo i conteggi: l'elenco delle imprese non è ridistribuito.</p>`;
+}
+
 function economy(m) {
   const c = m.city, nat = m.nation, n = nat.nation;
   const r = c.ranks || {};
@@ -222,6 +273,7 @@ function economy(m) {
         usPerCap ? `<small class="${perCap >= usPerCap ? "good" : "bad"}">Italia ${money(usPerCap)}</small>` : ""}</div>
       <div><span class="lbl">Quota del valore aggiunto italiano</span><b>${c.gdp != null && n.gdp ? pct(c.gdp / n.gdp, 2) : "–"}</b><small>${pct(c.population / n.population, 2)} degli abitanti</small></div>
     </div>
+    ${startupsHtml(c, n, nat)}
     <h4 class="cv-h4">Rese <span class="muted">posizione tra le città</span></h4>
     <div class="cv-yields">${yields}</div>
     <h4 class="cv-h4">Valore aggiunto per settore <span class="muted">tacca = quota italiana</span></h4>

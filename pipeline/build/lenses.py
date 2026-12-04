@@ -26,7 +26,7 @@ from .growth import BASELINE_YEAR, rate
 
 REQUIRES = ["_world", "istat_confini", "istat_popolazione", "istat_asia", "istat_occupati_2021",
             "istat_istituzioni_pubbliche", "mef_redditi", "istat_codici", "istat_conti_territoriali", "istat_istruzione",
-            "istat_stranieri", "ade_omi", "istat_sezioni", "_omi"]
+            "istat_stranieri", "ade_omi", "istat_sezioni", "_omi", "registro_startup"]
 PRODUCES = ["lenses.json"]
 
 GROUPS = [
@@ -52,6 +52,11 @@ def percentile_domain(values: list, log: bool) -> list[float] | None:
     lo, hi = vals[int(0.02 * (len(vals) - 1))], vals[int(0.98 * (len(vals) - 1))]
     lo, hi = nice(lo, False), nice(hi, True)
     return [lo, hi] if hi > lo else [lo, nice(vals[-1], True) if vals[-1] > lo else lo + 1]
+
+
+def italian_date(iso: str) -> str:
+    y, m, d = iso.split("-")
+    return f"{d}/{m}/{y}"
 
 
 def median_age(ages: list) -> float | None:
@@ -101,6 +106,12 @@ def comune_table(C: Comuni) -> dict[str, dict[str, float | None]]:
     foreign = {code: r.get("total") for code, r in stra["comuni"].items()}
     t["foreign_born"] = {c: (round(foreign[c] / C.population.get(c), 4) if foreign.get(c) is not None
                              and C.population.get(c) else None) for c in C.codes}
+    # startup innovative: ogni comune è nell'elenco nazionale, quindi un comune assente ne ha 0 (non è un dato mancante)
+    st = load_interim("registro_startup")
+    t["startups_n"] = {c: st["comuni"].get(c, {}).get("total", 0) for c in C.codes}
+    t["startups"] = {c: (round(1e4 * t["startups_n"][c] / C.population.get(c), 2) if C.population.get(c) else None)
+                     for c in C.codes}
+    t["_startup_date"] = st["date"]
     return t
 
 
@@ -253,6 +264,15 @@ def build() -> None:
              f"Residenti di 25 anni e più con un titolo terziario (laurea di primo o secondo livello, dottorato), "
              f"sul totale dei residenti di 25 anni e più: ISTAT, censimento permanente, {t['_edu_year']}." + DOMAIN_NOTE,
              mask(col("bachelors", 4))),
+        lens("startups", "knowledge", "Startup", "l-startups", "🚀", "startup innovative ogni 10.000 abitanti", "float",
+             "linear", ["#2b3a40", "#1f5560", "#14797f", "#13a39a", "#4fd8b4", "#d9fbe8"], "neutral", "registro_startup",
+             "Startup innovative iscritte alla sezione speciale del Registro delle imprese, contate nel comune della "
+             "sede legale, ogni 10.000 residenti (fonte: startup.registroimprese.it, InfoCamere – MIMIT, elenco del "
+             f"{italian_date(t['_startup_date'])}); mediate sui comuni dell'esagono pesando i residenti." + DOMAIN_NOTE,
+             mask(col("startups", 2)),
+             note="Conta la sede legale, non dove si lavora. Dove una regione ha finanziato bandi per le startup "
+                  "(la Campania, per esempio) i numeri crescono anche per questo: la mappa misura le iscrizioni al "
+                  "registro, non il successo delle imprese."),
         lens("forest", "land", "Boschi", "l-forest", "🌲", "quota della terra dell'esagono", "pct", "linear",
              ["#0b1f0f", "#14401c", "#1f6b2b", "#3a9443", "#7fc07a", "#d5efcd"], "neutral", "worldcover",
              "Quota della terra dell'esagono coperta da alberi (ESA WorldCover 2021, classe 10).",
@@ -266,5 +286,5 @@ def build() -> None:
              "Quota della terra dell'esagono a superficie costruita (ESA WorldCover 2021, classe 50).",
              land["developed"], domain=[0, 1]),
     ]
-    write_web("lenses.json", {"vintage": f"ISTAT, MEF e OMI, {C.pop_year}", "groups": GROUPS, "lenses": lenses})
+    write_web("lenses.json", {"vintage": f"ISTAT, MEF, OMI e Registro delle imprese, {C.pop_year}", "groups": GROUPS, "lenses": lenses})
     print(f"    {len(lenses)} lenses; {len(placed)} municipalities without a sample point placed at their centre")

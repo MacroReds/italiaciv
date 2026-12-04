@@ -28,6 +28,11 @@ export function openComunePanel(row, ctx) {
     row.home_value != null && statRow("l-home", "🏠", "Valore delle case", row.home_value, n.home_value, eurM2, null),
     row.rent != null && statRow("l-homeownership", "🔑", "Affitto al mese", row.rent, n.median_rent, eurM2Month, false),
   ].filter(Boolean);
+  const perTen = (x) => (x == null ? "–" : fx(x, 1));
+  const startups = [
+    statRow("l-startups", "🚀", "Startup innovative", row.startups_n, null, (x) => (x == null ? "–" : int(x)), null),
+    row.startups_n > 0 && statRow(null, "➗", "Ogni 10.000 abitanti", row.startups, n.startups_per10k, perTen, null),
+  ].filter(Boolean);
   const land = [
     statRow(null, "📐", "Superficie", row.land_km2, null, (x) => (x == null ? "–" : fx(x, 1) + " km²"), null),
     statRow(null, "👥", "Densità", row.density, null, (x) => (x == null ? "–" : int(x) + " ab./km²"), null),
@@ -51,11 +56,12 @@ export function openComunePanel(row, ctx) {
     sections: [
       { title: "Reddito e persone", html: people.join("") },
       home.length && { title: "Casa", html: home.join("") },
+      row.startups_n != null && { title: "Impresa", html: startups.join("") },
       { title: "Territorio", html: small + land.join("") },
       ctx.hexSection,
       city && { title: "Provincia", html: provBtn },
     ],
-    foot: `Fonte: ${esc(ctx.vintage || "ISTAT e MEF")}. Il confronto ▲▼ è con la media italiana.`,
+    foot: `Fonte: ${esc(ctx.vintage || "ISTAT e MEF")}${ctx.nation.startups_note ? `; startup: ${esc(ctx.nation.startups_note.vintage)}` : ""}. Il confronto ▲▼ è con la media italiana.`,
     onClose: ctx.onClose,
     onPedia: ctx.onPedia,
     wire(panel) {

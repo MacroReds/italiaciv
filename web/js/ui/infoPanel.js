@@ -50,8 +50,12 @@ export function amenities(o, n) {
     ["l-home", "🏠", "Valore delle case", "home_value", eurM2, null],
     ["l-homeownership", "🔑", "Affitto al mese", "median_rent", eurM2Month, false],
     [null, "⚖️", "Affitto ÷ reddito", "rent_burden", (x) => pct(x), false],
+    ["l-startups", "🚀", "Startup innovative", "startups", (x) => (x == null ? "–" : int(x)), null, false],
+    [null, "➗", "Startup ogni 10.000 abitanti", "startups_per10k", (x) => (x == null ? "–" : fx(x, 1)), null],
   ].filter(([, , , k]) => o[k] != null || n[k] != null);
-  return rows.map(([ic, fb, label, k, fmt, good]) => statRow(ic, fb, label, o[k], n[k], fmt, good)).join("");
+  // compare = false: a count (the number of startups) is not compared with the national total
+  return rows.map(([ic, fb, label, k, fmt, good, compare = true]) =>
+    statRow(ic, fb, label, o[k], compare ? n[k] : null, fmt, good)).join("");
 }
 
 // Occupati per settore con quoziente di localizzazione rispetto all'Italia ("specializzazione"). limit = massimo di righe (0 = tutte).

@@ -26,7 +26,7 @@ from .lenses import comune_table
 
 REQUIRES = ["_world", "istat_confini", "istat_popolazione", "istat_asia", "istat_occupati_2021",
             "istat_istituzioni_pubbliche", "mef_redditi", "istat_codici", "istat_conti_territoriali", "istat_istruzione",
-            "ade_omi", "istat_sezioni", "_omi", "istat_lavoro", "istat_stranieri", "cities.json"]
+            "ade_omi", "istat_sezioni", "_omi", "istat_lavoro", "istat_stranieri", "registro_startup", "cities.json"]
 PRODUCES = ["counties.json"]
 
 OMI_RANGES = {"home_value": (100, 20000), "rent": (0.5, 60)}  # €/m² e €/m² al mese: fuori da qui è un errore di dati
@@ -95,6 +95,12 @@ def fields(C: Comuni, edu_year) -> list[dict]:
         _field("foreign_born", "Stranieri", "pct", "quota dei residenti", "neutral", "istat_stranieri",
                f"Residenti con cittadinanza straniera sul totale dei residenti al 1° gennaio {C.pop_year} (ISTAT). È la "
                "cittadinanza, non il paese di nascita: per comune l'ISTAT non pubblica i nati all'estero."),
+        _field("startups_n", "Startup innovative", "int", "imprese", "neutral", "registro_startup",
+               "Startup innovative con sede legale nel comune, iscritte alla sezione speciale del Registro delle "
+               "imprese (startup.registroimprese.it, InfoCamere – MIMIT). Solo il conteggio: l'elenco delle imprese "
+               "non è ridistribuito."),
+        _field("startups", "Startup ogni 10.000 abitanti", "float", "startup ogni 10.000 abitanti", "neutral",
+               "registro_startup", "Startup innovative del comune ogni 10.000 residenti."),
     ]
     for key, (_, label, desc) in LAND.items():
         out.append(_field(key, label, "pct", "quota della terra", "neutral", "worldcover", desc + LAND_NOTE))
@@ -170,6 +176,7 @@ def build() -> None:
             "growth": None if growth is None else round(100 * growth, 2),
             "bachelors": t["bachelors"][g],
             "foreign_born": t["foreign_born"][g],
+            "startups_n": t["startups_n"][g], "startups": t["startups"][g],
             **{key: (round(sums[k][key] / n[k] / 100, 4) if n[k] else None) for key in LAND},
             "cbsa": city_of.get(g),
             "cell": cell if cell >= 0 else None,
@@ -199,7 +206,7 @@ def check(web_dir) -> list[tuple[str, str]]:
     out: list[tuple[str, str]] = []
     bad, warn = [], []
     expected = ["geoid", "name", "state", "population", "land_km2", "density", "income", "poverty", "unemployment", "home_value", "rent",
-                "omi_coverage", "median_age", "growth", "bachelors", "foreign_born", "forest", "crop", "developed", "cbsa", "cell"]
+                "omi_coverage", "median_age", "growth", "bachelors", "foreign_born", "startups_n", "startups", "forest", "crop", "developed", "cbsa", "cell"]
     if cols != expected:
         warn.append(f"colonne diverse da quelle di italiaciv {expected}")
     world = _load(web_dir, "world.json") or {}

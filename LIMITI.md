@@ -96,6 +96,12 @@ Niente viene escluso in silenzio: se manca, è scritto qui. Le fonti escluse per
 - **Centrali elettriche** (`osm_centrali`, OpenStreetMap ODbL): solo 143 impianti con potenza dichiarata ≥ 50 MW. La
   maggior parte degli impianti in OSM non dichiara la potenza (5.837 su 6.314): la mappa sottostima il parco
   elettrico e non va letta come censimento. Terna e GSE sono esclusi per licenza. Possibili doppioni (area + nodo).
+- **Startup innovative** (`registro_startup`, startup.registroimprese.it, elenco del 30/11/2026): l'elenco va scaricato
+  a mano (il portale chiede di dimostrare di essere umani) e le condizioni d'uso ne vietano la ridistribuzione, quindi
+  si pubblicano solo i conteggi per comune e il file grezzo resta fuori da git. Il file non ha il codice ISTAT: il
+  comune si abbina per sigla di provincia e nome (11.572 su 11.582; le 10 rimaste hanno la sede all'estero). Conta la
+  sede legale, non dove si lavora; dove una regione ha finanziato bandi per le startup (la Campania, per esempio) le
+  iscrizioni crescono anche per questo. Il registro non dice chi ha finanziato le imprese.
 
 ## Livelli dell'originale non presenti
 

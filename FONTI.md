@@ -2,7 +2,7 @@
 
 Generato da `uv run python -m pipeline.fonti` a partire da `web/data/sources.json` (registro delle fonti più i manifest dei download). Non modificare a mano: rigenerare dopo ogni `pipeline fetch`/`process`.
 
-26 fonti usate, 310 file scaricati.
+27 fonti usate, 311 file scaricati.
 
 ## Quotazioni immobiliari OMI, 1° semestre 2026 (`ade_omi`)
 
@@ -318,6 +318,18 @@ Generato da `uv run python -m pipeline.fonti` a partire da `web/data/sources.jso
 | File | URL | Scaricato il | Byte |
 |---|---|---|---|
 | `airports.csv` | https://davidmegginson.github.io/ourairports-data/airports.csv | 2026-11-27 | 12.765.124 |
+
+## Startup innovative (Registro delle imprese, sezione speciale) (`registro_startup`)
+
+- **Editore:** InfoCamere per il Ministero delle Imprese e del Made in Italy
+- **Pagina:** https://startup.registroimprese.it/isin/home
+- **Licenza:** Dati rappresentati citando la fonte startup.registroimprese.it; l'elenco non è ridistribuito: italiaciv pubblica solo i conteggi per comune
+- **Edizione:** startup.registroimprese.it (InfoCamere – MIMIT), elenco del 30/11/2026
+- **Serve per:** Startup innovative ogni 10.000 abitanti, per comune, città, regione e Italia
+
+| File | URL | Scaricato il | Byte |
+|---|---|---|---|
+| `startup.zip` | https://startup.registroimprese.it/isin/home | 2026-11-30 | 2.170.237 |
 
 ## Parchi nazionali italiani con codice EUAP (Wikidata) (`wikidata_parchi`)
 
