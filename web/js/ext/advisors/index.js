@@ -19,6 +19,7 @@ export const ADVISORS = [
   { id: "people", name: "Persone", role: "Custode del Censimento", color: "#c46a4f", dark: "#3a140c", blurb: "Dove vive la gente, quanto è anziana e chi arriva da fuori.", load: () => import("./views/people.js") },
   { id: "prosperity", name: "Benessere e casa", role: "Custode del Focolare", color: "#3f9c82", dark: "#082a22", blurb: "Redditi, prezzi delle case, affitti e chi resta indietro.", load: () => import("./views/prosperity.js") },
   { id: "knowledge", name: "Conoscenza", role: "Sapiente di Corte", color: "#4a86d6", dark: "#0a1c3a", blurb: "Laureati e lavoratori della scienza.", load: () => import("./views/knowledge.js") },
+  { id: "innovation", name: "Innovazione", role: "Inventore di Corte", color: "#13a39a", dark: "#06302e", blurb: "Startup e PMI innovative: dove nascono, quante sono e chi le guida.", load: () => import("./views/innovation.js") },
   { id: "land", name: "Territorio", role: "Sovrintendente al Territorio", color: "#6e9a3c", dark: "#18280a", blurb: "Boschi, campi, praterie e città: cosa ricopre il Paese.", load: () => import("./views/land.js") },
   { id: "military", name: "Difesa", role: "Generale", needs: "military", color: "#8796ab", dark: "#141b26", blurb: "Basi e poligoni, truppe e spesa per la difesa per regione, e dove vivono i veterani.", load: () => import("./views/military.js") },
   { id: "commerce", name: "Commercio", role: "Maestro dei Commerci", color: "#2fa4b8", dark: "#062630", blurb: "Le grandi rotte delle merci tra le città e i porti e gli aeroporti più attivi.", load: () => import("./views/commerce.js") },
@@ -33,7 +34,7 @@ const availableIn = (app) => (a) => !a.needs || app.data?.[a.needs] !== null;
 const COUNCIL = (() => {
   const g = [
     { label: "Ricchezza e lavoro", ids: ["economy", "prosperity", "commerce", "energy"] },
-    { label: "Persone e territorio", ids: ["people", "knowledge", "culture", "land"] },
+    { label: "Persone e territorio", ids: ["people", "knowledge", "innovation", "culture", "land"] },
     { label: "Difesa", ids: ["military"] },
     { label: "Le tue domande", ids: ["explorer"] },
   ];

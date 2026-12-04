@@ -22,6 +22,11 @@ const GLYPHS = {
     <path d="M32 26v24" stroke="#2a1d08" stroke-width="1.3"/>
     <path d="M17 29c4-.4 8 .2 11 2M17 34c4-.4 8 .2 11 2M47 29c-4-.4-8 .2-11 2M47 34c-4-.4-8 .2-11 2" stroke="#8a6a2c" stroke-width="1" fill="none"/>
     <path d="m32 9 1.9 4 4.3.4-3.3 2.8 1 4.2-3.9-2.3-3.9 2.3 1-4.2-3.3-2.8 4.3-.4z" fill="#ffe08a" stroke="#2a1d08" stroke-width=".9"/>`,
+  // a light bulb with a spark: ideas that become businesses
+  innovation: `<path d="M32 13a12 12 0 0 0-7 21.8c1.3 1 2 2.4 2 4V42h10v-3.2c0-1.6.7-3 2-4A12 12 0 0 0 32 13z" fill="#fff4d2" stroke="#2a1d08" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M28.5 41v-7l3.5-4 3.5 4v7" fill="none" stroke="#b4872f" stroke-width="1.3" stroke-linejoin="round"/>
+    <path d="M26.5 44h11v3.2h-11zM28 47.2h8l-1.2 3.3h-5.6z" fill="#e9dcb7" stroke="#2a1d08" stroke-width="1.3" stroke-linejoin="round"/>
+    <path d="M45 15.5l2.6-2.6M48 22h3.6M16 22h-3.6M19 15.5l-2.6-2.6M32 9.5V6" stroke="#ffe08a" stroke-width="1.8" stroke-linecap="round"/>`,
   // mountains, sun and furrowed fields
   land: `<circle cx="43" cy="20" r="5" fill="#ffe08a" stroke="#2a1d08" stroke-width="1.2"/>
     <path d="M10 40 24 20l8 11 5-6 15 15z" fill="#fff4d2" stroke="#2a1d08" stroke-width="1.5" stroke-linejoin="round"/>

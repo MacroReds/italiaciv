@@ -46,15 +46,19 @@ def vintage() -> str:
 
 @functools.cache
 def per_comune() -> dict[str, dict]:
-    """PRO_COM_T → {"startup", "pmi", "incubatori", "innov" (= startup + pmi), "sections" (startup + pmi)}."""
+    """PRO_COM_T → {"startup", "pmi", "incubatori", "innov" (= startup + pmi), "sections" (startup + pmi),
+    "female", "young" (startup + pmi mostly owned by women / under-35s: "Forte", "Esclusiva" or "Maggioritaria")}."""
     lists = _payload()["data"]["lists"]
     out: dict[str, dict] = {}
     for key in ("startup", "pmi", "incubatori"):
         for g, c in lists[key]["comuni"].items():
-            row = out.setdefault(g, {"startup": 0, "pmi": 0, "incubatori": 0, "innov": 0, "sections": {}})
+            row = out.setdefault(g, {"startup": 0, "pmi": 0, "incubatori": 0, "innov": 0, "female": 0, "young": 0,
+                                     "sections": {}})
             row[key] = c["total"]
             if key != "incubatori":
                 row["innov"] += c["total"]
+                row["female"] += c.get("female", 0)
+                row["young"] += c.get("young", 0)
                 for s, v in c["sections"].items():
                     row["sections"][s] = row["sections"].get(s, 0) + v
     return out
@@ -80,10 +84,12 @@ def totals(members: list[str], pop: float | None) -> dict:
     for g in members:
         for s, v in per_comune().get(g, {}).get("sections", {}).items():
             sec[s] = sec.get(s, 0) + v
-    t = {k: sum(count(g, k) for g in members) for k in ("startup", "pmi", "incubatori", "innov")}
+    t = {k: sum(count(g, k) for g in members) for k in ("startup", "pmi", "incubatori", "innov", "female", "young")}
     return {
         "innov": t["innov"], "innov_per10k": rate(t["innov"], pop),
         "startups": t["startup"], "pmi": t["pmi"], "incubators": t["incubatori"],
+        # startups + SMEs whose owners are mostly women / under 35 (counts; the share is computed where it is shown)
+        "innov_female": t["female"], "innov_young": t["young"],
         "innov_sections": dict(sorted(sec.items(), key=lambda kv: (-kv[1], kv[0]))),
     }
 

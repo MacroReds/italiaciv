@@ -6,8 +6,9 @@ from unittest import mock
 from pipeline.build import innovation as inv
 
 PAYLOAD = {"vintage": "v", "data": {"date": "2026-11-30", "lists": {
-    "startup": {"comuni": {"A": {"total": 3, "sections": {"K": 2, "C": 1}}, "B": {"total": 1, "sections": {"K": 1}}}},
-    "pmi": {"comuni": {"A": {"total": 1, "sections": {"N": 1}}}},
+    "startup": {"comuni": {"A": {"total": 3, "sections": {"K": 2, "C": 1}, "female": 1, "young": 2},
+                           "B": {"total": 1, "sections": {"K": 1}, "female": 0, "young": 0}}},
+    "pmi": {"comuni": {"A": {"total": 1, "sections": {"N": 1}, "female": 1, "young": 0}}},
     "incubatori": {"comuni": {"B": {"total": 2, "sections": {"N": 2}}}},
 }}}
 
@@ -37,6 +38,7 @@ class Innovation(unittest.TestCase):
         self.assertEqual((t["innov"], t["startups"], t["pmi"], t["incubators"]), (5, 4, 1, 2))
         self.assertEqual(t["innov_per10k"], 1.0)
         self.assertEqual(t["innov_sections"], {"K": 3, "C": 1, "N": 1})  # incubators' sections not included
+        self.assertEqual((t["innov_female"], t["innov_young"]), (2, 2))  # startup + PMI, incubators never
 
     def test_province_rate_is_shared_by_its_comuni(self):
         info = {"A": {"province": "p1"}, "B": {"province": "p1"}, "C": {"province": "p2"}}

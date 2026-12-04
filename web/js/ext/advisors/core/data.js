@@ -88,6 +88,18 @@ export function buildData(app) {
     F("unemployment", "Disoccupazione (censimento)", "pct", { unit: "disoccupati ÷ forze di lavoro", higher_is: "bad", source: "istat_lavoro", group: "Benessere", description: `${nation.unemployment_note?.text || "Censimento permanente ISTAT."}${Number.isFinite(nation.unemployment_note?.lfs_rate) ? ` Indagine sulle forze di lavoro ${nation.unemployment_note.lfs_year}: ${(nation.unemployment_note.lfs_rate * 100).toFixed(1).replace(".", ",")}%.` : ""}` }),
     F("employed", "Occupati", "int", { unit: "residenti occupati", source: src, description: `Residenti occupati, dove vivono (${vintage}).` }),
     ...(nation.yields || []).filter((y) => !["usd", "eur"].includes(y.unit)).map((y) => F(`y_${y.key}`, `${y.label}: addetti`, "int", { unit: "addetti", source: src, group: "Rese", description: y.description })),
+    ...innovFields(),
+  ];
+  // Imprese innovative (registro_startup): conteggi sommati sui comuni dalla pipeline; le quote si calcolano qui.
+  const innovSrc = nation.innov_note?.vintage || "Registro delle imprese";
+  const innovFields = () => [
+    F("innov", "Imprese innovative", "int", { unit: "startup e PMI innovative", source: "registro_startup", group: "Innovazione", description: `Startup e PMI innovative con sede legale nell'area (${innovSrc}).`, lens: "startups" }),
+    F("innov_per10k", "Imprese innovative ogni 10.000 abitanti", "float", { unit: "imprese ogni 10.000 abitanti", higher_is: "good", source: "registro_startup", group: "Innovazione", description: "Startup e PMI innovative ogni 10.000 residenti.", lens: "startups", derived: true }),
+    F("startups", "Startup innovative", "int", { unit: "imprese", source: "registro_startup", group: "Innovazione", description: "Startup innovative con sede legale nell'area." }),
+    F("pmi", "PMI innovative", "int", { unit: "imprese", source: "registro_startup", group: "Innovazione", description: "PMI innovative con sede legale nell'area." }),
+    F("incubators", "Incubatori certificati", "int", { unit: "incubatori", source: "registro_startup", group: "Innovazione", description: "Incubatori certificati con sede legale nell'area (contati a parte: alcuni sono anche startup o PMI)." }),
+    F("innov_female_share", "Imprese innovative a prevalenza femminile", "pct", { unit: "quota delle startup e PMI innovative", source: "registro_startup", group: "Innovazione", description: "Quota di startup e PMI innovative a prevalenza femminile (forte, esclusiva o maggioritaria), come la dichiara l'impresa al Registro.", derived: true }),
+    F("innov_young_share", "Imprese innovative a prevalenza giovanile", "pct", { unit: "quota delle startup e PMI innovative", source: "registro_startup", group: "Innovazione", description: "Quota di startup e PMI innovative a prevalenza giovanile (under 35: forte, esclusiva o maggioritaria), come la dichiara l'impresa al Registro.", derived: true }),
   ];
   const rollupFields = () => counties ? [...ROLLUP.map((k) => {
     const f = counties.fields.find((x) => x.key === k);
@@ -176,6 +188,9 @@ export function buildData(app) {
     unemployment: o.unemployment ?? null,
     employed: o.employed ?? null,
     jobs_total: jobsTotal(o), // denominatore delle quote di addetti (vedi jobs.js)
+    innov: o.innov ?? null, innov_per10k: o.innov_per10k ?? null,
+    startups: o.startups ?? null, pmi: o.pmi ?? null, incubators: o.incubators ?? null,
+    innov_female_share: ratio(o.innov_female, o.innov), innov_young_share: ratio(o.innov_young, o.innov),
     ...Object.fromEntries((nation.yields || []).filter((y) => !["usd", "eur"].includes(y.unit)).map((y) => [`y_${y.key}`, o.yields?.[y.key] ?? null])),
   });
 
@@ -302,6 +317,7 @@ function groupOf(k) {
   if (["population", "density", "median_age", "foreign_born", "growth"].includes(k)) return "Persone";
   if (["income", "home_value", "poverty", "homeownership", "uninsured"].includes(k)) return "Benessere";
   if (["bachelors", "broadband"].includes(k)) return "Conoscenza";
+  if (["startups_n", "pmi_n", "incubators_n", "innov"].includes(k)) return "Innovazione";
   if (["commute"].includes(k)) return "Vita quotidiana";
   if (["forest", "crop", "pasture", "developed", "land_km2"].includes(k)) return "Territorio";
   if (["name", "state", "metro"].includes(k)) return "Nome";
