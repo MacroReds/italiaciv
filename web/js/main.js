@@ -1405,7 +1405,7 @@ async function main() {
   requestAnimationFrame(() => setTimeout(kickEager, 0));
   setTimeout(kickEager, 400);
   // Extensions load after the first frame is on its way; a missing extension folder is fine.
-  installExtensions(app);
+  installExtensions(app).finally(() => url.dropPending());
 }
 
 main().catch((err) => {

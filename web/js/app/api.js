@@ -72,6 +72,11 @@ export function createHashState(opts) {
   let applying = false;
 
   const params = (hash) => new URLSearchParams(String(hash || "").replace(/^#/, ""));
+  // Keys of the URL that no extension has registered yet: extensions load after the first write, so without this a
+  // shared link (#advisor=innovation) loses its key before the advisors install. Kept in the hash until registered
+  // or until the extensions are all in (dropPending).
+  const unknown = (hash) => [...params(hash)].filter(([k, v]) => !CORE_KEYS.has(k) && !extras.has(k) && v);
+  let pending = new Map(unknown(location.hash));
   const readExtras = () => {
     const out = [];
     for (const [key, h] of extras) {
@@ -83,6 +88,7 @@ export function createHashState(opts) {
       }
       if (v != null && v !== "") out.push([key, String(v)]);
     }
+    for (const [key, v] of pending) if (!extras.has(key)) out.push([key, v]);
     return out;
   };
   const format = (core, ex) => {
@@ -151,6 +157,7 @@ export function createHashState(opts) {
   const onNav = () => {
     if (location.hash === lastWritten) return;
     clearTimeout(timer);
+    if (pending.size) pending = new Map(unknown(location.hash));
     applyCurrent(false);
   };
   window.addEventListener("popstate", onNav);
@@ -160,7 +167,8 @@ export function createHashState(opts) {
     if (CORE_KEYS.has(key)) throw new Error(`hash key "${key}" is reserved`);
     if (!h || typeof h.get !== "function" || typeof h.set !== "function") throw new Error("hash.register needs {get, set}");
     extras.set(key, h);
-    const v = params(location.hash).get(key);
+    const v = params(location.hash).get(key) ?? pending.get(key) ?? null;
+    pending.delete(key);
     if (v != null) {
       queueMicrotask(() => {
         if (extras.get(key) !== h) return;
@@ -190,6 +198,12 @@ export function createHashState(opts) {
     flush() {
       clearTimeout(timer);
       write(true);
+    },
+    /** Forget the URL keys no extension registered (call once every extension is installed). */
+    dropPending() {
+      if (!pending.size) return;
+      pending.clear();
+      schedule();
     },
     /** The key's value in the current location hash (string or null). */
     value: (key) => params(location.hash).get(key),
