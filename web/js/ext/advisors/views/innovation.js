@@ -1,5 +1,6 @@
 // Consigliere Innovazione: startup e PMI innovative del Registro delle imprese (solo conteggi, mai un'impresa).
-// Classifiche per provincia e per regione, quote a prevalenza femminile e giovanile, laureati contro imprese innovative.
+// Classifiche per provincia e per regione, quote a prevalenza femminile e giovanile, specializzazione delle startup,
+// laureati contro imprese innovative.
 import { esc, fin, ratio, colorScale, robustDomain, RAMPS } from "../core/util.js";
 import { pct, int, count3, fmtShort } from "../core/fmt.js";
 import { fx } from "../../../format.js";
@@ -133,6 +134,44 @@ export function mount(ctx) {
   }
   drawShare();
 
+  // --- specializzazione: startup contro startup, quota del settore nell'area ÷ quota in Italia --------------------------
+  const secName = (k) => note.sections?.[k] || k;
+  const nSec = Object.entries(n.startup_sections || {});
+  const nStart = nSec.reduce((a, [, v]) => a + v, 0);
+  const natTop = nSec.slice(0, 3).map(([k, v]) => `${secName(k).toLowerCase()} ${pct(v / nStart, 0)}`).join(", ");
+  const spBody = section(el, { title: "In cosa sono specializzate", note: `Il distintivo va al settore (sezione ATECO 2025) in cui l'area ha molte più startup della media italiana. ${note.specialty?.text || ""} In Italia le startup sono soprattutto ${natTop}: per questo l'informatica, già dominante ovunque, dà un distintivo di rado.` });
+  const spCtl = document.createElement("div");
+  spCtl.className = "adv-row";
+  spBody.appendChild(spCtl);
+  let spLevel = "metros";
+  segmented(spCtl, { label: "Luoghi", value: spLevel, options: LEVELS, onChange: (v) => { spLevel = v; drawSpec(); } });
+  const spHost = document.createElement("div");
+  spBody.appendChild(spHost);
+  function drawSpec() {
+    spHost.innerHTML = "";
+    const lv = data.levels[spLevel];
+    const rows = lv.rows.filter((r) => r.v.spec_section);
+    if (!rows.length) { spHost.innerHTML = `<p class="muted">Nessun'area supera la soglia.</p>`; return; }
+    createTable(spHost, {
+      caption: `Specializzazione delle startup, ${spLevel === "states" ? "regioni" : "province"}`, maxHeight: 280,
+      rows,
+      columns: [
+        { key: "name", label: spLevel === "states" ? "Regione" : "Provincia", align: "l", value: (r) => r.name, html: (r) => esc(r.name) },
+        { key: "sec", label: "Settore", align: "l", value: (r) => r.v.startup_specialty, html: (r) => esc(r.v.startup_specialty) },
+        { key: "n", label: "Startup", value: (r) => r.v.spec_n, text: (r) => `${int(r.v.spec_n)} su ${int(r.v.startups)}` },
+        { key: "share", label: "Quota", value: (r) => r.v.spec_share, text: (r) => pct(r.v.spec_share, 0) },
+        { key: "nat", label: "Italia", value: (r) => r.v.spec_nat, text: (r) => pct(r.v.spec_nat, 0) },
+        { key: "lq", label: "× Italia", value: (r) => r.v.startup_specialty_lq, text: (r) => `×${fx(r.v.startup_specialty_lq, 1)}` },
+      ],
+      sort: { key: "lq", dir: "desc" },
+      onHover: (r) => link.hover(r ? rowsHighlight(lv, [r]) : null),
+      onClick: (r) => lv.focus(r),
+    });
+    const others = lv.rows.length - rows.length;
+    spHost.insertAdjacentHTML("beforeend", `<p class="adv-note muted">${int(rows.length)} ${spLevel === "states" ? "regioni" : "province"} con un distintivo; nelle altre ${int(others)} le startup sono distribuite come in Italia o sono troppo poche per dirlo.</p>`);
+  }
+  drawSpec();
+
   // --- laureati e imprese innovative -----------------------------------------------------------------------------
   let scatter = null, sLevel = "metros";
   const sLv = () => data.levels[sLevel];
@@ -206,6 +245,7 @@ export function mount(ctx) {
     `Le imprese sono contate dove hanno la <b>sede legale</b>, non dove lavorano le persone. Gli elenchi sono quelli del ${esc((note.vintage || "").replace(/^.*elenchi del /, "") || "Registro")}: un'impresa esce dalla sezione speciale quando perde i requisiti o compie gli anni previsti dalla legge.`,
     "Un tasso alto conta le iscrizioni al Registro, non il fatturato né gli addetti: bandi e agevolazioni locali possono spingere a iscriversi, quindi una provincia in testa va capita prima di raccontarla.",
     "Le imprese sono contate dove hanno la sede legale, i laureati dove vivono: una provincia vicina a una grande città (Monza e Brianza accanto a Milano) può avere molti laureati che lavorano o fanno impresa altrove.",
+    "Il distintivo confronta solo startup con startup: le PMI innovative sono imprese più grandi e più vecchie, e mescolarle cambierebbe il confronto. La sezione ATECO è quella dichiarata dall'impresa, che può fare più cose.",
     "La prevalenza femminile o giovanile è dichiarata dall'impresa (quote di capitale e cariche); dove il campo è vuoto l'impresa conta come non prevalente.",
     `Gli incubatori certificati sono contati a parte: alcuni sono anche startup o PMI innovative. Nessun elenco di imprese esce da italiaciv: solo conteggi per comune, provincia e regione.`,
   ]));

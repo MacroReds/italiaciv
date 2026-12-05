@@ -216,6 +216,16 @@ function sectorsHtml(c, n, nat) {
     <div class="cv-inds">${top.map(row).join("")}</div>`;
 }
 
+// The startups' specialisation badge (build/innovation.py, SPECIALTY): startups compared with startups only.
+function specialtyHtml(c, nat) {
+  const b = c.startup_specialty;
+  if (!b) return "";
+  const label = nat.innov_note?.sections?.[b.section] || b.section;
+  const rule = nat.innov_note?.specialty?.text || "";
+  return `<p class="cv-note" title="${esc(rule)}"><span class="cv-ind-ic" style="--bg:#13a39a">${icon(SECTION_ICON[b.section] || "i-other", "•", { size: 13 })}</span>
+    <b>Startup specializzate: ${esc(label)}</b> · ${int(b.n)} su ${int(c.startups)}, ${pct(b.share, 0)} contro ${pct(b.nat_share, 0)} in Italia (×${fx(b.lq, 1)})</p>`;
+}
+
 function startupsHtml(c, n, nat) {
   if (c.innov == null) return "";
   const per = (x) => (x == null ? "–" : fx(x, 1));
@@ -232,6 +242,7 @@ function startupsHtml(c, n, nat) {
         n.innov_per10k != null ? `<small class="${c.innov_per10k >= n.innov_per10k ? "good" : "bad"}">Italia ${per(n.innov_per10k)}</small>` : ""}</div>
       <div><span class="lbl">Incubatori certificati</span><b>${int(c.incubators || 0)}</b><small>${n.incubators ? `su ${int(n.incubators)} in Italia` : ""}</small></div>
     </div>
+    ${specialtyHtml(c, nat)}
     ${sectorsHtml(c, n, nat)}
     ${list.length ? `<h4 class="cv-h4">Comuni <span class="muted">imprese innovative (ogni 10.000 abitanti, dai ${int(minPop)} in su)</span></h4><p class="cv-note cv-st-list">${shown}${rest}</p>` : `<p class="muted cv-note">Nessuna startup o PMI innovativa con sede in questa provincia.</p>`}
     <p class="cv-note">${esc(nat.innov_note?.vintage || "startup.registroimprese.it")}. ${esc(nat.innov_note?.text || "")}</p>`;

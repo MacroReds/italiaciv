@@ -17,11 +17,13 @@ class Innovation(unittest.TestCase):
     def setUp(self):
         inv._payload.cache_clear()
         inv.per_comune.cache_clear()
+        inv._national_startup_sections.cache_clear()
         p = mock.patch.object(inv, "load_interim_payload", return_value=PAYLOAD)
         p.start()
         self.addCleanup(p.stop)
         self.addCleanup(inv._payload.cache_clear)
         self.addCleanup(inv.per_comune.cache_clear)
+        self.addCleanup(inv._national_startup_sections.cache_clear)
 
     def test_innov_is_startups_plus_smes_without_incubators(self):
         self.assertEqual(inv.count("A"), 4)
@@ -39,6 +41,18 @@ class Innovation(unittest.TestCase):
         self.assertEqual(t["innov_per10k"], 1.0)
         self.assertEqual(t["innov_sections"], {"K": 3, "C": 1, "N": 1})  # incubators' sections not included
         self.assertEqual((t["innov_female"], t["innov_young"]), (2, 2))  # startup + PMI, incubators never
+        self.assertEqual(t["startup_sections"], {"K": 3, "C": 1})  # startups alone, the PMI's N left out
+        self.assertIsNone(t["startup_specialty"])  # Italy itself: every LQ is 1
+
+    def test_specialty_rule(self):
+        nat = {"K": 600, "C": 100, "N": 300}
+        with mock.patch.object(inv, "_national_startup_sections", return_value=nat):
+            # C: 20 of 100 = 20% vs 10% in Italy → LQ 2, 10 above the norm; N: 40% vs 30% → LQ 1.33, below 1.5
+            b = inv.specialty({"K": 40, "C": 20, "N": 40})
+            self.assertEqual((b["section"], b["n"], b["lq"], b["share"], b["nat_share"]), ("C", 20, 2.0, 0.2, 0.1))
+            self.assertIsNone(inv.specialty({"K": 1, "C": 9}))  # LQ 9 but only 9 startups
+            self.assertIsNone(inv.specialty({"K": 600, "N": 300, "C": 12}))  # 12 startups but under 5% of the province's
+            self.assertIsNone(inv.specialty({}))
 
     def test_province_rate_is_shared_by_its_comuni(self):
         info = {"A": {"province": "p1"}, "B": {"province": "p1"}, "C": {"province": "p2"}}

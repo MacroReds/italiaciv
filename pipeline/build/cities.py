@@ -295,6 +295,7 @@ def build() -> None:
             "vintage": innovation.vintage(),
             "sections": innovation.SECTIONS,
             "rate_min_pop": innovation.RATE_MIN_POP,
+            "specialty": innovation.SPECIALTY,
             "text": "Startup e PMI innovative iscritte alle sezioni speciali del Registro delle imprese, contate nel "
                     "comune della sede legale; gli incubatori certificati a parte (alcuni sono anche startup o PMI). "
                     "Solo i conteggi: gli elenchi delle imprese non sono ridistribuiti.",

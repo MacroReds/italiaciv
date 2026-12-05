@@ -100,6 +100,8 @@ export function buildData(app) {
     F("incubators", "Incubatori certificati", "int", { unit: "incubatori", source: "registro_startup", group: "Innovazione", description: "Incubatori certificati con sede legale nell'area (contati a parte: alcuni sono anche startup o PMI)." }),
     F("innov_female_share", "Imprese innovative a prevalenza femminile", "pct", { unit: "quota delle startup e PMI innovative", source: "registro_startup", group: "Innovazione", description: "Quota di startup e PMI innovative a prevalenza femminile (forte, esclusiva o maggioritaria), come la dichiara l'impresa al Registro.", derived: true }),
     F("innov_young_share", "Imprese innovative a prevalenza giovanile", "pct", { unit: "quota delle startup e PMI innovative", source: "registro_startup", group: "Innovazione", description: "Quota di startup e PMI innovative a prevalenza giovanile (under 35: forte, esclusiva o maggioritaria), come la dichiara l'impresa al Registro.", derived: true }),
+    F("startup_specialty", "Specializzazione delle startup", "text", { source: "registro_startup", group: "Innovazione", description: `Il settore (sezione ATECO 2025) in cui l'area ha molte più startup della media italiana. ${nation.innov_note?.specialty?.text || ""} Vuoto: nessun settore supera la soglia.` }),
+    F("startup_specialty_lq", "Specializzazione delle startup: volte l'Italia", "lq", { unit: "× la quota italiana fra le startup", source: "registro_startup", group: "Innovazione", description: "Quota delle startup dell'area nel settore del distintivo ÷ la stessa quota in Italia." }),
   ];
   const rollupFields = () => counties ? [...ROLLUP.map((k) => {
     const f = counties.fields.find((x) => x.key === k);
@@ -191,6 +193,10 @@ export function buildData(app) {
     innov: o.innov ?? null, innov_per10k: o.innov_per10k ?? null,
     startups: o.startups ?? null, pmi: o.pmi ?? null, incubators: o.incubators ?? null,
     innov_female_share: ratio(o.innov_female, o.innov), innov_young_share: ratio(o.innov_young, o.innov),
+    startup_specialty: o.startup_specialty ? nation.innov_note?.sections?.[o.startup_specialty.section] || o.startup_specialty.section : null,
+    startup_specialty_lq: o.startup_specialty?.lq ?? null,
+    spec_section: o.startup_specialty?.section ?? null, spec_n: o.startup_specialty?.n ?? null,
+    spec_share: o.startup_specialty?.share ?? null, spec_nat: o.startup_specialty?.nat_share ?? null,
     ...Object.fromEntries((nation.yields || []).filter((y) => !["usd", "eur"].includes(y.unit)).map((y) => [`y_${y.key}`, o.yields?.[y.key] ?? null])),
   });
 
