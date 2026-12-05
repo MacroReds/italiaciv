@@ -1,6 +1,6 @@
 # STATO — italiaciv
 
-Aggiornato: 2026-11-27
+Aggiornato: 2026-12-05
 
 ## Dove siamo
 
@@ -16,6 +16,15 @@ storia ripartita da un solo commit; la vecchia storia (31 commit) resta solo nel
 - Interfaccia in italiano, euro, numeri all'italiana.
 - Gate: `pipeline check` 30/0/0, `python -m pipeline.copertura` 0 buchi, 161 test verdi.
 - Architettura spiegata in `docs/italiaciv_Architettura_v1.html`.
+
+## Consigliere Innovazione, revisione (5/12, solo in locale)
+
+Applicata `docs/italiaciv_Innovazione_Revisione_v1.md`: tolto «Rilievo» dal selettore della mappa; laureati e imprese
+in cima al pannello; nella tabella dei due posti la colonna «scarto», aperta sulle province con più laureati della
+media (pulsante «Tutte» per le 107); una sola classifica (la tabella) con l'avvertenza sui bandi sotto il titolo;
+grafico colorato per ripartizione ISTAT (Nord, Centro, Mezzogiorno), legenda della grandezza dei cerchi, etichette anche
+in basso a destra; «Donne e giovani» solo per regione. 233 test verdi, provato anche a 375 px (le intestazioni della tabella dei due posti si tagliano un po'). Da fare: commit e deploy
+con l'ok di Reds.
 
 ## Comuni nell'esagono (2/12, pubblicato)
 

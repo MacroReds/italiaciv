@@ -107,6 +107,11 @@ Niente viene escluso in silenzio: se manca, è scritto qui. Le fonti escluse per
   conteggio sempre. Conta la sede legale, non dove si lavora; dove una regione ha finanziato bandi (la Campania, per
   esempio) le iscrizioni crescono anche per questo. «Startup innovativa» è uno status che scade: chi cresce esce
   dall'elenco, e una parte si ritrova fra le PMI. Il registro non dice chi ha finanziato le imprese.
+  Nel consigliere Innovazione le quote a prevalenza femminile e giovanile si confrontano **solo per regione**, e solo
+  dove ci sono almeno 50 imprese innovative (19 regioni su 20): nelle province bastano due o tre imprese a cambiare la
+  classifica (con la soglia a 50 Frosinone era prima con 16 imprese su 59). Lo **scarto** fra il posto per laureati e
+  quello per imprese innovative è una differenza fra due classifiche, non una stima; i laureati sono contati dove
+  vivono, le imprese dove hanno la sede legale. La tabella si apre sulle province con più laureati della media italiana.
 
 ## Livelli dell'originale non presenti
 
