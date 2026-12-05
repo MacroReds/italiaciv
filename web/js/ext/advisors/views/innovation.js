@@ -25,6 +25,13 @@ export function mount(ctx) {
   const natRate = n.innov_per10k;
   const natFemale = ratio(n.innov_female, n.innov);
   const natYoung = ratio(n.innov_young, n.innov);
+  // quota italiana di laureati: media dei comuni pesata sui residenti (come nel consigliere Conoscenza)
+  const natBach = (() => {
+    if (!counties) return null;
+    let a = 0, w = 0;
+    for (const r of counties.rows) if (fin(r.v.bachelors) && fin(r.v.population)) { a += r.v.bachelors * r.v.population; w += r.v.population; }
+    return w ? a / w : null;
+  })();
 
   el.insertAdjacentHTML("beforeend", tiles([
     { label: "Imprese innovative", value: int(n.innov), sub: `${int(n.startups)} startup · ${int(n.pmi)} PMI`, color: COLOR },
@@ -131,7 +138,7 @@ export function mount(ctx) {
   const sLv = () => data.levels[sLevel];
   const rateOf = (r) => (sLevel === "counties" ? r.v.innov : r.v.innov_per10k); // nei comuni il campo innov è già il tasso
   if (counties) {
-    const sBody = section(el, { title: "Laureati e imprese innovative", note: `Quota di adulti (25 anni e più) con una laurea rispetto alle imprese innovative ogni 10.000 abitanti; colore = quota a prevalenza femminile (solo province e regioni: nei comuni le imprese sono troppo poche). I comuni entrano dai ${int(minPop)} abitanti in su. Trascina per selezionare; passa sulla mappa per trovare un luogo.` });
+    const sBody = section(el, { title: "Laureati e imprese innovative", note: `Quota di adulti (25 anni e più) con una laurea rispetto alle imprese innovative ogni 10.000 abitanti; colore = quota a prevalenza femminile (solo province e regioni: nei comuni le imprese sono troppo poche). I comuni entrano dai ${int(minPop)} abitanti in su. Le due linee sono i valori italiani: in basso a destra le aree con più laureati e meno imprese innovative della media. Trascina per selezionare; passa sulla mappa per trovare un luogo.` });
     const sCtl = document.createElement("div");
     sCtl.className = "adv-row";
     sBody.appendChild(sCtl);
@@ -167,14 +174,38 @@ export function mount(ctx) {
         // i comuni non hanno la quota femminile (sarebbe rumore su poche imprese): colore neutro
         points: rows.map((r) => ({ key: r.key, x: r.v.bachelors, y: rateOf(r), s: r.v.population, c: sLevel === "counties" ? null : r.v.innov_female_share, label: r.name, sub: r.sub, row: r })),
         labels: topBy(rows, rateOf, { n: 6 }).map((x) => x.r.key),
+        // i valori italiani dividono il grafico in quattro: in basso a destra più laureati e meno imprese della media
+        refX: fin(natBach) ? [{ v: natBach, label: `Italia ${pct(natBach)}` }] : [],
+        refY: fin(natRate) ? [{ v: natRate, label: `Italia ${per10k(natRate)}` }] : [],
       });
     }
     drawScatter();
+
+    // --- le due classifiche affiancate: il posto per laureati e quello per imprese, senza indici ----------------------
+    const pBody = section(el, { title: "Laureati e imprese: i due posti", note: `Per ogni provincia il posto in classifica per quota di laureati e quello per imprese innovative ogni 10.000 abitanti (su ${int(data.levels.metros.rows.length)} province). Ordina per una colonna e confronta con l'altra: dove il secondo posto è molto più in basso, ci sono laureati ma poche imprese innovative.` });
+    const pRows = data.levels.metros.rows.filter((r) => fin(r.v.bachelors) && fin(r.v.innov_per10k));
+    const rankOf = (f) => new Map([...pRows].sort((a, b) => f(b) - f(a)).map((r, i) => [r.key, i + 1]));
+    const rkB = rankOf((r) => r.v.bachelors), rkI = rankOf((r) => r.v.innov_per10k);
+    createTable(pBody, {
+      caption: "Posto per laureati e per imprese innovative, province", maxHeight: 280, search: "Cerca una provincia",
+      rows: pRows,
+      columns: [
+        { key: "name", label: "Provincia", align: "l", value: (r) => r.name, html: (r) => esc(r.name) },
+        { key: "bachelors", label: "Laureati", value: (r) => r.v.bachelors, text: (r) => pct(r.v.bachelors) },
+        { key: "rk_b", label: "Posto", value: (r) => -rkB.get(r.key), text: (r) => `${rkB.get(r.key)}°` },
+        { key: "innov_per10k", label: "Imprese ogni 10k", value: (r) => r.v.innov_per10k, text: (r) => per10k(r.v.innov_per10k) },
+        { key: "rk_i", label: "Posto", value: (r) => -rkI.get(r.key), text: (r) => `${rkI.get(r.key)}°` },
+      ],
+      sort: { key: "bachelors", dir: "desc" },
+      onHover: (r) => link.hover(r ? rowsHighlight(data.levels.metros, [r]) : null),
+      onClick: (r) => data.levels.metros.focus(r),
+    });
   }
 
   el.insertAdjacentHTML("beforeend", sourcesHtml(data, ["registro_startup", "istat_popolazione", "istat_istruzione"], [
     `Le imprese sono contate dove hanno la <b>sede legale</b>, non dove lavorano le persone. Gli elenchi sono quelli del ${esc((note.vintage || "").replace(/^.*elenchi del /, "") || "Registro")}: un'impresa esce dalla sezione speciale quando perde i requisiti o compie gli anni previsti dalla legge.`,
     "Un tasso alto conta le iscrizioni al Registro, non il fatturato né gli addetti: bandi e agevolazioni locali possono spingere a iscriversi, quindi una provincia in testa va capita prima di raccontarla.",
+    "Le imprese sono contate dove hanno la sede legale, i laureati dove vivono: una provincia vicina a una grande città (Monza e Brianza accanto a Milano) può avere molti laureati che lavorano o fanno impresa altrove.",
     "La prevalenza femminile o giovanile è dichiarata dall'impresa (quote di capitale e cariche); dove il campo è vuoto l'impresa conta come non prevalente.",
     `Gli incubatori certificati sono contati a parte: alcuni sono anche startup o PMI innovative. Nessun elenco di imprese esce da italiaciv: solo conteggi per comune, provincia e regione.`,
   ]));
