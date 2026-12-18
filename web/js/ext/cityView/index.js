@@ -95,6 +95,7 @@ export async function install(app) {
   });
 
   // opts.section (citizens, districts, economy, workforce, resources, compare) scrolls the dock to that section.
+  const LINK_SECTIONS = new Set(["citizens", "districts", "economy", "workforce", "resources", "compare"]);
   function openCityView(city, opts = {}) {
     if (!city) return;
     cv.section = opts.section || null;
@@ -420,15 +421,19 @@ export async function install(app) {
     return true;
   });
 
-  // URL: #city=<id>&view=city
+  // URL: #city=<id>&view=city, or view=<section> (economy, workforce, …) to open the view on that section: a link for
+  // the press that lands on the startups. The hash then reads view=city again (the section is a one-off scroll).
   app.hash.register("view", {
     get: () => (app.mode === MODE && cv.city ? "city" : null),
     set(v) {
-      if (v === "city") {
+      const section = LINK_SECTIONS.has(v) ? v : null;
+      if (v === "city" || section) {
         const city = app.state.selectedCity;
         if (!city) return;
+        cv.section = section;
         if (app.mode !== MODE) app.setMode(MODE, { id: city.id });
         else if (cv.city !== city) show(city);
+        else if (section && cv.dock) { goToSection(cv.dock, section); cv.section = null; }
       } else if (app.mode === MODE) {
         cv.restoreCam = false; // the URL's own camera ("at") wins
         app.setMode(null);
