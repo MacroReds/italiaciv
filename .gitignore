@@ -5,7 +5,8 @@ __pycache__/
 *.pyc
 *.part
 .DS_Store
-.claude/
+.claude/*
+!.claude/skills/
 out/
 dist/
 usaciv.zip
