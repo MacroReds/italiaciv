@@ -17,7 +17,7 @@ import math
 from ..core.geo import MapProjection
 from ..core.hexgrid import HexGrid
 from ..core.store import load_interim, write_web
-from . import chain, hightech, innovation
+from . import chain, hightech, horizon, innovation
 from .comuni import Comuni
 from .growth import rate, BASELINE_YEAR
 from .yields import GDP_BRANCHES, GDP_INDUSTRIES, INDUSTRIES, INDUSTRY_NOTE, YIELDS, yields_from
@@ -25,7 +25,7 @@ from .yields import GDP_BRANCHES, GDP_INDUSTRIES, INDUSTRIES, INDUSTRY_NOTE, YIE
 REQUIRES = ["_world", "istat_confini", "istat_popolazione", "istat_asia", "istat_occupati_2021",
             "istat_istituzioni_pubbliche", "mef_redditi", "istat_codici", "istat_conti_territoriali", "ade_omi",
             "istat_sezioni", "_omi", "istat_lavoro",
-            "eurostat_disoccupazione", "registro_startup"]
+            "eurostat_disoccupazione", "registro_startup", "cordis_horizon"]
 PRODUCES = ["cities.json", "nation.json"]
 
 CAPITAL_COMUNE = "058091"  # Roma, capital of the Republic (Constitution, art. 114)
@@ -173,6 +173,8 @@ def economy(C: Comuni, members: list[str], gdp_area: dict | None, gdp_year: int)
         **innovation.totals(members, pop),
         # employees in high-tech sectors (istat_asia, build/hightech.py): count, all employees, share
         **hightech.totals(members),
+        # EU research funds (cordis_horizon, build/horizon.py): participations, euros, euros per resident, split
+        **horizon.totals(members, pop),
         "pop_series": series,
     }
 
@@ -262,6 +264,7 @@ def build() -> None:
     print(f"    {len(cities)} cities; {sum(c['metro'] for c in cities)} metropolitan")
 
     nation = economy(C, C.codes, conti["national"], conti["year"])
+    nation.update(horizon.italy(C.population.total(C.codes)))  # with the money placed in no municipality
     write_web("cities.json", cities)
     write_web("nation.json", {
         "vintage": f"Popolazione al 1° gennaio {C.pop_year}; addetti ASIA {C.asia_year}; occupati censimento "
@@ -295,6 +298,7 @@ def build() -> None:
         },
         # the innovation chain: measures side by side, each with its own source (build/chain.py)
         "chain": {"rate_min_pop": innovation.RATE_MIN_POP, "measures": chain.measures()},
+        "horizon_note": horizon.note(),
         "innov_note": {
             "vintage": innovation.vintage(),
             "sections": innovation.SECTIONS,

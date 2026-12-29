@@ -22,12 +22,12 @@ from ..core.store import load_interim, write_web
 from ..sources.istat_codici import remap
 from .cities import ring_centroid
 from .comuni import Comuni, table_for
-from . import chain, hightech, innovation
+from . import chain, hightech, horizon, innovation
 from .growth import BASELINE_YEAR, rate
 
 REQUIRES = ["_world", "istat_confini", "istat_popolazione", "istat_asia", "istat_occupati_2021",
             "istat_istituzioni_pubbliche", "mef_redditi", "istat_codici", "istat_conti_territoriali", "istat_istruzione",
-            "istat_stranieri", "ade_omi", "istat_sezioni", "_omi", "registro_startup"]
+            "istat_stranieri", "ade_omi", "istat_sezioni", "_omi", "registro_startup", "cordis_horizon"]
 PRODUCES = ["lenses.json"]
 
 GROUPS = [
@@ -113,11 +113,18 @@ def comune_table(C: Comuni) -> dict[str, dict[str, float | None]]:
     for key in ("hightech_n", "asia_n"):
         t[key] = {c: own[c][key] for c in C.codes}
     t["hightech"] = {c: innovation.comune_or_province(own[c]["hightech"], None, C.population.get(c)) for c in C.codes}
+    # fondi Horizon (CORDIS): stessa regola
+    eu = {c: horizon.totals([c], C.population.get(c)) for c in C.codes}
+    for key in ("horizon_n", "horizon_eur"):
+        t[key] = {c: eu[c][key] for c in C.codes}
+    t["horizon_pc"] = {c: innovation.comune_or_province(eu[c]["horizon_pc"], None, C.population.get(c)) for c in C.codes}
     members: dict[str, list[str]] = {}
     for c in C.codes:
         members.setdefault(C.info[c]["province"], []).append(c)
     area = {p: hightech.totals(m)["hightech"] for p, m in members.items()}
     t["hightech_map"] = chain_map(C, t["hightech"], {c: area[C.info[c]["province"]] for c in C.codes})
+    area_eu = {p: horizon.totals(m, C.population.total(m))["horizon_pc"] for p, m in members.items()}
+    t["horizon_map"] = chain_map(C, t["horizon_pc"], {c: area_eu[C.info[c]["province"]] for c in C.codes})
     return t
 
 

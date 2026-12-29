@@ -53,12 +53,14 @@ class OtherDataUntouched(unittest.TestCase):
 
 def comuni_doc(rows):
     """A counties.json with only what the chain check reads."""
-    cols = ["geoid", "population", "startups_n", "pmi_n", "incubators_n", "innov", "hightech_n", "asia_n", "hightech"]
+    cols = ["geoid", "population", "startups_n", "pmi_n", "incubators_n", "innov", "hightech_n", "asia_n", "hightech",
+            "horizon_n", "horizon_eur", "horizon_pc"]
     return {"columns": cols, "rows": rows}
 
 
 class ChainCheck(unittest.TestCase):
-    GOOD = [["000001", 4_999, 1, 0, 0, None, 2.0, 10.0, None], ["000002", 5_000, 0, 0, 0, 0.0, 2.0, 10.0, 0.2]]
+    GOOD = [["000001", 4_999, 1, 0, 0, None, 2.0, 10.0, None, 1, 900, None],
+            ["000002", 5_000, 0, 0, 0, 0.0, 2.0, 10.0, 0.2, 0, 0, 0.0]]
 
     def broken(self, row, col, value):
         rows = [list(r) for r in self.GOOD]
@@ -72,10 +74,12 @@ class ChainCheck(unittest.TestCase):
     def test_rate_below_the_threshold_fails(self):
         self.assertTrue(self.broken(0, "innov", 2.0))
         self.assertTrue(self.broken(0, "hightech", 0.0))
+        self.assertTrue(self.broken(0, "horizon_pc", 0.18))
 
     def test_missing_count_or_rate_fails(self):
         self.assertTrue(self.broken(0, "hightech_n", None))
         self.assertTrue(self.broken(1, "innov", None))
+        self.assertTrue(self.broken(1, "horizon_eur", None))
 
     def test_part_larger_than_the_whole_fails(self):
         self.assertTrue(self.broken(1, "hightech_n", 11.0))

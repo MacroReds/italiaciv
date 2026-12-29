@@ -75,7 +75,7 @@ Formato: `[ID] [P?] [Story] descrizione`. `[P]` = può procedere in parallelo, s
 **Cancello**: se la quota abbinata è sotto il 95%, fermarsi e chiedere a Reds. La lente esce con due misure e la voce
 «in arrivo»; T019–T021 non si fanno.
 
-- [ ] T019 [US4] Creare `pipeline/build/horizon.py` con `Horizon.horizon_eur`, `Horizon.horizon_n`, `Horizon.horizon_pc`, `Horizon.split` e `Horizon.coverage` di data-model.md, scrivere `web/data/horizon.json` e registrarlo in `pipeline/build/__init__.py`; pubblicare i campi in `counties.py`, `cities.py`, `states.py`; test in `tests/test_horizon.py`; fondi aggiunti a `tests/verifica_comuni.py`
+- [X] T019 [US4] Creare `pipeline/build/horizon.py` con `Horizon.horizon_eur`, `Horizon.horizon_n`, `Horizon.horizon_pc`, `Horizon.split` e `Horizon.coverage` di data-model.md, scrivere `web/data/horizon.json` e registrarlo in `pipeline/build/__init__.py`; pubblicare i campi in `counties.py`, `cities.py`, `states.py`; test in `tests/test_horizon.py`; fondi aggiunti a `tests/verifica_comuni.py`
 - [ ] T020 [US4] Aggiungere la lente `horizon` in `pipeline/build/lenses.py` (scala logaritmica, quota abbinata presa dai dati) e la colonna dei fondi nel consigliere, in `web/js/ext/advisors/core/data.js` e `web/js/ext/advisors/views/innovation.js`
 - [ ] T021 [US4] Mostrare in `web/js/ui/chain.js` la riga dei fondi con il dettaglio per tipo di soggetto e programma, caricando `web/data/horizon.json` solo all'apertura della scheda; prova a 375 px su Milano e Latina (FR-005)
 

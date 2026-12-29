@@ -53,10 +53,33 @@ def asia() -> dict[str, dict]:
     return {g: {k: round(v, 2) for k, v in d.items()} for g, d in out.items()}
 
 
+CITTA = {"058091": {"roma", "rome"}, "015146": {"milano", "milan"}, "059011": {"latina"},
+         "078055": {"fiumefreddo bruzio"}, "022162": {"ruffre mendola", "ruffre' mendola", "ruffrè mendola"}}
+
+
+def cordis() -> dict[str, dict]:
+    """codice → {"horizon_n", "horizon_eur"}: righe dei due archivi la cui città è quella, anche con la sigla in coda."""
+    csv.field_size_limit(10**9)
+    eur, who = {c[0]: 0.0 for c in COMUNI}, {c[0]: set() for c in COMUNI}
+    names = {n + tail: code for code, _, sigla, _ in COMUNI for n in CITTA[code]
+             for tail in ("", f" {sigla.lower()}", f" ({sigla.lower()})")}
+    for prog in ("h2020", "HORIZON"):
+        with zipfile.ZipFile(RAW / "cordis_horizon" / f"cordis-{prog}projects-csv.zip") as z, z.open("organization.csv") as f:
+            for r in csv.DictReader(io.TextIOWrapper(f, encoding="utf-8-sig", newline=""), delimiter=";"):
+                if r["country"] != "IT":
+                    continue
+                code = names.get(" ".join(r["city"].lower().replace("-", " ").replace(",", " ").split()))
+                if code:
+                    eur[code] += float(r["netEcContribution"].replace(",", "."))
+                    if r["role"] in ("coordinator", "participant", "thirdParty"):
+                        who[code].add((prog, r["projectID"], r["organisationID"]))
+    return {c: {"horizon_n": len(who[c]), "horizon_eur": round(eur[c])} for c in eur}
+
+
 def main() -> int:
     doc = json.loads((WEB / "counties.json").read_text())
     pub = {r[0]: dict(zip(doc["columns"], r)) for r in doc["rows"]}
-    reg, emp = registro(), asia()
+    reg, emp, eu = registro(), asia(), cordis()
     bad = 0
 
     def compare(code, name, key, want):
@@ -76,6 +99,9 @@ def main() -> int:
         for k, v in emp[code].items():
             compare(code, name, k, v)
         compare(code, name, "hightech", round(emp[code]["hightech_n"] / emp[code]["asia_n"], 4) if big else None)
+        for k, v in eu[code].items():
+            compare(code, name, k, v)
+        compare(code, name, "horizon_pc", round(eu[code]["horizon_eur"] / pop, 2) if big else None)
     print("tutto torna" if not bad else f"{bad} numeri non tornano")
     return 1 if bad else 0
 

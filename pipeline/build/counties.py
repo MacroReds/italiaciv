@@ -22,12 +22,12 @@ from ..core.store import load_interim, write_web
 from .cities import ring_centroid, ring_search
 from .comuni import Comuni
 from .growth import BASELINE_YEAR
-from . import hightech, innovation
+from . import hightech, horizon, innovation
 from .lenses import comune_table
 
 REQUIRES = ["_world", "istat_confini", "istat_popolazione", "istat_asia", "istat_occupati_2021",
             "istat_istituzioni_pubbliche", "mef_redditi", "istat_codici", "istat_conti_territoriali", "istat_istruzione",
-            "ade_omi", "istat_sezioni", "_omi", "istat_lavoro", "istat_stranieri", "registro_startup", "cities.json"]
+            "ade_omi", "istat_sezioni", "_omi", "istat_lavoro", "istat_stranieri", "registro_startup", "cordis_horizon", "cities.json"]
 PRODUCES = ["counties.json"]
 
 OMI_RANGES = {"home_value": (100, 20000), "rent": (0.5, 60)}  # €/m² e €/m² al mese: fuori da qui è un errore di dati
@@ -115,6 +115,15 @@ def fields(C: Comuni, edu_year) -> list[dict]:
         _field("hightech", "Quota di addetti ad alta tecnologia", "pct", "quota degli addetti", "neutral", "istat_asia",
                f"Addetti ad alta tecnologia ÷ addetti delle imprese. Null sotto i {innovation.RATE_MIN_POP} abitanti: "
                "un solo stabilimento la deciderebbe."),
+        _field("horizon_n", "Partecipazioni a progetti Horizon", "int", "partecipazioni", "neutral", "cordis_horizon",
+               "Coppie progetto–organizzazione finanziate in Horizon 2020 e Horizon Europe, per sede dell'organizzazione "
+               f"(CORDIS, dati del {horizon.italian_date()}). Solo il conteggio, mai i nomi."),
+        _field("horizon_eur", "Fondi europei per la ricerca", "usd", "€ in tutto", "neutral", "cordis_horizon",
+               "Contributo UE netto di Horizon 2020 e Horizon Europe alle organizzazioni con sede nel comune (stessa fonte). "
+               f"È collocato in un comune il {horizon.share_text()} dei fondi italiani."),
+        _field("horizon_pc", "Fondi europei per abitante", "usd", "€ per abitante", "neutral", "cordis_horizon",
+               f"Fondi europei per la ricerca ÷ residenti. Null sotto i {innovation.RATE_MIN_POP} abitanti: un solo "
+               "progetto lo deciderebbe."),
     ]
     for key, (_, label, desc) in LAND.items():
         out.append(_field(key, label, "pct", "quota della terra", "neutral", "worldcover", desc + LAND_NOTE))
@@ -193,6 +202,7 @@ def build() -> None:
             "startups_n": t["startups_n"][g], "pmi_n": t["pmi_n"][g], "incubators_n": t["incubators_n"][g],
             "innov": t["innov"][g],
             "hightech_n": t["hightech_n"][g], "asia_n": t["asia_n"][g], "hightech": t["hightech"][g],
+            "horizon_n": t["horizon_n"][g], "horizon_eur": t["horizon_eur"][g], "horizon_pc": t["horizon_pc"][g],
             **{key: (round(sums[k][key] / n[k] / 100, 4) if n[k] else None) for key in LAND},
             "cbsa": city_of.get(g),
             "cell": cell if cell >= 0 else None,
@@ -214,7 +224,8 @@ def _load(web_dir, name):
 
 
 # the innovation chain: rate → what it is the rate of (counts that are always there, whatever the population)
-CHAIN = {"innov": ("startups_n", "pmi_n", "incubators_n"), "hightech": ("hightech_n", "asia_n")}
+CHAIN = {"innov": ("startups_n", "pmi_n", "incubators_n"), "hightech": ("hightech_n", "asia_n"),
+         "horizon_pc": ("horizon_n", "horizon_eur")}
 
 
 def chain_problems(doc: dict) -> list[str]:
@@ -248,7 +259,7 @@ def check(web_dir) -> list[tuple[str, str]]:
     out: list[tuple[str, str]] = []
     bad, warn = [], []
     expected = ["geoid", "name", "state", "population", "land_km2", "density", "income", "poverty", "unemployment", "home_value", "rent",
-                "omi_coverage", "median_age", "growth", "bachelors", "foreign_born", "startups_n", "pmi_n", "incubators_n", "innov", "hightech_n", "asia_n", "hightech", "forest", "crop", "developed", "cbsa", "cell"]
+                "omi_coverage", "median_age", "growth", "bachelors", "foreign_born", "startups_n", "pmi_n", "incubators_n", "innov", "hightech_n", "asia_n", "hightech", "horizon_n", "horizon_eur", "horizon_pc", "forest", "crop", "developed", "cbsa", "cell"]
     if cols != expected:
         warn.append(f"colonne diverse da quelle di italiaciv {expected}")
     world = _load(web_dir, "world.json") or {}
