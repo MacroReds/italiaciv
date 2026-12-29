@@ -22,6 +22,17 @@ affiancate da fonti aperte diverse, senza indice composto e senza stime. Testo c
 - Q: Horizon 2020 e Horizon Europe si sommano in un solo numero sulla mappa? → A: Sì, somma dei due programmi
   (2014 a oggi) sulla mappa; nella scheda la divisione per programma.
 
+### Allineamenti dal piano (2026-12-29)
+
+Correzioni nate provando i file veri; motivi in [research.md](./research.md).
+
+- Licenza di CORDIS: «Commission reuse notice» (Decisione 2011/833/UE), non CC BY 4.0 (FR-006).
+- Terzo gruppo di partecipanti, «altri», per fondazioni e associazioni (FR-005).
+- ASIA copre solo le imprese: università ed enti pubblici sono fuori dall'alta tecnologia (Cosa NON misura, FR-014).
+- Il controllo sugli zeri di ASIA esisteva già nel repo (FR-009).
+- Testi della legenda accorciati: le prime bozze non stavano in tre righe su telefono (FR-014).
+- L'id `startups` resta alla misura del Registro; la voce «Innovazione» apre `hightech` (Assumptions).
+
 ## Perché
 
 Oggi la lente Innovazione colora la mappa con un solo numero: startup e PMI innovative iscritte al Registro delle
@@ -63,6 +74,8 @@ annesso 3 dei metadati `htec`, ec.europa.eu/eurostat/cache/metadata/Annexes/htec
 - dove lavorano davvero le persone delle imprese innovative: il Registro conta la **sede legale**;
 - dove si fa davvero la ricerca finanziata da CORDIS: conta la **sede del partecipante**, e un ente nazionale con
   sede legale a Roma porta a Roma anche i progetti dei suoi istituti sparsi in Italia;
+- chi lavora nella ricerca pubblica: il registro ASIA conta solo le imprese, quindi università pubbliche ed enti come
+  il CNR non sono fra gli addetti ad alta tecnologia;
 - la ricerca e la produzione scientifica delle università (rinviata: vedi Non-obiettivi).
 
 ## Per chi
@@ -155,7 +168,7 @@ fonte nuova e un abbinamento senza codice ISTAT, quindi si fa per ultimo. Se l'a
 lente esce con le prime due misure e la catena dichiara il terzo anello come «in arrivo», senza numeri parziali.
 
 **Independent Test**: confrontare il totale italiano di partecipazioni e contributo UE calcolato con quello
-pubblicato da CORDIS, e la quota abbinata a un comune con quella dichiarata.
+pubblicato dalla Commissione europea, e la quota abbinata a un comune con quella dichiarata.
 
 **Acceptance Scenarios**:
 
@@ -199,11 +212,11 @@ pubblicato da CORDIS, e la quota abbinata a un comune con quella dichiarata.
 - **FR-003**: Ogni misura MUST indicare fonte, data dei dati e licenza nella legenda, nella scheda e nell'Almanacco.
 - **FR-004**: Dal Registro delle imprese MUST essere pubblicati solo conteggi: mai nomi, codici fiscali, siti o
   elenchi di imprese.
-- **FR-005**: La misura CORDIS MUST separare enti pubblici e di ricerca, imprese e, fra le imprese, PMI, secondo la
-  classificazione dei partecipanti pubblicata da CORDIS.
-- **FR-006**: CORDIS entra solo dopo aver verificato sul file scaricato la licenza (CC BY 4.0, attribuzione
-  «European Union, CORDIS»), i campi disponibili (città, codice postale, contributo, tipo di soggetto) e che il
-  totale italiano calcolato coincida con quello pubblicato da CORDIS, con lo scarto dichiarato.
+- **FR-005**: La misura CORDIS MUST separare università, ricerca ed enti pubblici, imprese (e, fra le imprese, PMI)
+  e altri soggetti, secondo la classificazione dei partecipanti pubblicata da CORDIS.
+- **FR-006**: CORDIS entra solo dopo aver verificato sul file scaricato la licenza (riuso consentito
+  citando la fonte, Decisione 2011/833/UE; attribuzione «© Unione europea, CORDIS»), i campi disponibili (città, codice postale, contributo, tipo di soggetto) e che il
+  totale italiano calcolato coincida con quello pubblicato dalla Commissione europea, con lo scarto dichiarato.
 
 **Comuni piccoli e dati mancanti**
 
@@ -214,8 +227,8 @@ pubblicato da CORDIS, e la quota abbinata a un comune con quella dichiarata.
 - **FR-009**: Un valore non pubblicato dalla fonte MUST restare vuoto, mai 0, mai stimato. Eccezione verificata:
   in ASIA una divisione senza riga per un comune vale **zero addetti**, perché in tutti i 7.896 comuni le divisioni
   sommate così danno esattamente il totale della loro sezione (C, J, M) e le sezioni il totale del comune (verifica
-  del 28/12/2026, scarto massimo pari all'arrotondamento). La regola e la verifica MUST essere scritte in
-  `LIMITI.md`, e la verifica MUST diventare un test che fallisce se un'edizione futura di ASIA la rompe.
+  del 28/12/2026, scarto massimo pari all'arrotondamento). La regola è già in `LIMITI.md` e la
+  build già si ferma se un'edizione futura di ASIA la rompe; la misura nuova MUST usare la stessa regola, con un test.
 - **FR-010**: Nessuna classifica per tasso MUST includere comuni sotto la soglia.
 
 **Abbinamento ai comuni**
@@ -235,13 +248,7 @@ pubblicato da CORDIS, e la quota abbinata a un comune con quella dichiarata.
   consigliere.
 - **FR-014**: Accanto alla mappa la legenda MUST dichiarare, in al massimo tre righe su telefono, cosa misura, cosa
   non misura e la soglia. Testo di partenza, da rifinire con Reds:
-  - *Alta tecnologia:* «Quota degli addetti che lavorano in farmaceutica, elettronica, informatica,
-    telecomunicazioni, audiovisivo e ricerca (definizione Eurostat), ISTAT ASIA 2024. Non misura l'innovazione: conta
-    dove si lavora in settori ad alta tecnologia. Sotto i 5.000 abitanti, valore della provincia.»
-  - *Imprese innovative:* «Startup e PMI innovative iscritte al Registro, per sede legale. Non conta chi è cresciuto
-    ed è uscito dall'elenco, ed è più alta dove le regioni hanno finanziato bandi per gli iscritti.»
-  - *Fondi europei:* «Contributo UE in euro per abitante ai progetti Horizon vinti, per sede del partecipante: un ente nazionale porta nel comune della
-    sede anche i progetti dei suoi istituti altrove. Quota dei partecipanti collocati in un comune: X%.»
+  i tre testi, al massimo 200 caratteri l'uno, sono in [contracts/web-data.md](./contracts/web-data.md).
 - **FR-015**: Il consigliere Innovazione MUST mostrare le misure affiancate per provincia e per regione, ordinabili
   per una misura alla volta.
 - **FR-016**: La scheda del comune, la legenda e il consigliere MUST essere leggibili a 375 px di larghezza senza
@@ -273,8 +280,8 @@ pubblicato da CORDIS, e la quota abbinata a un comune con quella dichiarata.
   numero mostrato si ricalcola a mano dai file delle fonti e coincide.
 - **SC-002**: Nessun comune sotto i 5.000 abitanti ha un tasso proprio, né compare in una classifica per tasso
   (verifica automatica su tutti i 7.896 comuni).
-- **SC-003**: Il totale italiano di partecipazioni e contributo UE calcolato coincide con quello pubblicato da
-  CORDIS, o lo scarto è dichiarato con la causa; almeno il 95% del contributo UE ai partecipanti italiani è
+- **SC-003**: Il totale italiano di partecipazioni e contributo UE calcolato coincide con quello pubblicato
+  dalla Commissione europea, o lo scarto è dichiarato con la causa; almeno il 95% del contributo UE ai partecipanti italiani è
   collocato in un comune, oppure la quota reale è dichiarata nel limite.
 - **SC-004**: A 375 px, chi apre la lente legge cosa misura il colore e il suo limite senza toccare nulla.
 - **SC-005**: Ogni misura ha fonte, data e licenza visibili, e ogni esclusione è in `LIMITI.md`.
@@ -313,5 +320,5 @@ Fuori da questa versione, ognuno con il motivo:
 - ISTAT ASIA 2024 è già nel repo per comune e divisione, sui confini del 1° gennaio 2025.
 - Il comune sotto i 1.000 abitanti fra quelli di verifica è Ruffrè-Mendola, scelto da Claude perché è il caso che
   aveva rotto la prima classifica (Reds non ne aveva indicato uno).
-- La lente mantiene l'id attuale (`startups`) per non rompere i link condivisi; il nome visibile resta
-  «Innovazione».
+- L'id `startups` resta alla misura del Registro, così i link condivisi mostrano ciò che mostravano; la voce
+  «Innovazione» delle lenti apre la misura predefinita.
