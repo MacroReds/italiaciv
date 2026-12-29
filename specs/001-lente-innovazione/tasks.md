@@ -16,7 +16,7 @@ Formato: `[ID] [P?] [Story] descrizione`. `[P]` = può procedere in parallelo, s
 
 ## Phase 1: Setup
 
-- [ ] T001 Salvare in `tests/fixtures/chain_baseline.json` l'impronta di partenza (valori delle lenti diverse da `startups` e colonne esistenti di `counties.json` tranne `innov`) e scrivere in `tests/test_chain.py` il test che le confronta con `web/data` (FR-018)
+- [X] T001 Salvare in `tests/fixtures/chain_baseline.json` l'impronta di partenza (valori delle lenti diverse da `startups` e colonne esistenti di `counties.json` tranne `innov`) e scrivere in `tests/test_chain.py` il test che le confronta con `web/data` (FR-018)
 - [ ] T002 Scrivere `tests/verifica_comuni.py`: ricalcola dai file grezzi, senza importare `pipeline/build/`, imprese innovative dei cinque comuni e le confronta con `web/data/counties.json`; esce con 1 se un numero non torna (SC-001)
 
 ## Phase 2: Foundational

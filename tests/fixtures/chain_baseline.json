@@ -1,0 +1,42 @@
+{
+ "sources": "8394b08608fa7bf5",
+ "lenses": {
+  "density": "5228098e9b2e5eac",
+  "age": "1a5fe3a18cfa7cc1",
+  "growth": "ae5a0f0b68bb3f4d",
+  "foreign_born": "959db7580227e7be",
+  "income": "759c9d4e0c879c94",
+  "poverty": "d879cad39eee5f97",
+  "home": "aaf4a10f5d80be15",
+  "bachelors": "33693644246d02e2",
+  "forest": "e1900a40e3cf0688",
+  "farmland": "15ef6fd13f6c3425",
+  "developed": "d63d4f07410f6140"
+ },
+ "columns": {
+  "geoid": "c4788bd8da0cdc0b",
+  "name": "2d70385228d02b69",
+  "state": "305f9ece3916773a",
+  "population": "80212f8ff18b4d31",
+  "land_km2": "3e10366c0bd24199",
+  "density": "7e35cde9446da3e3",
+  "income": "1f21f4204fb596a0",
+  "poverty": "51face2594c72ab0",
+  "unemployment": "49466e36ac6ace2c",
+  "home_value": "da276cb2e3db97b4",
+  "rent": "6713f9480273d4af",
+  "omi_coverage": "6e6f348c249bf764",
+  "median_age": "1b5dbae4138f1005",
+  "growth": "72d983cd3bec7962",
+  "bachelors": "ee0f4627a10fd176",
+  "foreign_born": "14f7eb8bec2d697f",
+  "startups_n": "3084535016e0f3ec",
+  "pmi_n": "3b359ab132ec587d",
+  "incubators_n": "f3299dc2d141755b",
+  "forest": "d808e4ae99b3a32e",
+  "crop": "8c46e6ab932ed02b",
+  "developed": "cb3435a96f990d63",
+  "cbsa": "76fdf4daec40272e",
+  "cell": "5ba17513cf6efe51"
+ }
+}
