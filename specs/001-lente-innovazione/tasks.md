@@ -22,7 +22,7 @@ Formato: `[ID] [P?] [Story] descrizione`. `[P]` = può procedere in parallelo, s
 ## Phase 2: Foundational
 
 - [X] T003 Portare la soglia a 5.000 in `pipeline/build/innovation.py`, con la funzione comune `comune_or_province(rate, province_rate, population)` che sceglie il valore secondo `Territory.population` e `Territory.rate_source` di data-model.md, test in `tests/test_innovation.py`; rigenerare i dati e aggiornare i ripieghi `|| 10000` in `web/js/ui/comunePanel.js`, `web/js/ext/cityView/screen.js` e `web/js/ext/advisors/views/innovation.js` (FR-007, FR-010)
-- [ ] T004 Creare `pipeline/build/hightech.py` con `HighTech.hightech_n`, `HighTech.asia_n` e `HighTech.hightech` come da data-model.md, per comune e per insieme di comuni; test in `tests/test_hightech.py` con divisione assente = 0, denominatore 0 = null e rapporto fra somme (FR-001, FR-009)
+- [X] T004 Creare `pipeline/build/hightech.py` con `HighTech.hightech_n`, `HighTech.asia_n` e `HighTech.hightech` come da data-model.md, per comune e per insieme di comuni; test in `tests/test_hightech.py` con divisione assente = 0, denominatore 0 = null e rapporto fra somme (FR-001, FR-009)
 
 **Checkpoint**: soglia e misura nuova calcolate, sito ancora uguale a prima tranne la soglia.
 
