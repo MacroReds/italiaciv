@@ -10,7 +10,7 @@
 - [ ] Ogni modifica al sito va rideployata a mano: `cd web && vercel --prod` (il progetto non è collegato a GitHub). Un dominio
       aggiunto dopo l'ultimo deploy si aggancia solo al deploy successivo: senza, niente certificato HTTPS.
 
-- [ ] Lente Innovazione a tre misure: decidere se unire `feature/lente-innovazione-speckit` e pubblicare (Marco).
+- [x] Lente Innovazione a tre misure: branch `feature/lente-innovazione-speckit` unito a main e pubblicato (29/12).
 
 ## Prossimi
 

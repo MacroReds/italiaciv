@@ -17,13 +17,13 @@ storia ripartita da un solo commit; la vecchia storia (31 commit) resta solo nel
 - Gate: `pipeline check` 30/0/0, `python -m pipeline.copertura` 0 buchi, 161 test verdi.
 - Architettura spiegata in `docs/italiaciv_Architettura_v1.html`.
 
-## La catena dell'innovazione (29/12, solo sul branch `feature/lente-innovazione-speckit`)
+## La catena dell'innovazione (pubblicata il 29/12)
 
 La lente Innovazione mostra tre misure affiancate, mai sommate: addetti ad alta tecnologia (ISTAT ASIA, predefinita), imprese
 innovative (Registro), fondi europei Horizon (CORDIS, fonte nuova). Dai 5.000 abitanti vale il comune, sotto la provincia, e
 la scheda lo dice. Specifica e task in `specs/001-lente-innovazione/`, esperimento e verdetto in `SPECKIT_DIARIO.md`,
-schema in `docs/italiaciv_CatenaInnovazione_v1.html`. 271 test, check 43/0/0, cinque comuni ricontati dai grezzi. **Non
-pubblicato: push, unione e deploy aspettano l'ok di Marco.**
+schema in `docs/italiaciv_CatenaInnovazione_v1.html`. 271 test, check 43/0/0, cinque comuni ricontati dai grezzi. **Online
+dal 29/12 con l'ok di Marco, file online confrontati con quelli locali.**
 
 ## Consigliere Innovazione, revisione (5/12, online dal 18/12)
 
