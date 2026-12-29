@@ -197,7 +197,7 @@ def lens(id_, group, name, icon, emoji, unit, fmt, scale, ramp, higher_is, sourc
 
 # The innovation chain (specs/001-lente-innovazione): one family in the picker, one lens per measure, never one index.
 FAMILIES = [{"id": "innovazione", "name": "Innovazione", "icon": "l-startups", "emoji": "🚀", "group": "knowledge",
-             "default": "hightech"}]
+             "default": "hightech", "soon": ["Fondi europei"]}]  # soon: measures announced, not on the map yet
 _MIN = f"{innovation.RATE_MIN_POP:,}".replace(",", ".")
 CHAIN_RULE = (f"Un comune con almeno {_MIN} abitanti ha il suo valore, uno più piccolo quello della sua provincia; poi "
               "media sui comuni dell'esagono pesando i residenti.")

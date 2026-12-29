@@ -214,6 +214,7 @@ export function initLensDock(opts) {
   }
 
   function sourceLine(lens) {
+    if (lens.cite) return esc(lens.cite); // source, date and licence, as in the panels (ui/chain.js)
     const src = sources.find((s) => s.id === lens.source);
     const name = src ? src.publisher && src.title.length > 44 ? src.publisher : src.title : lens.source;
     const vintage = src?.vintage || lensFile?.vintage || "";
@@ -291,6 +292,24 @@ export function initLensDock(opts) {
     }
   }
 
+  // The measures of a family, one on the map at a time. Plain buttons: Tab, Enter and Space work by themselves.
+  function measuresHtml(l) {
+    const f = familyOf(l);
+    if (!f) return "";
+    const btn = (m) => `<button type="button" class="lg-measure" data-measure="${esc(m.id)}" aria-pressed="${m.id === l.id}">${esc(m.short)}</button>`;
+    const soon = (f.soon || []).map((name) => `<span class="lg-measure soon">${esc(name)}: in arrivo</span>`).join("");
+    return `<div class="lg-measures" role="group" aria-label="${esc(f.name)}: scegli la misura">
+      ${lenses.filter((m) => m.family === f.id).map(btn).join("")}${soon}</div>`;
+  }
+  function wireMeasures() {
+    legend.querySelector(".lg-measures")?.addEventListener("click", (e) => {
+      const id = e.target.closest("[data-measure]")?.dataset.measure;
+      if (!id || id === active?.id) return;
+      opts.onPick(byId.get(id));
+      legend.querySelector(`[data-measure="${id}"]`)?.focus({ preventScroll: true }); // the legend was drawn again
+    });
+  }
+
   let legendExpanded = false;
   function renderLegend() {
     if (!active) {
@@ -307,9 +326,10 @@ export function initLensDock(opts) {
       : l.higher_is === "bad" ? `<span class="hib bad">▲ Più alto è peggio</span>` : "";
     legend.hidden = false;
     legend.innerHTML = `
-      <div class="lg-head"><span class="lg-ic">${glyph(l, 18)}</span><span class="title">${esc(l.name)}</span>
+      <div class="lg-head"><span class="lg-ic">${glyph(l, 18)}</span><span class="title">${esc(entryOf(l).name)}</span>
         <button class="icon-btn lg-more" aria-expanded="${legendExpanded}" aria-label="Mostra la legenda completa" title="Dettagli">${legendExpanded ? "−" : "+"}</button>
         <button class="icon-btn lg-close" aria-label="Spegni la lente (torna al terreno)" title="Torna al terreno">${icon("close", "✕", { size: 11 })}</button></div>
+      ${measuresHtml(l)}
       <div class="desc">${esc(l.description || l.unit || "")}</div>
       ${noteHtml(l)}
       <div class="lg-scale" role="slider" tabindex="0" aria-label="Evidenzia un intervallo di valori di ${esc(l.name)}. Passa il mouse o trascina; le frecce spostano l'evidenziazione, Esc la toglie."
@@ -328,6 +348,7 @@ export function initLensDock(opts) {
       legendExpanded = !legendExpanded;
       renderLegend();
     };
+    wireMeasures();
     wireScale(legend.querySelector(".lg-scale"));
     drawHist();
   }
