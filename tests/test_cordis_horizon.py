@@ -96,6 +96,26 @@ class CordisHorizon(unittest.TestCase):
         rows, date = ch.read_rows(make_zip([row(), row(country="FR", city="Paris")]))
         self.assertEqual((len(rows), date), (1, "2026-11-27"))
 
+    def test_blocks_when_too_little_is_matched(self):
+        ch.verify(self.count(row(eur="95"), row(city="Paris", org="B", eur="5")))
+        with self.assertRaisesRegex(ValueError, "95%"):
+            ch.verify(self.count(row(eur="94"), row(city="Paris", org="B", eur="6")))
+
+    def test_blocks_when_the_cells_do_not_add_up(self):
+        d = self.count(row(), row(city="Genova", cap="16100", org="B"))
+        ch.verify(d)
+        d["comuni"]["010025"]["h2020"]["company"][1] += 1
+        with self.assertRaisesRegex(ValueError, "somma"):
+            ch.verify(d)
+        d = self.count(row())
+        d["italia"]["he"]["public"][0] += 1
+        with self.assertRaisesRegex(ValueError, "partecipazioni"):
+            ch.verify(d)
+
+    def test_postcode_disagreement_is_declared(self):
+        rows = [row(org=str(i), city="Roma", cap="00185") for i in range(99)] + [row(org="X", city="Milano", cap="00100")]
+        self.assertEqual(self.count(*rows)["coverage"]["cap_disagree_rows"], 1)
+
     def test_no_organisation_leaves_the_module(self):
         self.assertNotIn("ACME", json.dumps(self.count(row(), row(city="Paris", org="Z", eur="1"))))
 

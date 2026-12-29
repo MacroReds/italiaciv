@@ -70,7 +70,7 @@ Formato: `[ID] [P?] [Story] descrizione`. `[P]` = può procedere in parallelo, s
 **Independent Test**: totale Horizon 2020 entro il 2% dal dato ufficiale; almeno il 95% dei fondi in un comune.
 
 - [X] T017 [US4] Creare `pipeline/sources/cordis_horizon.py`: scarica i due archivi, legge `organization.csv`, applica `Participation.programme`, `Participation.kind`, `Participation.eur`, `Participation.counted` e `Participation.comune` di data-model.md e salva solo conteggi per comune, mai nomi di organizzazioni; registrarla in `pipeline/sources/__init__.py`; test in `tests/test_cordis_horizon.py` con righe inventate (nome inglese, sigla in coda, ruolo senza fondi, doppione, coordinate sbagliate ignorate, valore non numerico)
-- [ ] T018 [US4] Aggiungere a `pipeline/sources/cordis_horizon.py` i blocchi su quota abbinata sotto il 95% e somma delle celle diversa dal totale, e la discordanza col CAP fra i dati di copertura; confrontare Horizon 2020 col dato ufficiale di research.md R4 e scrivere l'esito in `docs/fonte_cordis_verifica.md` (FR-006, FR-011, SC-003)
+- [X] T018 [US4] Aggiungere a `pipeline/sources/cordis_horizon.py` i blocchi su quota abbinata sotto il 95% e somma delle celle diversa dal totale, e la discordanza col CAP fra i dati di copertura; confrontare Horizon 2020 col dato ufficiale di research.md R4 e scrivere l'esito in `docs/fonte_cordis_verifica.md` (FR-006, FR-011, SC-003)
 
 **Cancello**: se la quota abbinata è sotto il 95%, fermarsi e chiedere a Reds. La lente esce con due misure e la voce
 «in arrivo»; T019–T021 non si fanno.

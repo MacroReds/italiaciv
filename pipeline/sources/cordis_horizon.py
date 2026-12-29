@@ -27,7 +27,7 @@ Interim: data/interim/cordis_horizon.json
       "date": "2026-11-27",                         # the older of the two archives (date of organization.csv in the zip)
       "comuni": {"015146": {"h2020": {"public": [n, eur], "company": [...], "sme": [...], "other": [...]}, "he": {...}}},
       "italia": {...same shape, unmatched rows included...},
-      "coverage": {"rows", "rows_matched", "rows_share", "eur", "eur_matched", "eur_share", "unmatched_eur",
+      "coverage": {"participations", "rows", "rows_matched", "rows_share", "eur", "eur_matched", "eur_share", "unmatched_eur",
                    "cap_disagree_rows", "cap_disagree_share", "unmatched": {"<city as written>": rows, ...}}
     }
 """
@@ -50,6 +50,7 @@ ARCHIVES = {"h2020": "h2020", "he": "HORIZON"}  # programme → its name in the 
 KINDS = ("public", "company", "sme", "other")
 FUNDED = {"coordinator", "participant", "thirdParty"}
 UNFUNDED = {"partner", "associatedPartner", "internationalPartner"}
+MIN_SHARE = 0.95  # of the euros, in a municipality: below it the measure is not published (decided by Reds)
 ENGLISH = {"rome": "roma", "milan": "milano", "florence": "firenze", "naples": "napoli", "turin": "torino",
            "venice": "venezia", "genoa": "genova", "padua": "padova", "mantua": "mantova", "leghorn": "livorno",
            "syracuse": "siracusa"}
@@ -165,6 +166,7 @@ def count(programmes: dict[str, list[dict]], matcher: Matcher) -> dict:
         "comuni": per_comune,
         "italia": italia,
         "coverage": {
+            "participations": len(seen),
             "rows": len(checked), "rows_matched": rows_matched, "rows_share": round(rows_matched / len(checked), 4),
             "eur": round(total, 2), "eur_matched": round(matched, 2), "eur_share": round(matched / total, 4) if total else None,
             "unmatched_eur": round(total - matched, 2),
@@ -172,6 +174,21 @@ def count(programmes: dict[str, list[dict]], matcher: Matcher) -> dict:
             "unmatched": dict(sorted(unmatched.items())),
         },
     }
+
+
+def verify(out: dict) -> None:
+    """Stops the process if too little is placed in a municipality or if the cells do not add up to the totals."""
+    c = out["coverage"]
+    if not c["eur"] or c["eur_matched"] < MIN_SHARE * c["eur"]:
+        raise ValueError(f"cordis_horizon: abbinato a un comune {c['eur_matched']:.0f} di {c['eur']:.0f} €, sotto il "
+                         f"{MIN_SHARE:.0%} deciso nella specifica (SC-003): {list(c['unmatched'].items())[:20]}")
+    cells = lambda part, i: math.fsum(v[i] for prog in part.values() for v in prog.values())
+    for name, got, want in (("Italia", cells(out["italia"], 1), c["eur"]),
+                            ("comuni", math.fsum(cells(m, 1) for m in out["comuni"].values()), c["eur_matched"])):
+        if abs(got - want) > 0.01 + 0.005 * 8 * len(out["comuni"]):  # each of the 8 cells is rounded to a cent
+            raise ValueError(f"cordis_horizon: {name}, la somma delle celle è {got:.2f} € e il totale {want:.2f} €")
+    if cells(out["italia"], 0) != c["participations"]:
+        raise ValueError(f"cordis_horizon: {cells(out['italia'], 0):.0f} partecipazioni nelle celle, {c['participations']} contate")
 
 
 class CordisHorizon(Source):
@@ -201,6 +218,7 @@ class CordisHorizon(Source):
             dates.append(date)
         date = min(dates)
         out = count(programmes, Matcher())
+        verify(out)
         c = out["coverage"]
         print(f"    {c['rows']} righe italiane, {c['eur'] / 1e6:.1f} milioni di €; abbinato a un comune il "
               f"{c['eur_share']:.2%} dei fondi e il {c['rows_share']:.2%} delle righe; CAP discorde in "
