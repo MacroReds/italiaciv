@@ -85,8 +85,19 @@ export function initLensDock(opts) {
   const legend = document.getElementById("legend");
   let active = null;
   let band = null;
-  let recent = (loadRecent() || DEFAULT_RECENT).filter((id) => byId.has(id));
-  for (const l of lenses) if (recent.length < 3 && !recent.includes(l.id)) recent.push(l.id);
+  // A family (lenses.json families) is several lenses behind one entry of the row and of the picker: the entry carries
+  // the family's name and the id of its default lens; the legend switches between its lenses.
+  const famById = new Map((lensFile?.families || []).map((f) => [f.id, f]));
+  const familyOf = (l) => (l?.family && famById.get(l.family)) || null;
+  const entryId = (l) => familyOf(l)?.default ?? l?.id ?? null;
+  const entryOf = (l) => {
+    const f = familyOf(l);
+    return f ? { ...byId.get(f.default), name: f.name, icon: f.icon, emoji: f.emoji, group: f.group } : l;
+  };
+  const entries = [...new Set(lenses.map(entryId))].map((id) => entryOf(byId.get(id)));
+  const entryIds = (ids) => [...new Set(ids.filter((id) => byId.has(id)).map((id) => entryId(byId.get(id))))];
+  let recent = entryIds(loadRecent() || DEFAULT_RECENT);
+  for (const l of entries) if (recent.length < 3 && !recent.includes(l.id)) recent.push(l.id);
   recent = recent.slice(0, 3);
   let restoreFocus = null;
   const histCache = new Map();
@@ -96,17 +107,17 @@ export function initLensDock(opts) {
   const rampStops = (l) => (l.format === "category"
     ? l.ramp.map((c, k, a) => `${esc(c)} ${(k / a.length) * 100}% ${((k + 1) / a.length) * 100}%`).join(",")
     : l.ramp.map(esc).join(","));
-  const isActive = (l) => (l.id ?? null) === (active?.id ?? null);
+  const isActive = (l) => (l.id ?? null) === entryId(active);
   const quickBtn = (l) =>
     `<button class="lens-btn ${isActive(l) ? "active" : ""}" data-id="${esc(l.id ?? "")}" aria-pressed="${isActive(l)}"
       title="${esc(l.name)}${l.id ? " (lente)" : " (nessuna lente)"}">${glyph(l, 15)}<span>${esc(l.name)}</span></button>`;
 
   function renderQuick() {
-    const row = [TERRAIN, ...recent.map((id) => byId.get(id)).filter(Boolean)];
+    const row = [TERRAIN, ...recent.map((id) => entryOf(byId.get(id)))];
     quick.innerHTML = row.map(quickBtn).join("");
-    const inRow = !active || recent.includes(active.id);
+    const inRow = !active || recent.includes(entryId(active));
     moreBtn.classList.toggle("active", !inRow);
-    moreBtn.innerHTML = `${icon("layers", "▤", { size: 15 })}<span>${inRow ? "Lenti" : esc(active.name)}</span><span class="caret" aria-hidden="true">▾</span>`;
+    moreBtn.innerHTML = `${icon("layers", "▤", { size: 15 })}<span>${inRow ? "Lenti" : esc(entryOf(active).name)}</span><span class="caret" aria-hidden="true">▾</span>`;
     moreBtn.title = "Tutte le lenti (L per scorrerle)";
     moreBtn.hidden = !lenses.length;
   }
@@ -114,7 +125,7 @@ export function initLensDock(opts) {
   function renderPicker() {
     const groups = [...(lensFile?.groups || [])];
     const known = new Set(groups.map((g) => g.id));
-    if (lenses.some((l) => !known.has(l.group))) groups.push({ id: "__other", name: "Altre" });
+    if (entries.some((l) => !known.has(l.group))) groups.push({ id: "__other", name: "Altre" });
     const tile = (l) => `<button class="lp-tile ${isActive(l) ? "active" : ""}" data-id="${esc(l.id ?? "")}" aria-pressed="${isActive(l)}"
         title="${esc(l.description || l.name)}">
         <span class="lp-ic">${glyph(l, 20)}</span><span class="lp-nm">${esc(l.name)}</span>
@@ -125,14 +136,15 @@ export function initLensDock(opts) {
     picker.innerHTML = `<div class="lp-head"><span>Scegli una lente</span><button class="icon-btn lp-close" aria-label="Chiudi la scelta delle lenti">${icon("close", "✕", { size: 12 })}</button></div>
       <div class="lp-body">
       ${sec({ id: "base", name: "Mappa di base", icon: "terrain" }, [TERRAIN])}
-      ${groups.map((g) => sec(g, lenses.filter((l) => (g.id === "__other" ? !known.has(l.group) : l.group === g.id)))).join("")}
+      ${groups.map((g) => sec(g, entries.filter((l) => (g.id === "__other" ? !known.has(l.group) : l.group === g.id)))).join("")}
       </div>`;
   }
 
   function pick(id, fromPicker) {
-    const lens = id ? byId.get(id) || null : null;
-    if (lens && fromPicker && !recent.includes(lens.id)) {
-      recent = [lens.id, ...recent].slice(0, 3);
+    // The entry of the family on the map keeps the measure in use; from anywhere else it opens the default one.
+    const lens = id && id === entryId(active) ? active : id ? byId.get(id) || null : null;
+    if (lens && fromPicker && !recent.includes(id)) {
+      recent = [id, ...recent].slice(0, 3);
       saveRecent(recent);
     }
     opts.onPick(lens);
@@ -456,8 +468,9 @@ export function initLensDock(opts) {
       showBand();
     },
     remember(id) {
-      if (!byId.has(id) || recent.includes(id)) return;
-      recent = [id, ...recent].slice(0, 3);
+      const e = byId.has(id) ? entryId(byId.get(id)) : null;
+      if (!e || recent.includes(e)) return;
+      recent = [e, ...recent].slice(0, 3);
       saveRecent(recent);
       renderQuick();
     },
