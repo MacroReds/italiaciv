@@ -45,7 +45,7 @@ export function horizonSplit(split) {
 export function splitHtml(split) {
   if (!split) return "";
   const { kinds, programmes } = horizonSplit(split);
-  const li = (r) => `<li><span>${esc(r.label)}${r.sme?.eur ? ` <small>di cui PMI ${money(r.sme.eur)}</small>` : ""}</span><b>${money(r.eur)}</b></li>`;
+  const li = (r) => `<li><span>${esc(r.label)}${` <small>${int(r.n)} part.${r.sme?.eur ? ` · PMI ${money(r.sme.eur)}` : ""}</small>`}</span><b>${money(r.eur)}</b></li>`;
   const list = (rows) => `<ul>${rows.filter((r) => r.n || r.eur).map(li).join("")}</ul>`;
   return kinds.some((r) => r.n || r.eur) ? `<div class="ch-split">${list(kinds)}${list(programmes)}</div>` : "";
 }

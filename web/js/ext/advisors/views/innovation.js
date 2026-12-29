@@ -10,6 +10,7 @@ import { createTable } from "../core/table.js";
 import { createScatter } from "../core/scatter.js";
 import { section, tiles, segmented, mapPicker, frameBtn, sourcesHtml, topBy } from "../core/view.js";
 import { rowsHighlight } from "../core/data.js";
+import { splitHtml } from "../../../ui/chain.js";
 
 const COLOR = "#13a39a";
 const FEMALE = "#e08a6d";
@@ -84,7 +85,7 @@ export function mount(ctx) {
     cBody.appendChild(cHost);
     drawChain();
     cBody.insertAdjacentHTML("beforeend", chain.map((m) => `<p class="adv-note"><b>${esc(CHAIN[m.lens].label)}.</b>
-      Italia ${CHAIN[m.lens].text(n)}. ${esc((app.lensById.get(m.lens).note || "").replace(/ Sotto [\d.]+ abitanti: valore provinciale\.$/, ""))} <span class="muted">Fonte: ${esc(m.cite)}.</span></p>`).join(""));
+      Italia ${CHAIN[m.lens].text(n)}. ${esc((app.lensById.get(m.lens).note || "").replace(/ Sotto [\d.]+ abitanti: valore provinciale\.$/, ""))} <span class="muted">Fonte: ${esc(m.cite)}.</span></p>${m.lens === "horizon" ? splitHtml(app.data.nation.nation.horizon_split) : ""}`).join(""));
     function drawChain() {
       cHost.innerHTML = "";
       const lv = data.levels[cLevel], prov = cLevel === "metros";
