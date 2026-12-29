@@ -537,8 +537,36 @@ def check_lenses(r: Report, doc, ctx: dict | None, source_ids: set | None) -> No
             n = len(lens["categories"]) if isinstance(lens.get("categories"), list) else 0
             if any(is_num(v) and not (is_int(v) and 0 <= v < n) for v in vals):
                 r.fail(f"{what}: category values must be integer indices into categories (0..{n - 1}) or null")
+    _check_families(r, doc, groups)
     if r.count("FAIL") == fails_before:
         r.ok(f"lenses.json: {len(doc['lenses'])} lenses in {len(groups)} groups ({doc['vintage']})")
+
+
+NOTE_MAX = 200  # a family's note has to fit in three lines on a phone
+
+
+def _check_families(r: Report, doc: dict, groups: set) -> None:
+    """Optional families: one entry of the picker for several lenses ({id, name, icon, emoji, group, default})."""
+    fams = {}
+    for f in doc.get("families") or []:
+        if not need_keys(r, f"lenses.json family {f.get('id')}", f, ["id", "name", "icon", "emoji", "group", "default"]):
+            continue
+        fams[f["id"]] = f
+        if f["group"] not in groups:
+            r.fail(f"lenses.json family {f['id']}: unknown group {f['group']!r}")
+        if not any(l.get("id") == f["default"] and l.get("family") == f["id"] for l in doc["lenses"]):
+            r.fail(f"lenses.json family {f['id']}: default {f['default']!r} is not one of its lenses")
+    for l in doc["lenses"]:
+        if "family" not in l:
+            continue
+        what = f"lenses.json {l.get('id')}"
+        if l["family"] not in fams:
+            r.fail(f"{what}: unknown family {l['family']!r}")
+        for k in ("short", "cite", "note"):
+            if not (isinstance(l.get(k), str) and l[k]):
+                r.fail(f"{what}: a lens of a family needs {k}")
+        if isinstance(l.get("note"), str) and len(l["note"]) > NOTE_MAX:
+            r.fail(f"{what}: note of {len(l['note'])} characters (max {NOTE_MAX})")
 
 
 def _check_categories(r: Report, what: str, lens: dict) -> None:

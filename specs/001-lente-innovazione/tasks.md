@@ -46,7 +46,7 @@ Formato: `[ID] [P?] [Story] descrizione`. `[P]` = può procedere in parallelo, s
 **Independent Test**: prove 1, 2, 3 e 6 di quickstart.md.
 
 - [X] T009 [US2] Aggiungere la lente `hightech` e la famiglia `innovazione` in `pipeline/build/lenses.py`, e portare `startups` al valore «comune o provincia», con `ChainMeasure.lens`, `ChainMeasure.source`, `ChainMeasure.note` e `ChainMeasure.higher_is` di data-model.md e testi di contracts/web-data.md; test in `tests/test_chain.py` (FR-012, FR-014)
-- [ ] T010 [US2] Controllare in `pipeline/check.py` famiglie (id, predefinita esistente) e lunghezza delle note della catena; test in `tests/test_check.py`
+- [X] T010 [US2] Controllare in `pipeline/check.py` famiglie (id, predefinita esistente) e lunghezza delle note della catena; test in `tests/test_check.py`
 - [ ] T011 [US2] Mostrare in `web/js/ui/lenses.js` una sola voce «Innovazione» nel menu e nella barra rapida; la voce apre la misura predefinita (FR-012)
 - [ ] T012 [US2] Aggiungere alla legenda in `web/js/ui/lenses.js` il selettore delle misure della famiglia, toccabile col dito e da tastiera, con «Fondi europei: in arrivo» finché la lente `horizon` manca; stile in `web/css/style.css`; indirizzo `#lens=` aggiornato e link vecchio `#lens=startups` provato (FR-013)
 - [ ] T013 [US2] Provare la legenda a 375 px in `web/css/style.css`: limite in al massimo tre righe, fonte e data visibili; provare anche a consigliere aperto (SC-004, FR-016)

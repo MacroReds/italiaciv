@@ -89,6 +89,14 @@ def dataset():
             "lenses.json": lenses, "sources.json": sources, "resources.json": resources, "counties.json": counties}, interim
 
 
+def with_family(web, **over):
+    """Puts the only lens of the dataset in a family (the innovation chain's mechanism); returns lenses.json."""
+    doc = web["lenses.json"]
+    doc["families"] = [{"id": "fam", "name": "Family", "icon": "x", "emoji": "*", "group": "people", "default": "density", **over}]
+    doc["lenses"][0].update(family="fam", short="Density", cite="ISTAT 2024", note="What it is not.")
+    return doc
+
+
 class CheckTest(unittest.TestCase):
     def run_check(self, web, interim):
         with tempfile.TemporaryDirectory() as tmp:
@@ -110,6 +118,11 @@ class CheckTest(unittest.TestCase):
         self.assertEqual(self.levels(rep, "FAIL"), [])
         self.assertEqual(self.levels(rep, "WARN"), [])
         self.assertTrue(any("density conservation" in m and "100.00%" in m for m in self.levels(rep, "PASS")))
+
+    def test_a_good_lens_family_passes(self):
+        web, interim = dataset()
+        with_family(web)
+        self.assertEqual(self.levels(self.run_check(web, interim), "FAIL"), [])
 
     def test_missing_optional_is_a_note(self):
         web, interim = dataset()
@@ -172,6 +185,12 @@ class CheckTest(unittest.TestCase):
             "pct lens as percent": lambda w: w["lenses.json"]["lenses"].append(
                 {**w["lenses.json"]["lenses"][0], "id": "share", "format": "pct", "scale": "linear",
                  "values": [50.0, 20.0, None, 10.0, 5.0, None]}),
+            "family without its default": lambda w: with_family(w, default="unicorn"),
+            "family default from outside": lambda w: with_family(w)["lenses"][0].pop("family"),
+            "family in unknown group": lambda w: with_family(w, group="unicorn"),
+            "lens of unknown family": lambda w: w["lenses.json"]["lenses"][0].update(family="unicorn", short="x", cite="y", note="z"),
+            "family lens without citation": lambda w: with_family(w)["lenses"][0].pop("cite"),
+            "family note too long": lambda w: with_family(w)["lenses"][0].__setitem__("note", "x" * 201),
             "city in unknown state": lambda w: w["cities.json"][0].__setitem__("states", ["ZZ"]),
             "metro not a bool": lambda w: w["cities.json"][0].__setitem__("metro", "yes"),
             "capital not a bool": lambda w: w["cities.json"][1].__setitem__("capital", 0),
