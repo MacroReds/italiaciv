@@ -85,6 +85,25 @@ const atrani = ct.rows.find((r) => r[cc.name] === "Atrani");
 const html = hexComuniHtml(comuniInCell(hc, atrani[cc.cell]), ct.rows, cc, atrani[cc.geoid]);
 add("comuni_per_esagono_html", html.includes("Atrani") && html.includes("accanto") && !/undefined|NaN/.test(html), "Atrani, solo in un esagono di mare");
 
+// 6. La catena dell'innovazione nella scheda dei cinque comuni di verifica: conteggi del comune, tasso suo da 5.000 abitanti
+//    in su, sotto quello della provincia (e detto), confronto con regione e Italia, mai un valore rotto.
+const { chainRows, chainHtml } = await import(join(WEB, "js", "ui", "chain.js"));
+const nationDoc = data.nation, statesDoc = load("states.json"), badChain = [];
+for (const [geoid, big] of [["058091", true], ["015146", true], ["059011", true], ["078055", false], ["022162", false]]) {
+  const row = Object.fromEntries(ct.columns.map((k, j) => [k, ct.rows.find((r) => r[cc.geoid] === geoid)[j]]));
+  const prov = cities.find((c) => c.id === row.cbsa), reg = statesDoc.find((s) => s.abbr === row.state);
+  const opts = { own: row, comune: true, prov, reg, nation: nationDoc, provName: prov.name };
+  const rows = chainRows(opts), out = chainHtml(opts);
+  if (rows.length !== nationDoc.chain.measures.length) badChain.push(`${row.name}: ${rows.length} misure`);
+  const want = { hightech: big ? row.hightech : prov.hightech, startups: big ? row.innov : prov.innov_per10k, horizon: big ? row.horizon_pc : prov.horizon_pc };
+  for (const r of rows) {
+    if (r.rate !== want[r.lens]) badChain.push(`${row.name} ${r.lens}: ${r.rate} invece di ${want[r.lens]}`);
+    if (r.from !== (big ? "comune" : "provincia") || !r.count || !r.cite || r.cmp.length !== (big ? 3 : 2)) badChain.push(`${row.name} ${r.lens}: riga incompleta`);
+  }
+  if (/undefined|NaN|null/.test(out) || out.includes("tasso della provincia") === big) badChain.push(`${row.name}: HTML`);
+}
+add("catena_cinque_comuni", badChain.length === 0, badChain.join("; ") || "Roma, Milano, Latina, Fiumefreddo Bruzio, Ruffrè-Mendola");
+
 const ok = checks.every((c) => c.ok);
 console.log(JSON.stringify({ ok, checks }));
 process.exit(ok ? 0 : 1);

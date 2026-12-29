@@ -265,6 +265,20 @@ button.chip:hover { background: rgba(201,164,92,.2); }
 .stat-row .sl svg, .stat-row .sl .emoji { color: var(--ink-dim); width: 14px; }
 .stat-row > span:last-child { text-align: right; }
 .stat-row .cmp { font-size: 11px; color: var(--ink-dim); margin-left: 6px; white-space: nowrap; }
+/* la catena dell'innovazione (ui/chain.js): una riga per misura */
+.ch-row { padding: 6px 0 7px; border-bottom: 1px dashed rgba(201,164,92,.15); font-size: 13px; }
+.ch-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.ch-name { display: inline-flex; align-items: center; gap: 6px; }
+.ch-name svg, .ch-name .emoji { color: var(--ink-dim); width: 14px; flex: none; }
+.ch-val { text-align: right; white-space: nowrap; }
+.ch-val b { font-size: 15px; font-variant-numeric: tabular-nums; }
+.ch-val small { display: block; font-size: 10px; color: var(--ink-dim); }
+.ch-count { font-size: 12px; margin-top: 1px; }
+.ch-from { color: var(--gold); font-size: 11px; white-space: nowrap; }
+.ch-from::before { content: "· "; }
+.ch-cmp { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 11px; color: var(--ink-dim); margin-top: 2px; }
+.ch-cmp b { color: var(--ink); font-weight: 600; }
+.ch-src { font-size: 10px; color: var(--ink-dim); margin-top: 2px; overflow-wrap: anywhere; }
 .good { color: #9fd76a !important; } .bad { color: #f08a6a !important; }
 .city-list { display: flex; flex-direction: column; gap: 3px; }
 .city-row {

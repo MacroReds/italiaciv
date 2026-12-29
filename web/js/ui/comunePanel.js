@@ -3,6 +3,7 @@
 import { css } from "../color.js";
 import { esc, euros, eurM2, eurM2Month, fx, int, pct } from "../format.js";
 import { showPanel, statRow } from "./infoPanel.js";
+import { chainHtml } from "./chain.js";
 
 /**
  * row: oggetto {campo: valore} di counties.json. ctx: {w, nation, cities, vintage, ownsHex, stateIdx, onClose, onPedia, onCity(city)}
@@ -28,18 +29,10 @@ export function openComunePanel(row, ctx) {
     row.home_value != null && statRow("l-home", "🏠", "Valore delle case", row.home_value, n.home_value, eurM2, null),
     row.rent != null && statRow("l-homeownership", "🔑", "Affitto al mese", row.rent, n.median_rent, eurM2Month, false),
   ].filter(Boolean);
-  const perTen = (x) => (x == null ? "–" : fx(x, 1));
-  const cnt = (x) => (x == null ? "–" : int(x));
-  const minPop = ctx.nation.innov_note?.rate_min_pop || 5000;
-  const innov = [
-    statRow("l-startups", "🚀", "Startup innovative", row.startups_n, null, cnt, null),
-    statRow(null, "🏭", "PMI innovative", row.pmi_n, null, cnt, null),
-    row.incubators_n > 0 && statRow(null, "🐣", "Incubatori certificati", row.incubators_n, null, cnt, null),
-    row.innov != null
-      ? statRow(null, "➗", "Startup e PMI ogni 10.000 abitanti", row.innov, n.innov_per10k, perTen, null)
-      : `<p class="muted">Il tasso ogni 10.000 abitanti si calcola dai ${int(minPop)} abitanti in su: con numeri così
-        piccoli dipenderebbe da una o due imprese.</p>`,
-  ].filter(Boolean);
+  // La catena dell'innovazione: conteggi del comune sempre, tassi suoi dalla soglia in su, sotto quelli della provincia.
+  const reg = (ctx.states || []).find((x) => x.abbr === row.state) || null;
+  const chain = chainHtml({ own: row, comune: true, prov: city, reg, nation: ctx.nation, provName: city?.name });
+  const incub = row.incubators_n > 0 ? statRow(null, "🐣", "Incubatori certificati", row.incubators_n, null, int, null) : "";
   const land = [
     statRow(null, "📐", "Superficie", row.land_km2, null, (x) => (x == null ? "–" : fx(x, 1) + " km²"), null),
     statRow(null, "👥", "Densità", row.density, null, (x) => (x == null ? "–" : int(x) + " ab./km²"), null),
@@ -63,12 +56,12 @@ export function openComunePanel(row, ctx) {
     sections: [
       { title: "Reddito e persone", html: people.join("") },
       home.length && { title: "Casa", html: home.join("") },
-      row.startups_n != null && { title: "Innovazione", html: innov.join("") },
+      chain && { title: "Innovazione", html: chain + incub },
       { title: "Territorio", html: small + land.join("") },
       ctx.hexSection,
       city && { title: "Provincia", html: provBtn },
     ],
-    foot: `Fonte: ${esc(ctx.vintage || "ISTAT e MEF")}${ctx.nation.innov_note ? `; imprese innovative: ${esc(ctx.nation.innov_note.vintage)}` : ""}. Il confronto ▲▼ è con la media italiana.`,
+    foot: `Fonte: ${esc(ctx.vintage || "ISTAT e MEF")}. Il confronto ▲▼ è con la media italiana.`,
     onClose: ctx.onClose,
     onPedia: ctx.onPedia,
     wire(panel) {
