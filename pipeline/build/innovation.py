@@ -14,7 +14,7 @@ import functools
 
 from ..core.store import load_interim, load_interim_payload
 
-RATE_MIN_POP = 10_000
+RATE_MIN_POP = 5_000  # decided by Reds (28/12/2026); one threshold for every measure of the innovation chain
 
 # ATECO 2025 sections, short names (the files' own labels are cut at 64 characters)
 SECTIONS = {
@@ -88,6 +88,11 @@ def rate(n: int, pop: float | None) -> float | None:
 def comune_rate(g: str, pop: float | None) -> float | None:
     """Rate of a municipality, only from RATE_MIN_POP residents up."""
     return rate(count(g), pop) if pop and pop >= RATE_MIN_POP else None
+
+
+def comune_or_province(own: float | None, province: float | None, pop: float | None) -> float | None:
+    """What the map paints for a municipality: its own value from RATE_MIN_POP residents up, else its province's."""
+    return own if pop and pop >= RATE_MIN_POP else province
 
 
 def _sum_sections(members, field: str) -> dict[str, int]:

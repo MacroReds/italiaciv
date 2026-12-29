@@ -28,7 +28,7 @@ export function mount(ctx) {
   const { app, data, el, link } = ctx;
   const n = data.nat;
   const note = app.data.nation?.innov_note || {};
-  const minPop = note.rate_min_pop || 10000;
+  const minPop = note.rate_min_pop || 5000;
   const { counties } = data.levels;
   const per10k = (v) => (fin(v) ? fx(v, v >= 10 ? 1 : 2) : "–");
   const natRate = n.innov_per10k;

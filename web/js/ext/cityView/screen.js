@@ -233,7 +233,7 @@ function startupsHtml(c, n, nat) {
   const item = ([name, k, r]) => `<span class="cv-st-c">${esc(name)} <b>${int(k)}</b>${r != null ? ` <small>(${per(r)})</small>` : ""}</span>`;
   const shown = list.slice(0, 12).map(item).join(" · ");
   const rest = list.length > 12 ? ` · <span class="muted">altri ${list.length - 12} comuni: ${int(list.slice(12).reduce((a, [, k]) => a + k, 0))}</span>` : "";
-  const minPop = nat.innov_note?.rate_min_pop || 10000;
+  const minPop = nat.innov_note?.rate_min_pop || 5000;
   return `
     <h4 class="cv-h4">Imprese innovative <span class="muted">startup e PMI, sede legale</span></h4>
     <div class="cv-gdp">

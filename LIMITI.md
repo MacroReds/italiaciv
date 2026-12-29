@@ -103,8 +103,8 @@ Niente viene escluso in silenzio: se manca, è scritto qui. Le fonti escluse per
   hanno il codice ISTAT: il comune si abbina per sigla di provincia e nome (startup 11.572, PMI 3.314, incubatori 71;
   le 11 rimaste hanno la sede all'estero). La lente somma startup e PMI (le due sezioni si escludono) e mostra il
   **tasso della provincia** su tutti i suoi esagoni: per comune i numeri sono troppo piccoli (con una sola impresa un
-  paese di 300 abitanti supererebbe Milano). Il tasso del comune è nella scheda solo dai 10.000 abitanti in su; il
-  conteggio sempre. Conta la sede legale, non dove si lavora; dove una regione ha finanziato bandi (la Campania, per
+  paese di 300 abitanti supererebbe Milano). Il tasso del comune è nella scheda solo dai 5.000 abitanti in su (10.000 fino
+  al 28/12/2026); il conteggio sempre. Conta la sede legale, non dove si lavora; dove una regione ha finanziato bandi (la Campania, per
   esempio) le iscrizioni crescono anche per questo. «Startup innovativa» è uno status che scade: chi cresce esce
   dall'elenco, e una parte si ritrova fra le PMI. Il registro non dice chi ha finanziato le imprese.
   Nel consigliere Innovazione le quote a prevalenza femminile e giovanile si confrontano **solo per regione**, e solo

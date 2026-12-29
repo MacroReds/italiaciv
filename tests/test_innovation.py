@@ -1,4 +1,4 @@
-"""build/innovation.py: startups + SMEs per comune, the 10,000-resident threshold and the province rate."""
+"""build/innovation.py: startups + SMEs per comune, the 5,000-resident threshold and the province rate."""
 
 import unittest
 from unittest import mock
@@ -34,6 +34,15 @@ class Innovation(unittest.TestCase):
     def test_comune_rate_only_from_threshold(self):
         self.assertIsNone(inv.comune_rate("A", 300))
         self.assertEqual(inv.comune_rate("A", 20_000), 2.0)
+        self.assertIsNone(inv.comune_rate("A", 4_999))
+        self.assertEqual(inv.comune_rate("A", 5_000), 8.0)
+
+    def test_map_value_is_the_comune_or_its_province(self):
+        self.assertEqual(inv.comune_or_province(8.0, 1.5, 5_000), 8.0)
+        self.assertEqual(inv.comune_or_province(None, 1.5, 4_999), 1.5)
+        self.assertEqual(inv.comune_or_province(0.0, 1.5, 5_000), 0.0)  # a real zero stays zero
+        self.assertIsNone(inv.comune_or_province(None, 1.5, 5_000))  # no rate above the threshold: never the province's
+        self.assertEqual(inv.comune_or_province(8.0, 1.5, None), 1.5)
 
     def test_totals_and_sections(self):
         t = inv.totals(["A", "B"], 50_000)

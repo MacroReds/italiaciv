@@ -30,7 +30,7 @@ export function openComunePanel(row, ctx) {
   ].filter(Boolean);
   const perTen = (x) => (x == null ? "–" : fx(x, 1));
   const cnt = (x) => (x == null ? "–" : int(x));
-  const minPop = ctx.nation.innov_note?.rate_min_pop || 10000;
+  const minPop = ctx.nation.innov_note?.rate_min_pop || 5000;
   const innov = [
     statRow("l-startups", "🚀", "Startup innovative", row.startups_n, null, cnt, null),
     statRow(null, "🏭", "PMI innovative", row.pmi_n, null, cnt, null),
