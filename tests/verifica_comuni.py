@@ -36,10 +36,27 @@ def registro() -> dict[str, dict]:
     return out
 
 
+HIGH_TECH = {"21", "26", "59", "60", "61", "62", "63", "72"}  # Eurostat, htec_esms_an_3.pdf
+
+
+def asia() -> dict[str, dict]:
+    """codice → {"hightech_n", "asia_n"}: addetti (LUEMPDAA) nelle divisioni ad alta tecnologia e in tutte."""
+    out = {c[0]: {"hightech_n": 0.0, "asia_n": 0.0} for c in COMUNI}
+    with open(RAW / "istat_asia" / "asia_ul_addetti_2024.csv", encoding="utf-8-sig", newline="") as f:
+        for r in csv.DictReader(f):
+            if r["REF_AREA"] in out and r["DATA_TYPE"] == "LUEMPDAA" and r["PERS_EMPL_SIZE_CLASS"] == "TOTAL" and r["OBS_VALUE"]:
+                code, v = r["ECON_ACTIVITY_NACE_2007"], float(r["OBS_VALUE"])
+                if code == "0010":
+                    out[r["REF_AREA"]]["asia_n"] += v
+                elif code in HIGH_TECH:
+                    out[r["REF_AREA"]]["hightech_n"] += v
+    return {g: {k: round(v, 2) for k, v in d.items()} for g, d in out.items()}
+
+
 def main() -> int:
     doc = json.loads((WEB / "counties.json").read_text())
     pub = {r[0]: dict(zip(doc["columns"], r)) for r in doc["rows"]}
-    reg = registro()
+    reg, emp = registro(), asia()
     bad = 0
 
     def compare(code, name, key, want):
@@ -56,6 +73,9 @@ def main() -> int:
             compare(code, name, k, v)
         n = reg[code]["startups_n"] + reg[code]["pmi_n"]
         compare(code, name, "innov", round(1e4 * n / pop, 2) if big else None)
+        for k, v in emp[code].items():
+            compare(code, name, k, v)
+        compare(code, name, "hightech", round(emp[code]["hightech_n"] / emp[code]["asia_n"], 4) if big else None)
     print("tutto torna" if not bad else f"{bad} numeri non tornano")
     return 1 if bad else 0
 

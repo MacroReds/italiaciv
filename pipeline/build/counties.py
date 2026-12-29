@@ -22,7 +22,7 @@ from ..core.store import load_interim, write_web
 from .cities import ring_centroid, ring_search
 from .comuni import Comuni
 from .growth import BASELINE_YEAR
-from . import innovation
+from . import hightech, innovation
 from .lenses import comune_table
 
 REQUIRES = ["_world", "istat_confini", "istat_popolazione", "istat_asia", "istat_occupati_2021",
@@ -107,6 +107,14 @@ def fields(C: Comuni, edu_year) -> list[dict]:
                "neutral", "registro_startup",
                f"Startup e PMI innovative del comune ogni 10.000 residenti. Null sotto i {innovation.RATE_MIN_POP} "
                "abitanti: con numeri così piccoli il tasso dipende da una o due imprese."),
+        _field("hightech_n", "Addetti ad alta tecnologia", "float", "addetti", "neutral", "istat_asia",
+               f"Addetti medi annui {C.asia_year} delle unità locali nelle divisioni Ateco ad alta tecnologia secondo "
+               f"Eurostat ({', '.join(hightech.DIVISIONS)}). Solo imprese: università ed enti pubblici sono fuori da ASIA."),
+        _field("asia_n", "Addetti delle imprese", "float", "addetti", "neutral", "istat_asia",
+               f"Addetti medi annui {C.asia_year} di tutte le unità locali delle imprese nel comune (ISTAT ASIA)."),
+        _field("hightech", "Quota di addetti ad alta tecnologia", "pct", "quota degli addetti", "neutral", "istat_asia",
+               f"Addetti ad alta tecnologia ÷ addetti delle imprese. Null sotto i {innovation.RATE_MIN_POP} abitanti: "
+               "un solo stabilimento la deciderebbe."),
     ]
     for key, (_, label, desc) in LAND.items():
         out.append(_field(key, label, "pct", "quota della terra", "neutral", "worldcover", desc + LAND_NOTE))
@@ -184,6 +192,7 @@ def build() -> None:
             "foreign_born": t["foreign_born"][g],
             "startups_n": t["startups_n"][g], "pmi_n": t["pmi_n"][g], "incubators_n": t["incubators_n"][g],
             "innov": t["innov"][g],
+            "hightech_n": t["hightech_n"][g], "asia_n": t["asia_n"][g], "hightech": t["hightech"][g],
             **{key: (round(sums[k][key] / n[k] / 100, 4) if n[k] else None) for key in LAND},
             "cbsa": city_of.get(g),
             "cell": cell if cell >= 0 else None,
@@ -213,7 +222,7 @@ def check(web_dir) -> list[tuple[str, str]]:
     out: list[tuple[str, str]] = []
     bad, warn = [], []
     expected = ["geoid", "name", "state", "population", "land_km2", "density", "income", "poverty", "unemployment", "home_value", "rent",
-                "omi_coverage", "median_age", "growth", "bachelors", "foreign_born", "startups_n", "pmi_n", "incubators_n", "innov", "forest", "crop", "developed", "cbsa", "cell"]
+                "omi_coverage", "median_age", "growth", "bachelors", "foreign_born", "startups_n", "pmi_n", "incubators_n", "innov", "hightech_n", "asia_n", "hightech", "forest", "crop", "developed", "cbsa", "cell"]
     if cols != expected:
         warn.append(f"colonne diverse da quelle di italiaciv {expected}")
     world = _load(web_dir, "world.json") or {}
@@ -231,7 +240,7 @@ def check(web_dir) -> list[tuple[str, str]]:
         pop, area, dens = rec.get("population"), rec.get("land_km2"), rec.get("density")
         if pop is not None and area and dens is not None and abs(dens - pop / area) > 0.06 + 1e-9:
             warn.append(f"{g}: densità {dens} != residenti / superficie")
-        for k in ("forest", "crop", "developed", "bachelors", "foreign_born", "omi_coverage", "unemployment", "poverty"):
+        for k in ("forest", "crop", "developed", "bachelors", "foreign_born", "omi_coverage", "unemployment", "poverty", "hightech"):
             if rec.get(k) is not None and not 0 <= rec[k] <= 1:
                 bad.append(f"{g}: {k} fuori da 0..1")
         for k in ("population", "land_km2", "income", "median_age"):

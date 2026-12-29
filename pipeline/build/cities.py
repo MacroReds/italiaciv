@@ -17,7 +17,7 @@ import math
 from ..core.geo import MapProjection
 from ..core.hexgrid import HexGrid
 from ..core.store import load_interim, write_web
-from . import innovation
+from . import chain, hightech, innovation
 from .comuni import Comuni
 from .growth import rate, BASELINE_YEAR
 from .yields import GDP_BRANCHES, GDP_INDUSTRIES, INDUSTRIES, INDUSTRY_NOTE, YIELDS, yields_from
@@ -171,6 +171,8 @@ def economy(C: Comuni, members: list[str], gdp_area: dict | None, gdp_year: int)
         # innovative businesses (registro_startup, build/innovation.py): startups + SMEs ("innov"), per 10,000
         # residents, the two lists apart, certified incubators, and the ATECO 2025 sections of startups + SMEs
         **innovation.totals(members, pop),
+        # employees in high-tech sectors (istat_asia, build/hightech.py): count, all employees, share
+        **hightech.totals(members),
         "pop_series": series,
     }
 
@@ -291,6 +293,8 @@ def build() -> None:
             "coverage_home": C.omi.coverage(C.codes, "home"),
             "coverage_rent": C.omi.coverage(C.codes, "rent"),
         },
+        # the innovation chain: measures side by side, each with its own source (build/chain.py)
+        "chain": {"rate_min_pop": innovation.RATE_MIN_POP, "measures": chain.measures()},
         "innov_note": {
             "vintage": innovation.vintage(),
             "sections": innovation.SECTIONS,

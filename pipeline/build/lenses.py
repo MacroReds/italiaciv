@@ -22,7 +22,7 @@ from ..core.store import load_interim, write_web
 from ..sources.istat_codici import remap
 from .cities import ring_centroid
 from .comuni import Comuni, table_for
-from . import innovation
+from . import hightech, innovation
 from .growth import BASELINE_YEAR, rate
 
 REQUIRES = ["_world", "istat_confini", "istat_popolazione", "istat_asia", "istat_occupati_2021",
@@ -108,6 +108,11 @@ def comune_table(C: Comuni) -> dict[str, dict[str, float | None]]:
         t[key] = {c: innovation.count(c, lst) for c in C.codes}
     t["innov"] = {c: innovation.comune_rate(c, C.population.get(c)) for c in C.codes}
     t["innov_province"] = innovation.province_rate(C.info, C.population, C.codes)
+    # addetti ad alta tecnologia (ASIA): conteggi sempre, quota del comune solo dalla stessa soglia
+    own = {c: hightech.totals([c]) for c in C.codes}
+    for key in ("hightech_n", "asia_n"):
+        t[key] = {c: own[c][key] for c in C.codes}
+    t["hightech"] = {c: innovation.comune_or_province(own[c]["hightech"], None, C.population.get(c)) for c in C.codes}
     return t
 
 
