@@ -95,4 +95,4 @@ cercando le ipotesi di usaciv sopravvissute. Scelte:
 - **Soglia unica a 5.000 abitanti:** sopra il tasso del comune, sotto quello della provincia, dichiarato. Conteggi sempre.
 - **CORDIS si abbina con nome, CAP e località ISTAT,** mai con le coordinate del file, spesso sbagliate. Solo se resta un
   comune possibile; il resto sta nel totale Italia. Col solo nome Vignola risultava a zero con 5,3 milioni.
-- **Spec Kit:** si tiene la specifica corta con requisiti numerati, non tutto l'apparato. Motivi in `SPECKIT_DIARIO.md`.
+- **Spec Kit:** si tiene la specifica corta con requisiti numerati, non tutto l'apparato.

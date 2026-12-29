@@ -21,7 +21,7 @@ storia ripartita da un solo commit; la vecchia storia (31 commit) resta solo nel
 
 La lente Innovazione mostra tre misure affiancate, mai sommate: addetti ad alta tecnologia (ISTAT ASIA, predefinita), imprese
 innovative (Registro), fondi europei Horizon (CORDIS, fonte nuova). Dai 5.000 abitanti vale il comune, sotto la provincia, e
-la scheda lo dice. Specifica e task in `specs/001-lente-innovazione/`, esperimento e verdetto in `SPECKIT_DIARIO.md`,
+la scheda lo dice. Specifica e task in `specs/001-lente-innovazione/`,
 schema in `docs/italiaciv_CatenaInnovazione_v1.html`. 271 test, check 43/0/0, cinque comuni ricontati dai grezzi. **Online
 dal 29/12 con l'ok di Marco, file online confrontati con quelli locali.**
 

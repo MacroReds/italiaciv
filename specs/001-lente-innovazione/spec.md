@@ -7,8 +7,7 @@
 **Status**: Draft
 
 **Input**: Descrizione di Reds (28/12/2026): la lente Innovazione diventa una *catena* dell'innovazione, con misure
-affiancate da fonti aperte diverse, senza indice composto e senza stime. Testo completo nel diario dell'esperimento
-(`SPECKIT_DIARIO.md`) e nel brief del 5/12 (`docs/italiaciv_Innovazione_Brief_v1.md`).
+affiancate da fonti aperte diverse, senza indice composto e senza stime. Testo completo nel brief del 5/12 (`docs/italiaciv_Innovazione_Brief_v1.md`).
 
 ## Clarifications
 
