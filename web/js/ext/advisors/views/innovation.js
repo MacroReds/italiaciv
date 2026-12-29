@@ -3,8 +3,8 @@
 // Ordine del pannello: la catena, laureati contro imprese innovative (grafico e i due posti), classifiche per provincia e
 // regione, specializzazione delle startup, quote a prevalenza femminile e giovanile per regione.
 import { esc, fin, ratio } from "../core/util.js";
-import { pct, int, count3, fmtShort } from "../core/fmt.js";
-import { fx } from "../../../format.js";
+import { pct, int, money, count3, fmtShort } from "../core/fmt.js";
+import { fx, euros } from "../../../format.js";
 import { barList, swatchLegend } from "../core/charts.js";
 import { createTable } from "../core/table.js";
 import { createScatter } from "../core/scatter.js";
@@ -28,10 +28,12 @@ const areaOf = (row) => AREA_OF.get(String(row.sub || "").split("–")[0]) || nu
 const per10k = (v) => (fin(v) ? fx(v, v >= 10 ? 1 : 2) : "–");
 // Le misure della catena: come si leggono nella tabella (valore, conteggio). L'ordine e le fonti vengono da nation.chain.
 const CHAIN = {
-  hightech: { key: "hightech", label: "Addetti ad alta tecnologia", short: "Alta tecno&shy;logia", bar: "rgba(143,127,230,.4)",
-    text: (v) => pct(v.hightech), n: (v) => v.hightech_n, unit: "addetti" },
-  startups: { key: "innov_per10k", label: "Imprese innovative ogni 10.000 abitanti", short: "Imprese ogni 10k ab.", bar: "rgba(19,163,154,.4)",
-    text: (v) => per10k(v.innov_per10k), n: (v) => v.innov, unit: "imprese" },
+  hightech: { key: "hightech", label: "Addetti ad alta tecnologia", short: "Alta tecn.", bar: "rgba(143,127,230,.4)",
+    text: (v) => pct(v.hightech), n: (v) => int(v.hightech_n), unit: "addetti" },
+  startups: { key: "innov_per10k", label: "Imprese innovative ogni 10.000 abitanti", short: "Imprese per 10k", bar: "rgba(19,163,154,.4)",
+    text: (v) => per10k(v.innov_per10k), n: (v) => int(v.innov), unit: "imprese" },
+  horizon: { key: "horizon_pc", label: "Fondi europei per abitante", short: "Fondi UE per ab.", bar: "rgba(212,124,147,.4)",
+    text: (v) => (v.horizon_pc > 0 && v.horizon_pc < 10 ? `${fx(v.horizon_pc, 1)}\u00a0€` : euros(v.horizon_pc)), n: (v) => money(v.horizon_eur), unit: "euro in tutto" },
 };
 
 export function mount(ctx) {
@@ -54,7 +56,7 @@ export function mount(ctx) {
   el.insertAdjacentHTML("beforeend", tiles([
     { label: "Alta tecnologia", value: pct(n.hightech), sub: `${int(n.hightech_n)} addetti`, color: "#8f7fe6" },
     { label: "Imprese innovative", value: int(n.innov), sub: `${per10k(natRate)} ogni 10.000 abitanti`, color: COLOR },
-    { label: "Incubatori certificati", value: int(n.incubators), sub: "contati a parte" },
+    { label: "Fondi europei", value: money(n.horizon_eur), sub: `${euros(n.horizon_pc)} per abitante`, color: "#d47c93" },
   ]));
 
   // --- la mappa: una misura della catena alla volta, oppure i laureati (l'asse x del grafico) -----------------------
@@ -96,8 +98,8 @@ export function mount(ctx) {
             const c = CHAIN[lens];
             return {
               key: lens, label: c.label, short: c.short, value: (r) => r.v[c.key],
-              tip: (r) => `${r.name}: ${c.text(r.v)}, ${int(c.n(r.v))} ${c.unit}`,
-              html: (r) => `<span class="adv-2l"><b>${c.text(r.v)}</b><small>${int(c.n(r.v))}</small></span>`,
+              tip: (r) => `${r.name}: ${c.text(r.v)}, ${c.n(r.v)} ${c.unit}`,
+              html: (r) => `<span class="adv-2l"><b>${c.text(r.v)}</b><small>${c.n(r.v)}</small></span>`,
               bar: { max: Math.max(...lv.rows.map((r) => r.v[c.key] || 0)), color: c.bar },
             };
           }),
@@ -299,10 +301,11 @@ export function mount(ctx) {
   }
   drawShare();
 
-  el.insertAdjacentHTML("beforeend", sourcesHtml(data, ["istat_asia", "registro_startup", "istat_popolazione", "istat_istruzione"], [
+  el.insertAdjacentHTML("beforeend", sourcesHtml(data, ["istat_asia", "registro_startup", "cordis_horizon", "istat_popolazione", "istat_istruzione"], [
     `Le imprese sono contate dove hanno la <b>sede legale</b>, non dove lavorano le persone. Gli elenchi sono quelli del ${esc((note.vintage || "").replace(/^.*elenchi del /, "") || "Registro")}: un'impresa esce dalla sezione speciale quando perde i requisiti o compie gli anni previsti dalla legge.`,
     "Un tasso alto conta le iscrizioni al Registro, non il fatturato né gli addetti: bandi e agevolazioni locali possono spingere a iscriversi, quindi una provincia in testa va capita prima di raccontarla.",
     "Le imprese sono contate dove hanno la sede legale, i laureati dove vivono: una provincia vicina a una grande città (Monza e Brianza accanto a Milano) può avere molti laureati che lavorano o fanno impresa altrove.",
+    `I fondi europei sono contati dove ha sede chi li riceve: quelli degli istituti del CNR in tutta Italia risultano a Roma. ${esc(app.data.nation?.horizon_note?.text || "")}`,
     "Il distintivo confronta solo startup con startup: le PMI innovative sono imprese più grandi e più vecchie, e mescolarle cambierebbe il confronto. La sezione ATECO è quella dichiarata dall'impresa, che può fare più cose.",
     "La prevalenza femminile o giovanile è dichiarata dall'impresa (quote di capitale e cariche); dove il campo è vuoto l'impresa conta come non prevalente.",
     `Gli incubatori certificati sono contati a parte: alcuni sono anche startup o PMI innovative. Nessun elenco di imprese esce da italiaciv: solo conteggi per comune, provincia e regione.`,

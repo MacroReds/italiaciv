@@ -1,9 +1,10 @@
 // La catena dell'innovazione: misure affiancate, mai sommate (specs/001-lente-innovazione). Una funzione sola disegna le
 // righe nella scheda del comune, in quelle di provincia e regione e nella vista città.
-import { esc, fx, int, pct } from "../format.js";
+import { esc, euros, fx, int, money, pct } from "../format.js";
 import { icon } from "./icon.js";
 
 const n1 = (x) => (x > 0 && x < 10 ? fx(x, 1) : int(x)); // gli addetti ASIA sono medie annue: 1,8 non è 2
+const eur = (x) => (x > 0 && x < 10 ? `${fx(x, 2)}\u00a0€` : euros(x)); // pochi euro a testa non sono zero
 const plural = (n, one, many) => `${int(n)} ${n === 1 ? one : many}`;
 
 // get(o): {rate, count} da una riga di counties.json (comune) o da un oggetto di cities/states/nation.json (area).
@@ -17,6 +18,13 @@ const MEASURES = {
     get: (o, comune) => ({
       rate: comune ? o.innov : o.innov_per10k,
       count: `${plural(comune ? o.startups_n : o.startups, "startup", "startup")} e ${int(comune ? o.pmi_n : o.pmi)} PMI`,
+    }),
+  },
+  horizon: {
+    icon: null, emoji: "🇪🇺", label: "Fondi europei per la ricerca", fmt: eur, unit: "per abitante",
+    get: (o) => ({
+      rate: o.horizon_pc,
+      count: o.horizon_n == null ? null : `${money(o.horizon_eur)} in ${plural(o.horizon_n, "partecipazione", "partecipazioni")}`,
     }),
   },
 };

@@ -377,8 +377,6 @@ body.panel-open #lens-area { right: calc(394px + var(--dock-right, 0px)); }
   color: var(--ink); font: inherit; font-size: 11px; cursor: pointer; }
 .lg-measure:hover, .lg-measure:focus-visible { border-color: var(--gold-bright); }
 .lg-measure[aria-pressed="true"] { background: rgba(201,164,92,.28); border-color: var(--gold-bright); color: var(--gold-bright); }
-.lg-measure.soon { display: inline-flex; align-items: center; border-style: dashed; background: none; color: var(--ink-dim); cursor: default; }
-.lg-measure.soon:hover { border-color: rgba(201,164,92,.35); }
 .lg-cats { display: flex; flex-wrap: wrap; gap: 3px 4px; }
 .lg-cat { display: inline-flex; align-items: center; gap: 5px; padding: 2px 7px 2px 4px; cursor: pointer; font-size: 11px;
   background: rgba(0,0,0,.22); border: 1px solid rgba(201,164,92,.25); border-radius: 3px; }

@@ -13,7 +13,7 @@ import { jobsTotal } from "../../../jobs.js";
 const COUNTY_LENS = {
   density: "density", income: "income", home_value: "home", poverty: "poverty", median_age: "age", foreign_born: "foreign_born",
   bachelors: "bachelors", broadband: "broadband", commute: "commute", homeownership: "homeownership", uninsured: "uninsured",
-  forest: "forest", developed: "developed", hightech: "hightech", innov: "startups",
+  forest: "forest", developed: "developed", hightech: "hightech", innov: "startups", horizon_pc: "horizon",
   // county lenses: Religion Census, CDC PLACES wellbeing (id amenities), FEMA disasters, ACS veterans
   faith: "faith", faith_tradition: "faith_tradition", amenities: "amenities", disasters: "disasters", veterans_pct: "veterans",
 };
@@ -97,6 +97,9 @@ export function buildData(app) {
     F("hightech_n", "Addetti ad alta tecnologia (numero)", "int", { unit: "addetti", source: "istat_asia", group: "Innovazione", description: "Addetti medi annui delle unità locali nelle divisioni Ateco ad alta tecnologia secondo Eurostat (ISTAT ASIA)." }),
     F("innov", "Imprese innovative", "int", { unit: "startup e PMI innovative", source: "registro_startup", group: "Innovazione", description: `Startup e PMI innovative con sede legale nell'area (${innovSrc}).`, lens: "startups" }),
     F("innov_per10k", "Imprese innovative ogni 10.000 abitanti", "float", { unit: "imprese ogni 10.000 abitanti", source: "registro_startup", group: "Innovazione", description: "Startup e PMI innovative ogni 10.000 residenti.", lens: "startups", derived: true }),
+    F("horizon_pc", "Fondi europei per abitante", "usd", { unit: "€ per abitante", source: "cordis_horizon", group: "Innovazione", description: "Contributo UE netto di Horizon 2020 e Horizon Europe ÷ residenti, per sede di chi lo riceve.", lens: "horizon", derived: true }),
+    F("horizon_eur", "Fondi europei per la ricerca", "money", { unit: "€", source: "cordis_horizon", group: "Innovazione", description: nation.horizon_note?.text || "Contributo UE netto di Horizon 2020 e Horizon Europe." }),
+    F("horizon_n", "Partecipazioni a progetti Horizon", "int", { unit: "partecipazioni", source: "cordis_horizon", group: "Innovazione", description: "Coppie progetto–organizzazione finanziate in Horizon 2020 e Horizon Europe." }),
     F("startups", "Startup innovative", "int", { unit: "imprese", source: "registro_startup", group: "Innovazione", description: "Startup innovative con sede legale nell'area." }),
     F("pmi", "PMI innovative", "int", { unit: "imprese", source: "registro_startup", group: "Innovazione", description: "PMI innovative con sede legale nell'area." }),
     F("incubators", "Incubatori certificati", "int", { unit: "incubatori", source: "registro_startup", group: "Innovazione", description: "Incubatori certificati con sede legale nell'area (contati a parte: alcuni sono anche startup o PMI)." }),
@@ -193,6 +196,7 @@ export function buildData(app) {
     employed: o.employed ?? null,
     jobs_total: jobsTotal(o), // denominatore delle quote di addetti (vedi jobs.js)
     hightech: o.hightech ?? null, hightech_n: o.hightech_n ?? null, asia_n: o.asia_n ?? null,
+    horizon_pc: o.horizon_pc ?? null, horizon_eur: o.horizon_eur ?? null, horizon_n: o.horizon_n ?? null,
     innov: o.innov ?? null, innov_per10k: o.innov_per10k ?? null,
     startups: o.startups ?? null, pmi: o.pmi ?? null, incubators: o.incubators ?? null,
     innov_female_share: ratio(o.innov_female, o.innov), innov_young_share: ratio(o.innov_young, o.innov),
@@ -326,7 +330,7 @@ function groupOf(k) {
   if (["population", "density", "median_age", "foreign_born", "growth"].includes(k)) return "Persone";
   if (["income", "home_value", "poverty", "homeownership", "uninsured"].includes(k)) return "Benessere";
   if (["bachelors", "broadband"].includes(k)) return "Conoscenza";
-  if (["startups_n", "pmi_n", "incubators_n", "innov", "hightech_n", "asia_n", "hightech"].includes(k)) return "Innovazione";
+  if (["startups_n", "pmi_n", "incubators_n", "innov", "hightech_n", "asia_n", "hightech", "horizon_n", "horizon_eur", "horizon_pc"].includes(k)) return "Innovazione";
   if (["commute"].includes(k)) return "Vita quotidiana";
   if (["forest", "crop", "pasture", "developed", "land_km2"].includes(k)) return "Territorio";
   if (["name", "state", "metro"].includes(k)) return "Nome";

@@ -16,7 +16,7 @@ export function formatLensValue(lens, v) {
   if (v == null || !Number.isFinite(v)) return "nessun dato";
   switch (lens.format) {
     case "category": return lens.categories?.[Math.round(v)]?.name ?? "nessun dato";
-    case "usd": case "eur": return compact(v) + "\u00a0€";
+    case "usd": case "eur": return (v > 0 && v < 10 ? fx(v, 1) : compact(v)) + "\u00a0€"; // 80 centesimi a testa non sono 1 €
     case "pct": return fx(v * 100, v < 0.1 ? 1 : 0) + "%";
     case "int": return intish(v) + (lens.unit?.startsWith("abitanti") ? " ab./km²" : lens.unit ? " " + lens.unit : "");
     case "minutes": return fx(v, 0) + " min";
@@ -297,9 +297,8 @@ export function initLensDock(opts) {
     const f = familyOf(l);
     if (!f) return "";
     const btn = (m) => `<button type="button" class="lg-measure" data-measure="${esc(m.id)}" aria-pressed="${m.id === l.id}">${esc(m.short)}</button>`;
-    const soon = (f.soon || []).map((name) => `<span class="lg-measure soon">${esc(name)}: in arrivo</span>`).join("");
     return `<div class="lg-measures" role="group" aria-label="${esc(f.name)}: scegli la misura">
-      ${lenses.filter((m) => m.family === f.id).map(btn).join("")}${soon}</div>`;
+      ${lenses.filter((m) => m.family === f.id).map(btn).join("")}</div>`;
   }
   function wireMeasures() {
     legend.querySelector(".lg-measures")?.addEventListener("click", (e) => {

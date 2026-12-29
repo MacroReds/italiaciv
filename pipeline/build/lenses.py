@@ -204,7 +204,7 @@ def lens(id_, group, name, icon, emoji, unit, fmt, scale, ramp, higher_is, sourc
 
 # The innovation chain (specs/001-lente-innovazione): one family in the picker, one lens per measure, never one index.
 FAMILIES = [{"id": "innovazione", "name": "Innovazione", "icon": "l-startups", "emoji": "🚀", "group": "knowledge",
-             "default": "hightech", "soon": ["Fondi europei"]}]  # soon: measures announced, not on the map yet
+             "default": "hightech"}]
 _MIN = f"{innovation.RATE_MIN_POP:,}".replace(",", ".")
 CHAIN_RULE = (f"Un comune con almeno {_MIN} abitanti ha il suo valore, uno più piccolo quello della sua provincia; poi "
               "media sui comuni dell'esagono pesando i residenti.")
@@ -314,6 +314,15 @@ def build() -> None:
                    mask(col("innov_map", 2)),
                    "Startup e PMI iscritte al Registro, per sede legale. Chi cresce esce dall'elenco; i bandi "
                    "regionali alzano il numero. " + CHAIN_SMALL),
+        chain_lens("horizon", "Innovazione: fondi europei", "€ per abitante", "usd",
+                   ["#2f1b28", "#66304a", "#a34a6c", "#d47c93", "#f0b4be", "#fff0ef"],
+                   "Contributo UE netto di Horizon 2020 e Horizon Europe (dal 2014) alle organizzazioni con sede nel "
+                   "comune, per residente: università, enti di ricerca, imprese e altri (fonte: CORDIS, dati del "
+                   f"{horizon.italian_date()}). Il comune si riconosce dal nome della città: è collocato il "
+                   f"{horizon.share_text()} dei fondi italiani. Chi non ha avuto fondi vale 0 e prende il colore più "
+                   "scuro. " + CHAIN_RULE + DOMAIN_NOTE, mask(col("horizon_map", 2)),
+                   "Fondi Horizon dal 2014, per sede di chi li riceve: il CNR porta a Roma anche gli istituti altrove. "
+                   f"Collocato il {horizon.share_text()} dei fondi. " + CHAIN_SMALL, scale="log"),
         lens("forest", "land", "Boschi", "l-forest", "🌲", "quota della terra dell'esagono", "pct", "linear",
              ["#0b1f0f", "#14401c", "#1f6b2b", "#3a9443", "#7fc07a", "#d5efcd"], "neutral", "worldcover",
              "Quota della terra dell'esagono coperta da alberi (ESA WorldCover 2021, classe 10).",
@@ -327,5 +336,5 @@ def build() -> None:
              "Quota della terra dell'esagono a superficie costruita (ESA WorldCover 2021, classe 50).",
              land["developed"], domain=[0, 1]),
     ]
-    write_web("lenses.json", {"vintage": f"ISTAT, MEF, OMI e Registro delle imprese, {C.pop_year}", "groups": GROUPS, "families": FAMILIES, "lenses": lenses})
+    write_web("lenses.json", {"vintage": f"ISTAT, MEF, OMI, Registro delle imprese e CORDIS, {C.pop_year}", "groups": GROUPS, "families": FAMILIES, "lenses": lenses})
     print(f"    {len(lenses)} lenses; {len(placed)} municipalities without a sample point placed at their centre")
