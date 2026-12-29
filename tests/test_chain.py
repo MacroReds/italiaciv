@@ -120,6 +120,13 @@ class Published(unittest.TestCase):
             self.assertGreater(small, 100)
             self.assertGreater(same / seen, 0.99, f"{lens}: {same}/{seen}")  # the rest: slivers of a neighbour under 10 ha
 
+    def test_the_default_measure_does_not_follow_the_regional_grants(self):
+        """SC-007: Benevento and Avellino, 2nd and 5th by registrations, are not in the top ten of the default measure."""
+        cities = load("cities.json")
+        top = lambda key: [c["name"] for c in sorted(cities, key=lambda c: -c[key])[:10]]
+        self.assertIn("Benevento", top("innov_per10k"))  # the effect is there: this test would see it
+        self.assertFalse({"Benevento", "Avellino"} & set(top("hightech")), top("hightech"))
+
     def test_only_counts_never_a_business(self):
         """FR-004: no name, tax code or site of a business (or beneficiary) in what the browser gets."""
         banned = {"denominazione", "ragione_sociale", "codice_fiscale", "cf", "sito", "url_impresa", "piva", "vat",
