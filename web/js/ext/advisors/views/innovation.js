@@ -1,5 +1,6 @@
-// Consigliere Innovazione: startup e PMI innovative del Registro delle imprese (solo conteggi, mai un'impresa).
-// Ordine del pannello: laureati contro imprese innovative (grafico e i due posti), classifiche per provincia e
+// Consigliere Innovazione: la catena (misure affiancate, mai sommate: specs/001-lente-innovazione) e, più in dettaglio,
+// startup e PMI innovative del Registro delle imprese (solo conteggi, mai un'impresa).
+// Ordine del pannello: la catena, laureati contro imprese innovative (grafico e i due posti), classifiche per provincia e
 // regione, specializzazione delle startup, quote a prevalenza femminile e giovanile per regione.
 import { esc, fin, ratio } from "../core/util.js";
 import { pct, int, count3, fmtShort } from "../core/fmt.js";
@@ -51,8 +52,8 @@ export function mount(ctx) {
   })();
 
   el.insertAdjacentHTML("beforeend", tiles([
-    { label: "Imprese innovative", value: int(n.innov), sub: `${int(n.startups)} startup · ${int(n.pmi)} PMI`, color: COLOR },
-    { label: "Ogni 10.000 abitanti", value: per10k(natRate), sub: "media italiana", color: COLOR },
+    { label: "Alta tecnologia", value: pct(n.hightech), sub: `${int(n.hightech_n)} addetti`, color: "#8f7fe6" },
+    { label: "Imprese innovative", value: int(n.innov), sub: `${per10k(natRate)} ogni 10.000 abitanti`, color: COLOR },
     { label: "Incubatori certificati", value: int(n.incubators), sub: "contati a parte" },
   ]));
 
@@ -181,11 +182,11 @@ export function mount(ctx) {
       rows: above,
       columns: [
         { key: "name", label: "Provincia", align: "l", value: (r) => r.name, html: (r) => esc(r.name) },
-        { key: "bachelors", label: "Laureati", value: (r) => r.v.bachelors, text: (r) => pct(r.v.bachelors) },
+        { key: "bachelors", label: "Laureati", short: "Lau&shy;reati", value: (r) => r.v.bachelors, text: (r) => pct(r.v.bachelors) },
         { key: "rk_b", label: "Posto", value: (r) => -rkB.get(r.key), text: (r) => `${rkB.get(r.key)}°` },
-        { key: "innov_per10k", label: "Imprese ogni 10k", value: (r) => r.v.innov_per10k, text: (r) => per10k(r.v.innov_per10k) },
+        { key: "innov_per10k", label: "Imprese ogni 10k", short: "Im&shy;prese", value: (r) => r.v.innov_per10k, text: (r) => per10k(r.v.innov_per10k) },
         { key: "rk_i", label: "Posto", value: (r) => -rkI.get(r.key), text: (r) => `${rkI.get(r.key)}°` },
-        { key: "gap", label: "Scarto", value: gap, text: (r) => (gap(r) > 0 ? `+${gap(r)}` : gap(r) < 0 ? `−${-gap(r)}` : "0") },
+        { key: "gap", label: "Scarto", short: "Scar&shy;to", value: gap, text: (r) => (gap(r) > 0 ? `+${gap(r)}` : gap(r) < 0 ? `−${-gap(r)}` : "0") },
       ],
       sort: { key: "gap", dir: "desc" },
       onHover: (r) => link.hover(r ? rowsHighlight(data.levels.metros, [r]) : null),
@@ -194,7 +195,7 @@ export function mount(ctx) {
   }
 
   // --- classifiche: una tabella sola, con ricerca e la barra nella colonna «ogni 10k» ----------------------------
-  const rBody = section(el, { title: "Le classifiche", note: "Startup e PMI innovative con sede legale nell'area, in totale oppure ogni 10.000 abitanti. Passa su una riga per trovarla sulla mappa, clicca per andarci." });
+  const rBody = section(el, { title: "Startup e PMI: le classifiche", note: "Imprese innovative con sede legale nell'area, in totale oppure ogni 10.000 abitanti. Passa su una riga per trovarla sulla mappa, clicca per andarci." });
   rBody.insertAdjacentHTML("beforeend", `<p class="adv-note"><b>Un tasso alto conta le iscrizioni al Registro:</b> dove ci sono stati bandi regionali i numeri crescono anche per questo.</p>`);
   const rCtl = document.createElement("div");
   rCtl.className = "adv-row";
@@ -214,9 +215,9 @@ export function mount(ctx) {
       rows: lv.rows.filter((r) => fin(r.v.innov)),
       columns: [
         { key: "name", label: rLevel === "metros" ? "Provincia" : "Regione", align: "l", value: (r) => r.name, html: (r) => esc(r.name) },
-        { key: "innov", label: "Imprese", value: (r) => r.v.innov, text: (r) => int(r.v.innov) },
+        { key: "innov", label: "Imprese", short: "Im&shy;prese", value: (r) => r.v.innov, text: (r) => int(r.v.innov) },
         { key: "innov_per10k", label: "Ogni 10k", value: (r) => r.v.innov_per10k, text: (r) => per10k(r.v.innov_per10k), bar: { max: Math.max(...lv.rows.map((r) => r.v.innov_per10k || 0)), color: "rgba(19,163,154,.4)" } },
-        { key: "startups", label: "Startup", value: (r) => r.v.startups, text: (r) => int(r.v.startups) },
+        { key: "startups", label: "Startup", short: "Start&shy;up", value: (r) => r.v.startups, text: (r) => int(r.v.startups) },
         { key: "pmi", label: "PMI", value: (r) => r.v.pmi, text: (r) => int(r.v.pmi) },
         { key: "incubators", label: "Incub.", value: (r) => r.v.incubators, text: (r) => (r.v.incubators ? int(r.v.incubators) : "–") },
       ],
@@ -251,10 +252,10 @@ export function mount(ctx) {
       columns: [
         { key: "name", label: spLevel === "states" ? "Regione" : "Provincia", align: "l", value: (r) => r.name, html: (r) => esc(r.name) },
         { key: "sec", label: "Settore", align: "l", value: (r) => r.v.startup_specialty, html: (r) => esc(r.v.startup_specialty) },
-        { key: "n", label: "Startup", value: (r) => r.v.spec_n, text: (r) => `${int(r.v.spec_n)} su ${int(r.v.startups)}` },
+        { key: "n", label: "Startup", short: "Start&shy;up", value: (r) => r.v.spec_n, text: (r) => `${int(r.v.spec_n)} su ${int(r.v.startups)}` },
         { key: "share", label: "Quota", value: (r) => r.v.spec_share, text: (r) => pct(r.v.spec_share, 0) },
         { key: "nat", label: "Italia", value: (r) => r.v.spec_nat, text: (r) => pct(r.v.spec_nat, 0) },
-        { key: "lq", label: "× Italia", value: (r) => r.v.startup_specialty_lq, text: (r) => `×${fx(r.v.startup_specialty_lq, 1)}` },
+        { key: "lq", label: "× Italia", short: "× Ita&shy;lia", value: (r) => r.v.startup_specialty_lq, text: (r) => `×${fx(r.v.startup_specialty_lq, 1)}` },
       ],
       sort: { key: "lq", dir: "desc" },
       onHover: (r) => link.hover(r ? rowsHighlight(lv, [r]) : null),
