@@ -3,10 +3,10 @@
 import { css } from "../color.js";
 import { esc, euros, eurM2, eurM2Month, fx, int, pct } from "../format.js";
 import { showPanel, statRow } from "./infoPanel.js";
-import { chainHtml } from "./chain.js";
+import { chainHtml, splitHtml } from "./chain.js";
 
 /**
- * row: oggetto {campo: valore} di counties.json. ctx: {w, nation, cities, vintage, ownsHex, stateIdx, onClose, onPedia, onCity(city)}
+ * row: oggetto {campo: valore} di counties.json. ctx: {w, nation, cities, vintage, ownsHex, stateIdx, onClose, onPedia, onCity(city), loadData(name)}
  */
 export function openComunePanel(row, ctx) {
   const n = ctx.nation.nation || {};
@@ -66,6 +66,11 @@ export function openComunePanel(row, ctx) {
     onPedia: ctx.onPedia,
     wire(panel) {
       panel.querySelector("[data-city]")?.addEventListener("click", () => city && ctx.onCity(city));
+      // Il dettaglio dei fondi europei sta in un file suo, scaricato solo qui e solo se il comune ne ha.
+      const host = panel.querySelector("[data-horizon-split]");
+      if (host && row.horizon_eur) ctx.loadData?.("horizon").then((d) => {
+        if (host.isConnected) host.innerHTML = splitHtml(d?.comuni?.[row.geoid]);
+      }).catch(() => {}); // senza il file restano i totali
     },
   });
 }

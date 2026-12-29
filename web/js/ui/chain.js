@@ -29,6 +29,27 @@ const MEASURES = {
   },
 };
 
+/** Il dettaglio dei fondi (horizon_split: programma → tipo di soggetto → [partecipazioni, euro]) sommato nei due versi. */
+export function horizonSplit(split) {
+  const add = (cells) => cells.reduce((a, c) => ({ n: a.n + c[0], eur: a.eur + c[1] }), { n: 0, eur: 0 });
+  const kind = (...ks) => add(Object.values(split).flatMap((p) => ks.map((k) => p[k])));
+  return {
+    kinds: [
+      { label: "Università, ricerca, enti pubblici", ...kind("public") },
+      { label: "Imprese", ...kind("company", "sme"), sme: kind("sme") },
+      { label: "Altri (fondazioni, associazioni)", ...kind("other") },
+    ],
+    programmes: [["h2020", "Horizon 2020"], ["he", "Horizon Europe"]].map(([k, label]) => ({ label, ...add(Object.values(split[k])) })),
+  };
+}
+export function splitHtml(split) {
+  if (!split) return "";
+  const { kinds, programmes } = horizonSplit(split);
+  const li = (r) => `<li><span>${esc(r.label)}${r.sme?.eur ? ` <small>di cui PMI ${money(r.sme.eur)}</small>` : ""}</span><b>${money(r.eur)}</b></li>`;
+  const list = (rows) => `<ul>${rows.filter((r) => r.n || r.eur).map(li).join("")}</ul>`;
+  return kinds.some((r) => r.n || r.eur) ? `<div class="ch-split">${list(kinds)}${list(programmes)}</div>` : "";
+}
+
 /** Le righe della catena come dati (le controllano gli invarianti): una per misura pubblicata, nell'ordine di nation.chain. */
 export function chainRows({ own, comune = false, prov = null, reg = null, nation }) {
   const chain = nation?.chain;
@@ -64,6 +85,7 @@ export function chainHtml(opts) {
       <div class="ch-top"><span class="ch-name">${icon(m.icon, m.emoji, { size: 14 })}${esc(m.label)}</span>
         <span class="ch-val"><b>${v}</b>${m.unit ? `<small>${esc(m.unit)}</small>` : ""}</span></div>
       <div class="ch-count">${esc(r.count ?? "–")}${small ? ` nel comune <span class="ch-from">tasso della provincia</span>` : ""}</div>
+      ${r.lens === "horizon" ? `<div data-horizon-split>${splitHtml(opts.own.horizon_split)}</div>` : ""}
       <div class="ch-cmp">${r.cmp.map(([l, x]) => `<span>${l} <b>${m.fmt(x)}</b></span>`).join("")}</div>
       <div class="ch-src">${esc(r.cite)}</div></div>`;
   };

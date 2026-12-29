@@ -631,6 +631,7 @@ async function main() {
     // Prima la scheda, poi il volo: l'area visibile (visibleArea) tiene conto del pannello aperto.
     openComunePanel(row, {
       ...panelCtx(),
+      loadData,
       vintage: cm.c.vintage,
       ownsHex: cm.owned.has(cm.worldIdx.get(row.geoid)),
       stateIdx: cm.stateByAbbr.get(row.state) ?? -1,

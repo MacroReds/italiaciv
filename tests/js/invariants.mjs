@@ -104,6 +104,19 @@ for (const [geoid, big] of [["058091", true], ["015146", true], ["059011", true]
 }
 add("catena_cinque_comuni", badChain.length === 0, badChain.join("; ") || "Roma, Milano, Latina, Fiumefreddo Bruzio, Ruffrè-Mendola");
 
+// 7. Il dettaglio dei fondi europei: programmi e tipi di soggetto sommano al totale della riga, senza valori rotti.
+const { horizonSplit, splitHtml } = await import(join(WEB, "js", "ui", "chain.js"));
+const detail = load("horizon.json").comuni, badSplit = [];
+const areas = [...cities, ...statesDoc, nationDoc.nation].map((o) => [o.name || "Italia", o.horizon_split, o.horizon_eur, o.horizon_n]);
+for (const r of ct.rows) if (detail[r[cc.geoid]]) areas.push([r[cc.name], detail[r[cc.geoid]], r[cc.horizon_eur], r[cc.horizon_n]]);
+for (const [name, split, eur, n] of areas) {
+  const s = horizonSplit(split), sum = (rows, k) => rows.reduce((a, r) => a + r[k], 0);
+  for (const rows of [s.programmes, s.kinds]) if (Math.abs(sum(rows, "eur") - eur) > 8 || sum(rows, "n") !== n) badSplit.push(name);
+  if (/undefined|NaN|null/.test(splitHtml(split))) badSplit.push(`${name}: HTML`);
+}
+if (splitHtml(null) !== "" || splitHtml(undefined) !== "") badSplit.push("senza dettaglio");
+add("fondi_europei_dettaglio", badSplit.length === 0, badSplit.slice(0, 8).join("; ") || `${areas.length} luoghi`);
+
 const ok = checks.every((c) => c.ok);
 console.log(JSON.stringify({ ok, checks }));
 process.exit(ok ? 0 : 1);
