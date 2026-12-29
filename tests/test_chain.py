@@ -11,6 +11,8 @@ import sys
 import unittest
 from pathlib import Path
 
+from pipeline.build import counties
+
 ROOT = Path(__file__).parent.parent
 WEB_DATA = ROOT / "web" / "data"
 BASELINE = Path(__file__).parent / "fixtures" / "chain_baseline.json"
@@ -46,6 +48,66 @@ class OtherDataUntouched(unittest.TestCase):
             self.skipTest("le altre fonti sono state aggiornate: impronta di partenza non più confrontabile")
         self.assertEqual(now["lenses"], base["lenses"])
         self.assertEqual(now["columns"], base["columns"])
+
+
+def comuni_doc(rows):
+    """A counties.json with only what the chain check reads."""
+    cols = ["geoid", "population", "startups_n", "pmi_n", "incubators_n", "innov", "hightech_n", "asia_n", "hightech"]
+    return {"columns": cols, "rows": rows}
+
+
+class ChainCheck(unittest.TestCase):
+    GOOD = [["000001", 4_999, 1, 0, 0, None, 2.0, 10.0, None], ["000002", 5_000, 0, 0, 0, 0.0, 2.0, 10.0, 0.2]]
+
+    def broken(self, row, col, value):
+        rows = [list(r) for r in self.GOOD]
+        doc = comuni_doc(rows)
+        rows[row][doc["columns"].index(col)] = value
+        return counties.chain_problems(doc)
+
+    def test_good_rows_pass(self):
+        self.assertEqual(counties.chain_problems(comuni_doc(self.GOOD)), [])
+
+    def test_rate_below_the_threshold_fails(self):
+        self.assertTrue(self.broken(0, "innov", 2.0))
+        self.assertTrue(self.broken(0, "hightech", 0.0))
+
+    def test_missing_count_or_rate_fails(self):
+        self.assertTrue(self.broken(0, "hightech_n", None))
+        self.assertTrue(self.broken(1, "innov", None))
+
+    def test_part_larger_than_the_whole_fails(self):
+        self.assertTrue(self.broken(1, "hightech_n", 11.0))
+
+
+@unittest.skipUnless((WEB_DATA / "counties.json").exists(), "web/data non costruito")
+class Published(unittest.TestCase):
+    def test_all_comuni_follow_the_threshold(self):
+        doc = load("counties.json")
+        self.assertEqual(len(doc["rows"]), 7896)
+        self.assertEqual(counties.chain_problems(doc), [])
+
+    def test_only_counts_never_a_business(self):
+        """FR-004: no name, tax code or site of a business (or beneficiary) in what the browser gets."""
+        banned = {"denominazione", "ragione_sociale", "codice_fiscale", "cf", "sito", "url_impresa", "piva", "vat",
+                  "vatnumber", "organisationid", "organisationurl"}
+
+        def keys(x):
+            if isinstance(x, dict):
+                for k, v in x.items():
+                    yield k.lower()
+                    yield from keys(v)
+            elif isinstance(x, list):
+                for v in x:
+                    if isinstance(v, (dict, list)):
+                        yield from keys(v)
+
+        for name in ("cities.json", "states.json", "nation.json", "counties.json", "horizon.json"):
+            if (WEB_DATA / name).exists():
+                doc = load(name)
+                self.assertEqual(set(keys(doc)) & banned, set(), name)
+                if name == "counties.json":
+                    self.assertEqual(set(doc["columns"]) & banned, set())
 
 
 if __name__ == "__main__":

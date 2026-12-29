@@ -213,6 +213,32 @@ def _load(web_dir, name):
     return json.loads(p.read_text()) if p.exists() else None
 
 
+# the innovation chain: rate → what it is the rate of (counts that are always there, whatever the population)
+CHAIN = {"innov": ("startups_n", "pmi_n", "incubators_n"), "hightech": ("hightech_n", "asia_n")}
+
+
+def chain_problems(doc: dict) -> list[str]:
+    """Every municipality: no rate of its own under RATE_MIN_POP, a rate from there up, counts always present."""
+    out = []
+    ix = {c: i for i, c in enumerate(doc["columns"])}
+    for r in doc["rows"]:
+        g, pop = r[ix["geoid"]], r[ix["population"]]
+        for key, counts in CHAIN.items():
+            if key not in ix:
+                continue
+            missing = [c for c in counts if r[ix[c]] is None or r[ix[c]] < 0]
+            if missing:
+                out.append(f"{g}: conteggi mancanti o negativi {missing}")
+            has, small = r[ix[key]] is not None, pop is None or pop < innovation.RATE_MIN_POP
+            if has and small:
+                out.append(f"{g}: {key} pubblicato con {pop} abitanti (soglia {innovation.RATE_MIN_POP})")
+            elif not has and not small and not missing and not (key == "hightech" and not r[ix["asia_n"]]):
+                out.append(f"{g}: {key} mancante con {pop} abitanti")
+        if "hightech_n" in ix and None not in (r[ix["hightech_n"]], r[ix["asia_n"]]) and r[ix["hightech_n"]] > r[ix["asia_n"]] + 0.01:
+            out.append(f"{g}: più addetti ad alta tecnologia che addetti")
+    return out
+
+
 def check(web_dir) -> list[tuple[str, str]]:
     doc = _load(web_dir, "counties.json")
     if doc is None:
@@ -256,6 +282,8 @@ def check(web_dir) -> list[tuple[str, str]]:
         c = rec.get("cell")
         if c is not None and owner and not (0 <= c < len(owner) and owner[c] >= 0):
             bad.append(f"{g}: cell non di terra italiana")
+    if set(CHAIN) <= set(ix):
+        bad += chain_problems(doc)
     # i comuni sommati danno le città e l'Italia
     pops = {r[ix["geoid"]]: r[ix["population"]] for r in rows} if "population" in ix and "geoid" in ix else {}
     wrong = [c["id"] for c in cities if all(pops.get(g) is not None for g in c["counties"])

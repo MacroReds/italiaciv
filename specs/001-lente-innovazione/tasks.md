@@ -33,7 +33,7 @@ Formato: `[ID] [P?] [Story] descrizione`. `[P]` = può procedere in parallelo, s
 **Independent Test**: aprire i cinque comuni a 375 px e confrontare con quickstart.md.
 
 - [X] T005 [US1] Pubblicare `hightech_n`, `asia_n`, `hightech` in `pipeline/build/counties.py`, `pipeline/build/cities.py` (province e Italia) e `pipeline/build/states.py`; estendere il controllo delle colonne in `counties.py` e aggiungere l'alta tecnologia a `tests/verifica_comuni.py`
-- [ ] T006 [US1] Aggiungere a `pipeline/build/counties.py` il controllo su tutti i 7.896 comuni: nessun tasso della catena sotto i 5.000 abitanti, conteggi sempre presenti; test in `tests/test_chain.py`, che controlla anche che in `web/data` non compaiano campi con nomi o codici fiscali di imprese (SC-002, FR-004, FR-008)
+- [X] T006 [US1] Aggiungere a `pipeline/build/counties.py` il controllo su tutti i 7.896 comuni: nessun tasso della catena sotto i 5.000 abitanti, conteggi sempre presenti; test in `tests/test_chain.py`, che controlla anche che in `web/data` non compaiano campi con nomi o codici fiscali di imprese (SC-002, FR-004, FR-008)
 - [ ] T007 [US1] Creare `web/js/ui/chain.js` (una funzione che disegna le righe della catena: tasso, conteggio, provenienza, provincia, regione, Italia, fonte e data) e usarla in `web/js/ui/comunePanel.js`; invariante in `tests/js/invariants.mjs` sui cinque comuni; stile in `web/css/style.css` (FR-003, FR-016)
 - [ ] T008 [US1] Usare `web/js/ui/chain.js` anche per province e regioni in `web/js/ui/infoPanel.js` e nella sezione Innovazione di `web/js/ext/cityView/screen.js`, senza togliere distintivo e settori (FR-019)
 
