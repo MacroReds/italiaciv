@@ -2,7 +2,7 @@
 
 Generato da `uv run python -m pipeline.fonti` a partire da `web/data/sources.json` (registro delle fonti più i manifest dei download). Non modificare a mano: rigenerare dopo ogni `pipeline fetch`/`process`.
 
-27 fonti usate, 313 file scaricati.
+28 fonti usate, 315 file scaricati.
 
 ## Quotazioni immobiliari OMI, 1° semestre 2026 (`ade_omi`)
 
@@ -15,6 +15,19 @@ Generato da `uv run python -m pipeline.fonti` a partire da `web/data/sources.jso
 | File | URL | Scaricato il | Byte |
 |---|---|---|---|
 | `omi_2026_1.zip` | https://www.agenziaentrate.gov.it/portale/schede/fabbricatiterreni/omi/forniture-dati-omi | 2026-11-27 | 112.260.213 |
+
+## CORDIS: partecipazioni italiane a Horizon 2020 e Horizon Europe (`cordis_horizon`)
+
+- **Editore:** Commissione europea, CORDIS
+- **Pagina:** https://data.europa.eu/data/datasets/cordis-eu-research-projects-under-horizon-europe-2021-2027
+- **Licenza:** Riuso consentito citando la fonte (Decisione 2011/833/UE della Commissione). © Unione europea, CORDIS; la somma per comune è un'elaborazione di italiaciv
+- **Edizione:** CORDIS, Horizon 2020 e Horizon Europe, dati del 27/11/2026
+- **Serve per:** Fondi europei per la ricerca: euro per abitante sulla mappa; contributi e partecipazioni per comune, provincia, regione e Italia
+
+| File | URL | Scaricato il | Byte |
+|---|---|---|---|
+| `cordis-HORIZONprojects-csv.zip` | https://cordis.europa.eu/data/cordis-HORIZONprojects-csv.zip | 2026-12-29 | 38.637.598 |
+| `cordis-h2020projects-csv.zip` | https://cordis.europa.eu/data/cordis-h2020projects-csv.zip | 2026-12-29 | 55.311.377 |
 
 ## ETOPO 2022 15 Arc-Second Global Relief Model (`etopo`)
 
