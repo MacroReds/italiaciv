@@ -134,6 +134,10 @@ collega); in Italia vogliono dire quanto segue. Ogni lente sostituita porta in l
 | lenti `forest`, `farmland`, `developed` | quote WorldCover 2021 dell'esagono | `worldcover` |
 | lente `home` | valore di compravendita OMI delle abitazioni civili, €/m² (formato `float`, unità `€/m²`, scala log) | `ade_omi` + `istat_sezioni` |
 | lente e colonna `poverty` | **non un tasso di povertà**: quota dei contribuenti con reddito complessivo tra 0 e 10.000 € (MEF). Etichetta «Redditi bassi» | `mef_redditi` |
+| famiglia di lenti `innovazione` (nuova) | in lenses.json `families`; le sue lenti (`hightech`, `startups`, `horizon`) portano `family`, `short`, `cite`: una voce sola nel menu, la misura si sceglie nella legenda. Mai sommate | `build/lenses.py`, `build/chain.py` |
+| lente `startups` | **significato cambiato il 29/12/2026**: startup e PMI innovative ogni 10.000 residenti, del **comune** da 5.000 abitanti in su, della provincia sotto. Prima era sempre il tasso della provincia. I link `#lens=startups` restano validi | `registro_startup` |
+| lente e campi `hightech`, `hightech_n`, `asia_n` (nuovi) | quota di addetti delle imprese nelle divisioni ad alta tecnologia di Eurostat, e i due conteggi | `istat_asia` (`build/hightech.py`) |
+| lente `horizon`, campi `horizon_n`, `horizon_eur`, `horizon_pc`, `horizon_split` (nuovi) | partecipazioni, euro ed euro per residente di Horizon 2020 e Horizon Europe, e il dettaglio per programma e tipo di soggetto (formato `usd` = moneta, in euro) | `cordis_horizon` (`build/horizon.py`) |
 | lenti americane assenti | `broadband`, `commute`, `homeownership`, `uninsured`, `faith`, `faith_tradition`, `amenities`, `disasters`, `veterans`: tolte (nessun equivalente scelto) | |
 
 La tabella cresce fase per fase: ogni scelta su un id si registra qui nello stesso commit che la introduce.

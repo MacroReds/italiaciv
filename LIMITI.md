@@ -101,10 +101,7 @@ Niente viene escluso in silenzio: se manca, è scritto qui. Le fonti escluse per
   di dimostrare di essere umani) e le note legali ne vietano la distribuzione, quindi si pubblicano solo i conteggi per
   comune e i file grezzi restano fuori da git; gli incubatori sono un conteggio, non simboli con il nome. I file non
   hanno il codice ISTAT: il comune si abbina per sigla di provincia e nome (startup 11.572, PMI 3.314, incubatori 71;
-  le 11 rimaste hanno la sede all'estero). La lente somma startup e PMI (le due sezioni si escludono) e mostra il
-  **tasso della provincia** su tutti i suoi esagoni: per comune i numeri sono troppo piccoli (con una sola impresa un
-  paese di 300 abitanti supererebbe Milano). Il tasso del comune è nella scheda solo dai 5.000 abitanti in su (10.000 fino
-  al 28/12/2026); il conteggio sempre. Conta la sede legale, non dove si lavora; dove una regione ha finanziato bandi (la Campania, per
+  le 11 rimaste hanno la sede all'estero). La lente somma startup e PMI (le due sezioni si escludono). Conta la sede legale, non dove si lavora; dove una regione ha finanziato bandi (la Campania, per
   esempio) le iscrizioni crescono anche per questo. «Startup innovativa» è uno status che scade: chi cresce esce
   dall'elenco, e una parte si ritrova fra le PMI. Il registro non dice chi ha finanziato le imprese.
   Nel consigliere Innovazione le quote a prevalenza femminile e giovanile si confrontano **solo per regione**, e solo
@@ -112,6 +109,25 @@ Niente viene escluso in silenzio: se manca, è scritto qui. Le fonti escluse per
   classifica (con la soglia a 50 Frosinone era prima con 16 imprese su 59). Lo **scarto** fra il posto per laureati e
   quello per imprese innovative è una differenza fra due classifiche, non una stima; i laureati sono contati dove
   vivono, le imprese dove hanno la sede legale. La tabella si apre sulle province con più laureati della media italiana.
+
+- **La catena dell'innovazione** (lenti `hightech`, `startups`, `horizon`): tre misure affiancate, **mai un indice**. Nessuna
+  misura l'innovazione in sé: insieme mostrano dove un territorio è forte e dove si ferma.
+  - **Soglia di 5.000 abitanti.** Da lì in su il comune ha il suo tasso; sotto, mappa e scheda mostrano quello della
+    provincia e lo dicono (5.522 comuni su 7.896). I conteggi ci sono sempre. La soglia toglie i casi estremi, non tutto
+    il rumore: fra 5.000 e 10.000 abitanti, 104 comuni su 1.172 superano la media italiana di imprese innovative con
+    una, due o tre imprese.
+  - **Alta tecnologia** (`istat_asia` 2024): addetti nelle divisioni Ateco 21, 26, 59–63 e 72, l'elenco di Eurostat, su
+    tutti gli addetti delle imprese. ASIA conta solo le imprese: università pubbliche ed enti come il CNR sono fuori. A
+    due cifre una divisione è larga (la 59 comprende i cinema) e un solo stabilimento può decidere un comune.
+  - **Fondi europei** (`cordis_horizon`, dati del 27/11/2026): contributo netto di Horizon 2020 e Horizon Europe, per
+    **sede di chi lo riceve**. Il CNR porta a Roma anche i suoi istituti altrove. CORDIS non ha il codice ISTAT: si
+    abbina il nome della città e si colloca il 98,9% dei fondi. I 118 milioni restanti sono nel totale Italia e in
+    nessuna provincia o regione, quindi qualche frazione o comune scritto male risulta più basso del vero. Coordinate
+    e NUTS del file non si usano: sono spesso sbagliati. Horizon 2020 torna col dato della Commissione (−0,9%); per
+    Horizon Europe non c'è un totale ufficiale con cui confrontarsi. Dettagli in `docs/fonte_cordis_verifica.md`.
+  - **Restano fuori**: produzione scientifica (OpenAlex, chiave o copia enorme), brevetti UIBM (nessun dataset aperto per
+    comune), spin-off universitari (nessun elenco aperto), venture capital (dati a licenza), OpenCoesione (pesa verso il Sud
+    per costruzione), Italian Rainforest (nessun export, licenza del database da confermare).
 
 ## Livelli dell'originale non presenti
 

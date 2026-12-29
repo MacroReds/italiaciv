@@ -181,6 +181,12 @@ Also, per state:
 }
 ```
 
+**La catena dell'innovazione (italiaciv).** `chain`: `{"rate_min_pop": 5000, "measures": [{"lens", "short", "source", "cite"}]}`,
+le misure nell'ordine in cui si mostrano. cities.json, states.json e `nation` hanno `hightech_n`, `asia_n`, `hightech` (0..1),
+`horizon_n`, `horizon_eur`, `horizon_pc` e `horizon_split` (come una voce di horizon.json). counties.json ha le stesse colonne
+senza `horizon_split`; `innov`, `hightech` e `horizon_pc` sono null sotto `rate_min_pop`, i conteggi mai. `horizon_note`:
+`{vintage, coverage: {eur_share, rows_share, unmatched_eur}, text}`. I fondi non collocati sono in `nation` e in nessuna area.
+
 ## lenses.json
 
 Produced by `pipeline/build/lenses.py`.
@@ -200,6 +206,11 @@ Produced by `pipeline/build/lenses.py`.
   }]
 }
 ```
+
+**Famiglie di lenti (italiaciv).** `"families": [{"id", "name", "icon", "emoji", "group", "default"}]` è facoltativo: più lenti
+in una voce sola del menu. Una lente di una famiglia ha `family` (id della famiglia), `short` (nome nel selettore della
+legenda), `cite` (fonte, data e licenza in una riga) e una `note` di al massimo 200 caratteri. `default` è la lente che si apre.
+`check` controlla tutto questo.
 
 **Categorical lenses** (`"format": "category"`): each value is an integer index into `categories` (or null);
 `"categories": [{"id": "catholic", "name": "Catholic", "color": "#…", "description"?: "…"}]` (≥ 2), `ramp` = the
@@ -275,6 +286,20 @@ one icon per cell at low zoom (the highest-ranked type wins) and may show more w
 `summary.national` has every type in `types`; `summary.states` has, per state abbr with at least one item, the types
 present there. `value` is the sum of the items' `value` (nulls skipped), or `null` for a type whose values are not
 additive: oil and gas items each carry their whole play's area, so summing them is meaningless.
+
+## horizon.json (italiaciv, su richiesta)
+
+Il dettaglio dei fondi europei di un comune, da `build/horizon.py`. Si scarica aprendo la scheda di un comune che ne ha.
+
+```jsonc
+{
+  "vintage": "CORDIS, Horizon 2020 e Horizon Europe, dati del 27/11/2026",
+  "comuni": {"015146": {"h2020": {"public": [n, eur], "company": [n, eur], "sme": [n, eur], "other": [n, eur]}, "he": {}}}
+}
+```
+
+Coppie `[partecipazioni, euro]`: `public` = università, enti di ricerca e pubblici; `sme` = PMI; `company` = le altre imprese (i
+due gruppi non si sovrappongono); `other` = fondazioni, associazioni, non dichiarato. Solo i comuni con almeno una partecipazione.
 
 ## hexcomuni.json (italiaciv)
 

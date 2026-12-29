@@ -52,8 +52,8 @@ Misure fatte il 29/12/2026 sui file veri, con script di prova fuori dal repo. Va
 | Progetti con almeno un italiano | 7.893 | 7.900 | +0,1% |
 | Partecipazioni, tutti i ruoli | 17.176 | 17.243 | +0,4% |
 
-- La copia letta dell'allegato è quella di neth-er.eu; prima di pubblicare va citato l'originale sul sito della
-  Commissione (T022).
+- Fatto in T018: gli stessi valori sono nell'originale, SWD(2024) 29 final/2, parte 2/2, allegato VI, depositato al
+  Consiglio l'8/12/2025 con la rettifica (indirizzo in `docs/fonte_cordis_verifica.md`).
 - **Horizon Europe**: 5.330 milioni nel file. Non ho trovato un totale ufficiale per l'Italia alla stessa data; si
   dichiara.
 - **Edizione**: file del 27/11/2026, pubblicati il 4/12/2026.
