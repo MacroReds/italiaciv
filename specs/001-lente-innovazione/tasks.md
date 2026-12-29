@@ -60,7 +60,7 @@ Formato: `[ID] [P?] [Story] descrizione`. `[P]` = può procedere in parallelo, s
 
 **Independent Test**: prova 5 di quickstart.md.
 
-- [ ] T015 [US3] Aggiungere i campi dell'alta tecnologia in `web/js/ext/advisors/core/data.js` e la tabella «La catena» (province e regioni, una colonna per misura con il suo conteggio) in cima a `web/js/ext/advisors/views/innovation.js`; il selettore mappa del pannello usa le stesse misure (FR-002, FR-015)
+- [X] T015 [US3] Aggiungere i campi dell'alta tecnologia in `web/js/ext/advisors/core/data.js` e la tabella «La catena» (province e regioni, una colonna per misura con il suo conteggio) in cima a `web/js/ext/advisors/views/innovation.js`; il selettore mappa del pannello usa le stesse misure (FR-002, FR-015)
 - [ ] T016 [US3] Rivedere in `web/js/ext/advisors/views/innovation.js` testi e tabelle esistenti che ripetono la catena o citano i 10.000 abitanti, e provare il pannello a 375 px (FR-016)
 
 ## Phase 6: User Story 4 - Fondi europei per tipo di soggetto (P3)
