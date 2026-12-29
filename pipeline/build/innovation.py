@@ -4,8 +4,8 @@
 registro_startup checks it). Certified incubators are counted apart. Only counts: never a company.
 
 The rate per 10,000 residents is noisy where few people live (one business in a village of 300 outranks Milan), so:
-- on the MAP the rate is the PROVINCE's, painted on every hex of the province (``province_rate``);
-- for a MUNICIPALITY the rate is given only from ``RATE_MIN_POP`` residents up (null below), the count always.
+- for a MUNICIPALITY the rate is given only from ``RATE_MIN_POP`` residents up (null below), the count always;
+- on the MAP a municipality has its own rate from there up, its PROVINCE's below (``comune_or_province``).
 """
 
 from __future__ import annotations

@@ -22,7 +22,7 @@ from ..core.store import load_interim, write_web
 from ..sources.istat_codici import remap
 from .cities import ring_centroid
 from .comuni import Comuni, table_for
-from . import hightech, innovation
+from . import chain, hightech, innovation
 from .growth import BASELINE_YEAR, rate
 
 REQUIRES = ["_world", "istat_confini", "istat_popolazione", "istat_asia", "istat_occupati_2021",
@@ -103,17 +103,27 @@ def comune_table(C: Comuni) -> dict[str, dict[str, float | None]]:
     t["foreign_born"] = {c: (round(foreign[c] / C.population.get(c), 4) if foreign.get(c) is not None
                              and C.population.get(c) else None) for c in C.codes}
     # imprese innovative (startup + PMI): ogni comune è negli elenchi nazionali, quindi un comune assente ne ha 0. Il
-    # tasso del comune c'è solo da RATE_MIN_POP residenti in su; la mappa usa quello della provincia (innovation.py).
+    # tasso del comune c'è solo da RATE_MIN_POP residenti in su; sotto, la mappa usa quello della provincia (innovation.py).
     for key, lst in (("startups_n", "startup"), ("pmi_n", "pmi"), ("incubators_n", "incubatori")):
         t[key] = {c: innovation.count(c, lst) for c in C.codes}
     t["innov"] = {c: innovation.comune_rate(c, C.population.get(c)) for c in C.codes}
-    t["innov_province"] = innovation.province_rate(C.info, C.population, C.codes)
+    t["innov_map"] = chain_map(C, t["innov"], innovation.province_rate(C.info, C.population, C.codes))
     # addetti ad alta tecnologia (ASIA): conteggi sempre, quota del comune solo dalla stessa soglia
     own = {c: hightech.totals([c]) for c in C.codes}
     for key in ("hightech_n", "asia_n"):
         t[key] = {c: own[c][key] for c in C.codes}
     t["hightech"] = {c: innovation.comune_or_province(own[c]["hightech"], None, C.population.get(c)) for c in C.codes}
+    members: dict[str, list[str]] = {}
+    for c in C.codes:
+        members.setdefault(C.info[c]["province"], []).append(c)
+    area = {p: hightech.totals(m)["hightech"] for p, m in members.items()}
+    t["hightech_map"] = chain_map(C, t["hightech"], {c: area[C.info[c]["province"]] for c in C.codes})
     return t
+
+
+def chain_map(C: Comuni, own: dict, province: dict) -> dict:
+    """What the map paints for a measure of the innovation chain: the municipality's rate, or its province's."""
+    return {c: innovation.comune_or_province(own[c], province[c], C.population.get(c)) for c in C.codes}
 
 
 def hex_weights(world: dict, C: Comuni, proj: MapProjection, grid: HexGrid):
@@ -183,6 +193,22 @@ def lens(id_, group, name, icon, emoji, unit, fmt, scale, ramp, higher_is, sourc
     if note:
         out["note"] = note
     return out
+
+
+# The innovation chain (specs/001-lente-innovazione): one family in the picker, one lens per measure, never one index.
+FAMILIES = [{"id": "innovazione", "name": "Innovazione", "icon": "l-startups", "emoji": "🚀", "group": "knowledge",
+             "default": "hightech"}]
+_MIN = f"{innovation.RATE_MIN_POP:,}".replace(",", ".")
+CHAIN_RULE = (f"Un comune con almeno {_MIN} abitanti ha il suo valore, uno più piccolo quello della sua provincia; poi "
+              "media sui comuni dell'esagono pesando i residenti.")
+CHAIN_SMALL = f"Sotto {_MIN} abitanti: valore provinciale."
+
+
+def chain_lens(id_, name, unit, fmt, ramp, description, values, note, scale="linear"):
+    m = next(x for x in chain.measures() if x["lens"] == id_)
+    return {**lens(id_, "knowledge", name, "l-startups", "🚀", unit, fmt, scale, ramp, "neutral", m["source"],
+                   description, values, note),
+            "family": "innovazione", "short": m["short"], "cite": m["cite"]}
 
 
 def build() -> None:
@@ -265,19 +291,22 @@ def build() -> None:
              f"Residenti di 25 anni e più con un titolo terziario (laurea di primo o secondo livello, dottorato), "
              f"sul totale dei residenti di 25 anni e più: ISTAT, censimento permanente, {t['_edu_year']}." + DOMAIN_NOTE,
              mask(col("bachelors", 4))),
-        lens("startups", "knowledge", "Innovazione", "l-startups", "🚀",
-             "imprese innovative ogni 10.000 abitanti, per provincia", "float",
-             "linear", ["#2b3a40", "#1f5560", "#14797f", "#13a39a", "#4fd8b4", "#d9fbe8"], "neutral", "registro_startup",
-             "Startup e PMI innovative iscritte alle sezioni speciali del Registro delle imprese, contate nel comune "
-             "della sede legale, ogni 10.000 residenti DELLA PROVINCIA: ogni esagono prende il valore della sua "
-             "provincia (fonte: startup.registroimprese.it, InfoCamere – MIMIT, elenchi del "
-             f"{innovation.italian_date()})." + DOMAIN_NOTE,
-             mask(col("innov_province", 2)),
-             note="Per provincia perché i numeri sono piccoli: per comune una sola impresa in un paese di 300 abitanti "
-                  "supererebbe Milano. Il tasso del comune è nella sua scheda, dai "
-                  + f"{innovation.RATE_MIN_POP:,}".replace(",", ".") + " abitanti in su. "
-                  "Conta la sede legale, non dove si lavora; dove una regione ha finanziato bandi "
-                  "(la Campania, per esempio) le iscrizioni crescono anche per questo."),
+        chain_lens("hightech", "Innovazione: alta tecnologia", "quota degli addetti delle imprese", "pct",
+                   ["#241a3a", "#46307a", "#6a4fc0", "#8f7fe6", "#bdb3f7", "#efeaff"],
+                   "Addetti delle unità locali delle imprese nelle divisioni Ateco che Eurostat classifica ad alta "
+                   f"tecnologia ({', '.join(hightech.DIVISIONS)}: farmaceutica, elettronica, media, telecomunicazioni, "
+                   f"informatica, ricerca e sviluppo), sul totale degli addetti: ISTAT, ASIA {C.asia_year}. "
+                   + CHAIN_RULE + DOMAIN_NOTE, mask(col("hightech_map", 4)),
+                   "Addetti in farmaceutica, elettronica, informatica, telecomunicazioni, media e ricerca privata. Non "
+                   "misura l'innovazione. Esclusi università ed enti pubblici. " + CHAIN_SMALL),
+        chain_lens("startups", "Innovazione: imprese innovative", "imprese innovative ogni 10.000 abitanti", "float",
+                   ["#2b3a40", "#1f5560", "#14797f", "#13a39a", "#4fd8b4", "#d9fbe8"],
+                   "Startup e PMI innovative iscritte alle sezioni speciali del Registro delle imprese, contate nel "
+                   "comune della sede legale, ogni 10.000 residenti (fonte: startup.registroimprese.it, InfoCamere – "
+                   f"MIMIT, elenchi del {innovation.italian_date()}). " + CHAIN_RULE + DOMAIN_NOTE,
+                   mask(col("innov_map", 2)),
+                   "Startup e PMI iscritte al Registro, per sede legale. Chi cresce esce dall'elenco; i bandi "
+                   "regionali alzano il numero. " + CHAIN_SMALL),
         lens("forest", "land", "Boschi", "l-forest", "🌲", "quota della terra dell'esagono", "pct", "linear",
              ["#0b1f0f", "#14401c", "#1f6b2b", "#3a9443", "#7fc07a", "#d5efcd"], "neutral", "worldcover",
              "Quota della terra dell'esagono coperta da alberi (ESA WorldCover 2021, classe 10).",
@@ -291,5 +320,5 @@ def build() -> None:
              "Quota della terra dell'esagono a superficie costruita (ESA WorldCover 2021, classe 50).",
              land["developed"], domain=[0, 1]),
     ]
-    write_web("lenses.json", {"vintage": f"ISTAT, MEF, OMI e Registro delle imprese, {C.pop_year}", "groups": GROUPS, "lenses": lenses})
+    write_web("lenses.json", {"vintage": f"ISTAT, MEF, OMI e Registro delle imprese, {C.pop_year}", "groups": GROUPS, "families": FAMILIES, "lenses": lenses})
     print(f"    {len(lenses)} lenses; {len(placed)} municipalities without a sample point placed at their centre")

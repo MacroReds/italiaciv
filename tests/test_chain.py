@@ -19,6 +19,7 @@ BASELINE = Path(__file__).parent / "fixtures" / "chain_baseline.json"
 CHAIN_LENSES = {"hightech", "startups", "horizon"}
 CHAIN_COLUMNS = {"innov", "hightech_n", "asia_n", "hightech", "horizon_n", "horizon_eur", "horizon_pc"}
 CHAIN_SOURCES = {"registro_startup", "cordis_horizon"}
+MIN_POP = 5_000
 
 
 def load(name):
@@ -86,6 +87,38 @@ class Published(unittest.TestCase):
         doc = load("counties.json")
         self.assertEqual(len(doc["rows"]), 7896)
         self.assertEqual(counties.chain_problems(doc), [])
+
+    def test_the_family_and_its_lenses(self):
+        doc = load("lenses.json")
+        fam = {f["id"]: f for f in doc["families"]}["innovazione"]
+        self.assertEqual(fam["default"], "hightech")
+        chain = [l for l in doc["lenses"] if l.get("family") == "innovazione"]
+        self.assertEqual([l["id"] for l in chain], [m["lens"] for m in load("nation.json")["chain"]["measures"]])
+        for l in chain:
+            self.assertEqual(l["higher_is"], "neutral")
+            self.assertTrue(l["short"] and l["cite"])
+            self.assertLessEqual(len(l["note"]), 200, l["id"])
+            self.assertIn("5.000 abitanti", l["note"])
+
+    def test_the_map_paints_the_comune_or_its_province(self):
+        """Hexes that belong to one municipality only: its own rate from the threshold up, else its province's."""
+        doc, hexes = load("counties.json"), load("hexcomuni.json")["cells"]
+        ix = {c: i for i, c in enumerate(doc["columns"])}
+        prov = {c["id"]: c for c in load("cities.json")}
+        lenses = {l["id"]: l["values"] for l in load("lenses.json")["lenses"]}
+        for lens, own, area, tol in (("hightech", "hightech", "hightech", 1e-4), ("startups", "innov", "innov_per10k", 0.01)):
+            same = seen = small = 0
+            for cell, v in hexes.items():
+                if len(v) != 2 or lenses[lens][int(cell)] is None:
+                    continue
+                r = doc["rows"][v[0]]
+                big = r[ix["population"]] >= MIN_POP
+                want = r[ix[own]] if big else prov[r[ix["cbsa"]]][area]
+                seen += 1
+                small += not big
+                same += abs(lenses[lens][int(cell)] - want) <= tol
+            self.assertGreater(small, 100)
+            self.assertGreater(same / seen, 0.99, f"{lens}: {same}/{seen}")  # the rest: slivers of a neighbour under 10 ha
 
     def test_only_counts_never_a_business(self):
         """FR-004: no name, tax code or site of a business (or beneficiary) in what the browser gets."""
