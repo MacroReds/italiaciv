@@ -12,6 +12,7 @@ import { popSeries, rankCount, resourceValue, LAND } from "./model.js";
 import { citizensHtml, mountCitizens } from "./citizens.js";
 import { badgeHtml, cityDistricts, districtsHtml } from "./districts.js";
 import { jobsTotal } from "../../jobs.js";
+import { chainHtml } from "../../ui/chain.js";
 
 // Optional data this map does not have (italiaciv: citizens, districts…): set by render() from h.omitted.
 let OMIT = new Set();
@@ -226,7 +227,7 @@ function specialtyHtml(c, nat) {
     <b>Startup specializzate: ${esc(label)}</b> · ${int(b.n)} su ${int(c.startups)}, ${pct(b.share, 0)} contro ${pct(b.nat_share, 0)} in Italia (×${fx(b.lq, 1)})</p>`;
 }
 
-function startupsHtml(c, n, nat) {
+function startupsHtml(c, n, nat, reg) {
   if (c.innov == null) return "";
   const per = (x) => (x == null ? "–" : fx(x, 1));
   const list = c.innov_comuni || [];
@@ -235,13 +236,9 @@ function startupsHtml(c, n, nat) {
   const rest = list.length > 12 ? ` · <span class="muted">altri ${list.length - 12} comuni: ${int(list.slice(12).reduce((a, [, k]) => a + k, 0))}</span>` : "";
   const minPop = nat.innov_note?.rate_min_pop || 5000;
   return `
-    <h4 class="cv-h4">Imprese innovative <span class="muted">startup e PMI, sede legale</span></h4>
-    <div class="cv-gdp">
-      <div><span class="lbl">Startup e PMI innovative</span><b>${int(c.innov)}</b><small>${int(c.startups)} startup · ${int(c.pmi)} PMI</small></div>
-      <div><span class="lbl">Ogni 10.000 abitanti</span><b>${per(c.innov_per10k)}</b>${
-        n.innov_per10k != null ? `<small class="${c.innov_per10k >= n.innov_per10k ? "good" : "bad"}">Italia ${per(n.innov_per10k)}</small>` : ""}</div>
-      <div><span class="lbl">Incubatori certificati</span><b>${int(c.incubators || 0)}</b><small>${n.incubators ? `su ${int(n.incubators)} in Italia` : ""}</small></div>
-    </div>
+    <h4 class="cv-h4">Innovazione <span class="muted">misure affiancate</span></h4>
+    ${chainHtml({ own: c, reg, nation: nat })}
+    <p class="cv-note">Incubatori certificati: <b>${int(c.incubators || 0)}</b>${n.incubators ? ` su ${int(n.incubators)} in Italia` : ""}</p>
     ${specialtyHtml(c, nat)}
     ${sectorsHtml(c, n, nat)}
     ${list.length ? `<h4 class="cv-h4">Comuni <span class="muted">imprese innovative (ogni 10.000 abitanti, dai ${int(minPop)} in su)</span></h4><p class="cv-note cv-st-list">${shown}${rest}</p>` : `<p class="muted cv-note">Nessuna startup o PMI innovativa con sede in questa provincia.</p>`}
@@ -286,7 +283,7 @@ function economy(m) {
         usPerCap ? `<small class="${perCap >= usPerCap ? "good" : "bad"}">Italia ${money(usPerCap)}</small>` : ""}</div>
       <div><span class="lbl">Quota del valore aggiunto italiano</span><b>${c.gdp != null && n.gdp ? pct(c.gdp / n.gdp, 2) : "–"}</b><small>${pct(c.population / n.population, 2)} degli abitanti</small></div>
     </div>
-    ${startupsHtml(c, n, nat)}
+    ${startupsHtml(c, n, nat, m.region)}
     <h4 class="cv-h4">Rese <span class="muted">posizione tra le città</span></h4>
     <div class="cv-yields">${yields}</div>
     <h4 class="cv-h4">Valore aggiunto per settore <span class="muted">tacca = quota italiana</span></h4>

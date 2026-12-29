@@ -2,6 +2,7 @@
 import { compact, euros, eurM2, eurM2Month, esc, fx, int, money, pct, yieldValue } from "../format.js";
 import { icon, glyph } from "./icon.js";
 import { jobsTotal } from "../jobs.js";
+import { chainHtml } from "./chain.js";
 
 // Industry → a "district" glyph: SVG icons i-<key> from icons.js; these emoji are only the fallback.
 export const DISTRICT_ICON = {
@@ -50,13 +51,14 @@ export function amenities(o, n) {
     ["l-home", "🏠", "Valore delle case", "home_value", eurM2, null],
     ["l-homeownership", "🔑", "Affitto al mese", "median_rent", eurM2Month, false],
     [null, "⚖️", "Affitto ÷ reddito", "rent_burden", (x) => pct(x), false],
-    ["l-startups", "🚀", "Imprese innovative (startup e PMI)", "innov", (x) => (x == null ? "–" : int(x)), null, false],
-    [null, "➗", "Imprese innovative ogni 10.000 abitanti", "innov_per10k", (x) => (x == null ? "–" : fx(x, 1)), null],
-    [null, "🐣", "Incubatori certificati", "incubators", (x) => (x == null ? "–" : int(x)), null, false],
   ].filter(([, , , k]) => o[k] != null || n[k] != null);
-  // compare = false: a count (the number of startups) is not compared with the national total
-  return rows.map(([ic, fb, label, k, fmt, good, compare = true]) =>
-    statRow(ic, fb, label, o[k], compare ? n[k] : null, fmt, good)).join("");
+  return rows.map(([ic, fb, label, k, fmt, good]) => statRow(ic, fb, label, o[k], n[k], fmt, good)).join("");
+}
+
+/** Sezione Innovazione di una provincia o di una regione: la catena e gli incubatori. reg: la regione (solo per una provincia). */
+export function innovationSection(o, nation, reg = null) {
+  const html = chainHtml({ own: o, reg, nation });
+  return html && { title: "Innovazione", html: html + (o.incubators ? statRow(null, "🐣", "Incubatori certificati", o.incubators, null, int, null) : "") };
 }
 
 // Occupati per settore con quoziente di localizzazione rispetto all'Italia ("specializzazione"). limit = massimo di righe (0 = tutte).

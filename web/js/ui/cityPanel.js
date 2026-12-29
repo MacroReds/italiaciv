@@ -1,10 +1,10 @@
 import { css } from "../color.js";
 import { esc } from "../format.js";
 import { isCapital } from "../world.js";
-import { yieldGrid, amenities, industries, gdpRow, popLine, growthSpan, showPanel, hidePanel } from "./infoPanel.js";
+import { yieldGrid, amenities, industries, gdpRow, popLine, growthSpan, innovationSection, showPanel, hidePanel } from "./infoPanel.js";
 
 /**
- * ctx: {w, nation, onClose, onPedia, onState(stateIndex)}
+ * ctx: {w, nation, states (states.json o null), onClose, onPedia, onState(stateIndex)}
  */
 export function openCityPanel(city, ctx) {
   const { w, nation } = ctx;
@@ -33,6 +33,7 @@ export function openCityPanel(city, ctx) {
     sections: [
       { title: "Rese", html: `<div class="yield-grid">${yieldGrid(nation, city.yields)}</div>` },
       { title: "Reddito e lavoro", html: amenities(city, n) + gdpRow(city) },
+      innovationSection(city, nation, (ctx.states || []).find((s) => s.abbr === city.states?.[0])),
       { title: "Settori · dove lavorano le persone", html: industries(city, nation) },
     ],
     foot: `Fonte: ${esc(nation.vintage)}${nation.gdp_vintage ? `; Oro: ${esc(nation.gdp_vintage)}` : ""}.

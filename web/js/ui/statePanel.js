@@ -1,7 +1,7 @@
 import { css } from "../color.js";
 import { esc, popShort } from "../format.js";
 import { isCapital } from "../world.js";
-import { yieldGrid, amenities, industries, gdpRow, popLine, growthSpan, showPanel } from "./infoPanel.js";
+import { yieldGrid, amenities, industries, gdpRow, popLine, growthSpan, innovationSection, showPanel } from "./infoPanel.js";
 
 /**
  * Apre il pannello della regione `idx` (indice in world.json states / states.json).
@@ -43,6 +43,7 @@ export function openStatePanel(idx, ctx) {
       ctx.hexSection,
       st.yields && { title: "Rese · posizione tra le regioni", html: `<div class="yield-grid">${yieldGrid(nation, st.yields, st.ranks, count)}</div>` },
       hasEcon && { title: "Reddito e lavoro", html: amenities(st, n) + gdpRow(st) },
+      hasEcon && innovationSection(st, nation),
       st.jobs && { title: "Settori principali · dove lavorano le persone", html: industries(st, nation, 8) },
       { title: "Province e città metropolitane", html: cityRows },
       !hasEcon && { title: "Dati", html: `<p class="muted">In questa versione dei dati mancano le statistiche regionali (manca states.json).</p>` },
