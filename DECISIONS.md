@@ -86,3 +86,13 @@ cercando le ipotesi di usaciv sopravvissute. Scelte:
 - **Controllo automatico del frontend** (`tests/js/invariants.mjs`, lanciato dai test): abitanti degli esagoni ≈
   residenti di ogni provincia, area dell'esagono in km², quote per settore che sommano al 100%. Rimettendo apposta
   i due errori, il controllo li segnala.
+
+### 2026-12-29 · Innovazione: una catena di misure, mai un indice
+
+- **Tre misure affiancate** (alta tecnologia, imprese innovative, fondi Horizon): un punteggio unico nasconderebbe dove la
+  catena si interrompe e chiederebbe pesi inventati.
+- **Predefinita l'alta tecnologia:** conta tutte le imprese e non dipende da bandi regionali né dalla sede di un grande ente.
+- **Soglia unica a 5.000 abitanti:** sopra il tasso del comune, sotto quello della provincia, dichiarato. Conteggi sempre.
+- **CORDIS si abbina con nome, CAP e località ISTAT,** mai con le coordinate del file, spesso sbagliate. Solo se resta un
+  comune possibile; il resto sta nel totale Italia. Col solo nome Vignola risultava a zero con 5,3 milioni.
+- **Spec Kit:** si tiene la specifica corta con requisiti numerati, non tutto l'apparato. Motivi in `SPECKIT_DIARIO.md`.

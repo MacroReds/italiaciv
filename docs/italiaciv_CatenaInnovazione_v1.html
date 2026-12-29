@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="it">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La catena dell'innovazione, italiaciv</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: una colonna di lettura, come la legenda di una carta; il diagramma e le tabelle possono allargarsi. */
+:root {
+  --bg: #f3f5f6;
+  --panel: #ffffff;
+  --ink: #17232c;
+  --muted: #55636d;
+  --rule: #d5dde2;
+  --sea: #1b4266;
+  --gold: #a5792b;
+  --land: #5f7f3a;
+  --display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --body: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1820; --panel: #16222c; --ink: #e4eaee; --muted: #9aa8b2; --rule: #2a3a46;
+    --sea: #7fb0d8; --gold: #d8b36a; --land: #9cc06a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1820; --panel: #16222c; --ink: #e4eaee; --muted: #9aa8b2; --rule: #2a3a46;
+  --sea: #7fb0d8; --gold: #d8b36a; --land: #9cc06a; color-scheme: dark;
+}
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+}
+main { max-width: 860px; margin: 0 auto; display: grid; gap: 40px; }
+section { display: grid; gap: 14px; min-width: 0; }
+h1, h2 { font-family: var(--display); font-weight: 700; line-height: 1.1; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 6vw, 3.2rem); letter-spacing: 0.01em; }
+h2 { font-size: 1.7rem; color: var(--sea); }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); }
+.lede { font-size: 1.12rem; color: var(--muted); }
+code { font-family: var(--mono); font-size: 0.88em; background: color-mix(in srgb, var(--sea) 9%, transparent); padding: 0.05em 0.35em; border-radius: 3px; }
+.figure { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 16px; overflow-x: auto; }
+.figure pre.mermaid { margin: 0; min-width: 640px; background: transparent; }
+.caption { font-size: 0.88rem; color: var(--muted); }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.stat { border-top: 3px solid var(--gold); padding-top: 8px; display: grid; gap: 2px; }
+.stat b { font-family: var(--display); font-size: 2rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1; }
+.stat span { font-size: 0.86rem; color: var(--muted); }
+.table-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 6px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+tr:last-child td { border-bottom: none; }
+td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rules { display: grid; gap: 10px; padding: 0; margin: 0; list-style: none; }
+.rules li { padding-left: 14px; border-left: 3px solid var(--land); }
+.rules li strong { font-weight: 600; }
+footer { font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 16px; }
+a { color: var(--sea); }
+a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.figure svg { min-width: 760px; width: 100%; display: block; font-family: var(--body); font-size: 14px; fill: var(--ink); }
+.figure svg .s { font-size: 11.5px; fill: var(--muted); }
+</style>
+<main>
+<section><p class="eyebrow">italiaciv · lente Innovazione · 29 dicembre 2026</p>
+<h1>La catena dell'innovazione</h1>
+<p class="lede">Tre misure affiancate, da tre fonti pubbliche. Non si sommano: servono a vedere dove un territorio è forte e dove si ferma.</p></section>
+<section><h2>Dal file alla mappa</h2>
+<div class="figure"><svg viewBox="0 0 900 300" role="img" aria-label="Tre fonti diventano tre misure, passano dalla soglia dei 5.000 abitanti e arrivano a mappa, scheda e consigliere">
+<defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--muted)"/></marker></defs><g><rect x="10" y="30" width="180" height="58" rx="6" fill="var(--panel)" stroke="var(--sea)" stroke-width="1.5"/><text x="100.0" y="55" text-anchor="middle" font-weight="600">ISTAT, ASIA</text><text x="100.0" y="74" text-anchor="middle" class="s">addetti, 2024</text></g><g><rect x="10" y="120" width="180" height="58" rx="6" fill="var(--panel)" stroke="var(--sea)" stroke-width="1.5"/><text x="100.0" y="145" text-anchor="middle" font-weight="600">Registro imprese</text><text x="100.0" y="164" text-anchor="middle" class="s">startup e PMI, 30/11/2026</text></g><g><rect x="10" y="210" width="180" height="58" rx="6" fill="var(--panel)" stroke="var(--sea)" stroke-width="1.5"/><text x="100.0" y="235" text-anchor="middle" font-weight="600">CORDIS</text><text x="100.0" y="254" text-anchor="middle" class="s">fondi Horizon, 27/11/2026</text></g><g><rect x="250" y="30" width="180" height="58" rx="6" fill="var(--panel)" stroke="var(--gold)" stroke-width="1.5"/><text x="340.0" y="55" text-anchor="middle" font-weight="600">Alta tecnologia</text><text x="340.0" y="74" text-anchor="middle" class="s">divisioni Eurostat</text></g><g><rect x="250" y="120" width="180" height="58" rx="6" fill="var(--panel)" stroke="var(--gold)" stroke-width="1.5"/><text x="340.0" y="145" text-anchor="middle" font-weight="600">Imprese innovative</text><text x="340.0" y="164" text-anchor="middle" class="s">solo conteggi</text></g><g><rect x="250" y="210" width="180" height="58" rx="6" fill="var(--panel)" stroke="var(--gold)" stroke-width="1.5"/><text x="340.0" y="235" text-anchor="middle" font-weight="600">Fondi europei</text><text x="340.0" y="254" text-anchor="middle" class="s">nome, CAP, località</text></g><g><rect x="490" y="120" width="170" height="58" rx="6" fill="var(--panel)" stroke="var(--gold)" stroke-width="1.5"/><text x="575.0" y="145" text-anchor="middle" font-weight="600">Soglia 5.000 ab.</text><text x="575.0" y="164" text-anchor="middle" class="s">sopra comune, sotto provincia</text></g><g><rect x="720" y="30" width="170" height="58" rx="6" fill="var(--panel)" stroke="var(--land)" stroke-width="1.5"/><text x="805.0" y="55" text-anchor="middle" font-weight="600">Mappa e legenda</text><text x="805.0" y="74" text-anchor="middle" class="s">una misura alla volta</text></g><g><rect x="720" y="120" width="170" height="58" rx="6" fill="var(--panel)" stroke="var(--land)" stroke-width="1.5"/><text x="805.0" y="145" text-anchor="middle" font-weight="600">Scheda</text><text x="805.0" y="164" text-anchor="middle" class="s">le tre affiancate</text></g><g><rect x="720" y="210" width="170" height="58" rx="6" fill="var(--panel)" stroke="var(--land)" stroke-width="1.5"/><text x="805.0" y="235" text-anchor="middle" font-weight="600">Consigliere</text><text x="805.0" y="254" text-anchor="middle" class="s">province e regioni</text></g><g fill="none" stroke="var(--muted)" stroke-width="1.5"><path d="M190 59 L247 59" marker-end="url(#a)"/><path d="M190 149 L247 149" marker-end="url(#a)"/><path d="M190 239 L247 239" marker-end="url(#a)"/><path d="M430 59 L487 149" marker-end="url(#a)"/><path d="M430 149 L487 149" marker-end="url(#a)"/><path d="M430 239 L487 149" marker-end="url(#a)"/><path d="M660 149 L717 59" marker-end="url(#a)"/><path d="M660 149 L717 149" marker-end="url(#a)"/><path d="M660 149 L717 239" marker-end="url(#a)"/></g></svg></div>
+<p class="caption">A sinistra le fonti, al centro le misure, a destra dove si leggono.</p></section>
+<section><h2>Cosa dice ogni misura</h2><div class="table-wrap"><table>
+<tr><th>Misura</th><th>Italia</th><th>Cosa non dice</th></tr>
+<tr><td>Addetti ad alta tecnologia (predefinita)</td><td class="num">4,5%</td><td>Fuori università ed enti pubblici: ASIA conta solo le imprese</td></tr>
+<tr><td>Startup e PMI innovative ogni 10.000 abitanti</td><td class="num">2,53</td><td>Chi cresce esce dall'elenco; i bandi regionali alzano il numero</td></tr>
+<tr><td>Fondi Horizon per abitante, dal 2014</td><td class="num">186 €</td><td>Conta la sede: il CNR porta a Roma anche gli istituti altrove</td></tr>
+</table></div></section>
+<section><h2>Le regole</h2><ul class="rules">
+<li><strong>Dai 5.000 abitanti</strong> vale il tasso del comune. Sotto si mostra quello della provincia, e la scheda lo dice.</li>
+<li><strong>I conteggi ci sono sempre</strong>, anche nei comuni piccoli. Mai nomi di imprese o organizzazioni.</li>
+<li><strong>I fondi si collocano solo se resta un comune possibile.</strong> È il 99,9% del totale; i 16 milioni restanti stanno solo nel dato Italia.</li>
+</ul></section>
+<footer>Limiti in <code>LIMITI.md</code>, verifica di CORDIS in <code>docs/fonte_cordis_verifica.md</code>, specifica in <code>specs/001-lente-innovazione/</code>. Generata a mano dai dati del 29/12/2026.</footer>
+</main>
+</html>

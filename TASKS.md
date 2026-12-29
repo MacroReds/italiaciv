@@ -10,7 +10,12 @@
 - [ ] Ogni modifica al sito va rideployata a mano: `cd web && vercel --prod` (il progetto non è collegato a GitHub). Un dominio
       aggiunto dopo l'ultimo deploy si aggancia solo al deploy successivo: senza, niente certificato HTTPS.
 
+- [ ] Lente Innovazione a tre misure: decidere se unire `feature/lente-innovazione-speckit` e pubblicare (Marco).
+
 ## Prossimi
+
+- [ ] Arrotondamento instabile: `Field.total` in `pipeline/build/comuni.py` somma decimali su un insieme, e a ogni build
+      qualche valore di città e regioni cambia di 1. Correzione: sommare in ordine fisso o con `fsum`.
 
 - [ ] Lenti DotLink (solare, OMI, rischio): servono gli export per comune dai repo privati; il rischio
       copre 4 regioni su 20.
