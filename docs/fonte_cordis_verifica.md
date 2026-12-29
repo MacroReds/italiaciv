@@ -1,7 +1,7 @@
 # Fondi europei per la ricerca (CORDIS): verifica della fonte (29 dicembre 2026)
 
 Domanda: i fondi Horizon si possono mettere sulla mappa comune per comune? Risposta breve: **sì**. La quota che si
-riesce a collocare è il 98,9% e il totale italiano torna con quello della Commissione a meno dell'1%.
+riesce a collocare è il 99,9% e il totale italiano torna con quello della Commissione a meno dell'1%.
 
 ## 1. Fonte e licenza
 
@@ -13,12 +13,18 @@ riesce a collocare è il 98,9% e il totale italiano torna con quello della Commi
 
 | | Italia | In un comune | Quota |
 |---|---:|---:|---:|
-| Fondi, milioni di € | 10.978,4 | 10.860,2 | **98,92%** |
-| Righe | 31.516 | 31.072 | 98,59% |
+| Fondi, milioni di € | 10.978,4 | 10.962,2 | **99,85%** |
+| Righe | 31.516 | 31.426 | 99,71% |
 
-- Il file non ha il codice ISTAT: si abbina il **nome della città**. Sotto il 95% la pipeline si ferma.
-- I 118,2 milioni non collocati restano nel totale Italia e in nessuna provincia o regione. Sono quasi tutti frazioni
-  («Arcavacata di Rende», «Basovizza Trieste»), refusi e righe senza città: non si indovina.
+- Il file non ha il codice ISTAT: si abbina il **nome della città** (31.072 righe). Le altre si collocano solo
+  dentro le province del loro **CAP** e solo se resta **un** comune possibile (354 righe): omonimi, frazioni dell'elenco
+  ISTAT delle località 2021, comune scritto dentro un testo più lungo, una lettera sbagliata. Sotto il 95% la pipeline si
+  ferma.
+- **Corretto in revisione.** La prima versione usava solo il nome e collocava il 98,9%. Lasciava a **zero** comuni che i
+  fondi li hanno: Vignola (5,3 milioni, omonimo di Vignola-Falesina), San Biagio di Callalta, Assisi, Vinci.
+- I 16,2 milioni non collocati restano nel totale Italia e in nessuna provincia o regione: non si indovina. Un comune può
+  quindi risultare a zero se il file riporta solo una sua frazione non riconosciuta.
+- Nomi non abbinati, come scritti nel file, con le righe: «(vuoto)» 32, «STRADARIO» 7, «SAN DONATO MI» 5, «Emilia» 4, «Dosso Ferrara» 3, «Ghiaroni» 3, «ORRIGIO» 3, «Badia A Settimo» 2, «Colloredo Monte Albano Ud» 2, «VENARIA» 2, «CADRIANO GRANAROLO EMILIA» 1, «CHIUSA SAN MICHELE» 1, «Casalnuovo» 1, «Castelnuovo Garfagnana» 1, «Castesano» 1, «Como-Tavernola» 1, «FONDOTOCE VB» 1, «Fiera Di Primiero» 1, «GE» 1, «GINEPRI» 1, «Lombardia» 1, «PALAZZO ALIPRANDI» 1, «POGLIANO MI» 1, «Pa» 1, «Pacienza» 1, «Paderno» 1, «Piobesi» 1, «S. Donato Milanese» 1, «SAN ROMANO» 1, «SESTO S. GIOVANNI» 1, «San Casciano Val Di Pesa» 1, «Stradario» 1, «Ugento Racale» 1, «VAL DI PESA FI» 1, «Venaria» 1, «Veneto» 1, «Vigarano» 1.
 - **Controllo indipendente**: il CAP contraddice il comune trovato in 21 righe, lo 0,05% dei fondi.
 - **Le coordinate del file non si usano**: oltre 1.400 righe di Genova, Milano, Napoli, L'Aquila e altre città hanno quelle di Roma.
 
@@ -43,5 +49,5 @@ metà non ha un confronto esterno.
 ## 4. Cosa ricordare leggendo la mappa
 
 - Conta la **sede di chi riceve i fondi**. Il CNR ha sede a Roma: i fondi dei suoi istituti altrove risultano a Roma.
-- Un comune senza partecipazioni vale 0 ed è un dato vero, salvo le poche righe non collocate.
+- Un comune senza partecipazioni vale 0 ed è un dato vero, salvo le poche righe non collocate elencate sopra.
 - Le partecipazioni contano una volta ogni coppia progetto e organizzazione, nei soli ruoli che ricevono fondi.

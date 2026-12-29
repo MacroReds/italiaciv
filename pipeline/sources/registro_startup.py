@@ -191,7 +191,7 @@ class RegistroStartup(Source):
         "iscritti alle sezioni speciali del Registro delle imprese, scaricati a mano dal portale. Ogni impresa è "
         "contata nel comune della sede legale; si tengono solo i conteggi per comune, per sezione ATECO 2025 e per "
         "prevalenza femminile, giovanile e straniera, mai i nomi delle imprese.",
-        used_for=["Imprese innovative (startup e PMI) ogni 10.000 abitanti, per provincia sulla mappa; conteggi per "
+        used_for=["Imprese innovative (startup e PMI) ogni 10.000 abitanti, sulla mappa per comune (sotto i 5.000 abitanti il tasso della provincia); conteggi per "
                   "comune, città, regione e Italia; incubatori certificati per provincia e regione"],
     )
 

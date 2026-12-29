@@ -17,6 +17,8 @@ Misure fatte il 29/12/2026 sui file veri, con script di prova fuori dal repo. Va
   Florence…), sigla in coda («GENOVA GE», «MEDA (MB)»), nome della provincia in coda. Quello che non si abbina resta
   fuori dai comuni e dentro il totale Italia.
 - **Misura**: 98,9% dei fondi e 98,6% delle righe. SC-003 chiedeva il 95%.
+- **Superato in revisione (T023)**: col solo nome alcuni comuni risultavano a zero a torto. Con nome, CAP e località ISTAT,
+  come chiedeva FR-011, si colloca il 99,85% (`docs/fonte_cordis_verifica.md`).
 - **Controllo indipendente**: il CAP contraddice il comune trovato in 21 righe, lo 0,05% dei fondi.
 - **Scartate le coordinate e il NUTS del file**, che sembravano la via più comoda. Sono sbagliate in molte righe:
   oltre 1.400 righe di Genova, Milano, Napoli, L'Aquila e altre città hanno le coordinate di Roma. Usarle avrebbe spostato circa

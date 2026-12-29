@@ -338,7 +338,7 @@ Generato da `uv run python -m pipeline.fonti` a partire da `web/data/sources.jso
 - **Pagina:** https://startup.registroimprese.it/isin/home
 - **Licenza:** Dati rappresentati citando la fonte startup.registroimprese.it; gli elenchi non sono ridistribuiti: italiaciv pubblica solo i conteggi per comune
 - **Edizione:** startup.registroimprese.it (InfoCamere – MIMIT), elenchi del 30/11/2026
-- **Serve per:** Imprese innovative (startup e PMI) ogni 10.000 abitanti, per provincia sulla mappa; conteggi per comune, città, regione e Italia; incubatori certificati per provincia e regione
+- **Serve per:** Imprese innovative (startup e PMI) ogni 10.000 abitanti, sulla mappa per comune (sotto i 5.000 abitanti il tasso della provincia); conteggi per comune, città, regione e Italia; incubatori certificati per provincia e regione
 
 | File | URL | Scaricato il | Byte |
 |---|---|---|---|

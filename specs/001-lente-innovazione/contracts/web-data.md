@@ -28,7 +28,7 @@ comune o provincia) e si scrive in `docs/PORTING.md`.
 - `startups`: «Startup e PMI iscritte al Registro, per sede legale. Chi cresce esce dall'elenco; i bandi regionali
   alzano il numero. Sotto 5.000 abitanti: valore provinciale.»
 - `horizon`: «Fondi Horizon dal 2014, per sede di chi li riceve: il CNR porta a Roma anche gli istituti altrove.
-  Collocato il 98,9% dei fondi. Sotto 5.000 abitanti: valore provinciale.» La quota viene dai dati.
+  Collocato il 99,9% dei fondi. Sotto 5.000 abitanti: valore provinciale.» La quota viene dai dati.
 
 ## counties.json
 

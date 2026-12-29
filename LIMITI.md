@@ -121,8 +121,10 @@ Niente viene escluso in silenzio: se manca, è scritto qui. Le fonti escluse per
     due cifre una divisione è larga (la 59 comprende i cinema) e un solo stabilimento può decidere un comune.
   - **Fondi europei** (`cordis_horizon`, dati del 27/11/2026): contributo netto di Horizon 2020 e Horizon Europe, per
     **sede di chi lo riceve**. Il CNR porta a Roma anche i suoi istituti altrove. CORDIS non ha il codice ISTAT: si
-    abbina il nome della città e si colloca il 98,9% dei fondi. I 118 milioni restanti sono nel totale Italia e in
-    nessuna provincia o regione, quindi qualche frazione o comune scritto male risulta più basso del vero. Coordinate
+    abbinano nome della città e CAP (più l'elenco ISTAT delle località, per le frazioni) e si colloca il 99,9% dei fondi.
+    I 16 milioni restanti sono nel totale Italia e in nessuna provincia o regione: **qualche comune risulta più basso del
+    vero, o a zero**, perché il file scrive solo una frazione o un nome che non si riconosce. L'elenco dei 37 nomi non
+    abbinati è in `docs/fonte_cordis_verifica.md`. Coordinate
     e NUTS del file non si usano: sono spesso sbagliati. Horizon 2020 torna col dato della Commissione (−0,9%); per
     Horizon Europe non c'è un totale ufficiale con cui confrontarsi. Dettagli in `docs/fonte_cordis_verifica.md`.
   - **Restano fuori**: produzione scientifica (OpenAlex, chiave o copia enorme), brevetti UIBM (nessun dataset aperto per

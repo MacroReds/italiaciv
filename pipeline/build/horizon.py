@@ -2,7 +2,7 @@
 web/data/horizon.json, the detail by programme and kind of body that a municipality's panel loads when it opens.
 
 Money in euros, Horizon 2020 + Horizon Europe together, by seat of the body that receives it. The files cover all of
-Italy, so a municipality that is not in them is a true 0. Money whose city matches no municipality is in Italy's total
+Italy, so a municipality that is not in them is a 0, except for the few rows that match none (LIMITI.md). Money whose city matches no municipality is in Italy's total
 and in no area: Italy is a little more than the sum of its regions (``coverage``).
 """
 

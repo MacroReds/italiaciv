@@ -82,7 +82,7 @@ Formato: `[ID] [P?] [Story] descrizione`. `[P]` = può procedere in parallelo, s
 ## Phase 7: Polish
 
 - [X] T022 Completare `LIMITI.md`, `FONTI.md`, `docs/LICENZE.md`, `docs/PORTING.md` e `docs/DATA_CONTRACTS.md`: soglia, sede legale, zeri, università escluse da ASIA, licenza vera di CORDIS, citazione della fonte ufficiale dei totali (FR-017, SC-005)
-- [ ] T023 Eseguire tutto `specs/001-lente-innovazione/quickstart.md`, misurare il peso di `web/data/lenses.json` compresso e far rivedere il diff del branch a un sub-agente a contesto fresco; correggere i soli difetti veri (SC-006)
+- [X] T023 Eseguire tutto `specs/001-lente-innovazione/quickstart.md`, misurare il peso di `web/data/lenses.json` compresso e far rivedere il diff del branch a un sub-agente a contesto fresco; correggere i soli difetti veri (SC-006)
 - [ ] T024 Chiudere `SPECKIT_DIARIO.md` con il verdetto e aggiornare `STATO.md`, `TASKS.md` e `DECISIONS.md` se ci sono
 
 Nota: le fonti si scrivono nello stesso commit in cui entrano (T017 aggiorna `FONTI.md` e `docs/LICENZE.md`, T003 e

@@ -53,7 +53,7 @@ def asia() -> dict[str, dict]:
     return {g: {k: round(v, 2) for k, v in d.items()} for g, d in out.items()}
 
 
-CITTA = {"058091": {"roma", "rome"}, "015146": {"milano", "milan"}, "059011": {"latina"},
+CITTA = {"058091": {"roma", "rome"}, "015146": {"milano", "milan", "milano rogoredo santa giulia"}, "059011": {"latina"},
          "078055": {"fiumefreddo bruzio"}, "022162": {"ruffre mendola", "ruffre' mendola", "ruffrè mendola"}}
 
 

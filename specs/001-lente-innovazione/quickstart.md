@@ -35,7 +35,7 @@ uv run python tests/verifica_comuni.py
 | Comune | Alta tecnologia | Fondi Horizon, € | € per abitante | Tasso mostrato |
 |---|---:|---:|---:|---|
 | Roma | 10,18% | 2.518.410.763 | 916,69 | comune |
-| Milano | 10,60% | 1.547.532.557 | 1.133,14 | comune |
+| Milano | 10,60% | 1.547.913.807 | 1.133,42 | comune |
 | Latina | 9,96% | 2.327.552 | 18,21 | comune |
 | Fiumefreddo Bruzio | 1,83 addetti su 400,82 | 0 | – | provincia di Cosenza (3,39%) |
 | Ruffrè-Mendola | 0 addetti su 80,51 | 0 | – | provincia di Trento (3,92%) |
