@@ -343,6 +343,7 @@ export function initLensDock(opts) {
       <div class="lg-hint" aria-live="polite">Passa il mouse o trascina sulla scala per mostrare solo quell'intervallo</div>`;
     legend.querySelector(".lg-close").onclick = () => opts.onPick(null);
     legend.classList.toggle("expanded", legendExpanded);
+    legend.classList.toggle("cited", !!l.cite);
     legend.querySelector(".lg-more").onclick = () => {
       // Beside a docked dashboard the legend is a compact strip; this expands it (and remembers it for the session).
       legendExpanded = !legendExpanded;

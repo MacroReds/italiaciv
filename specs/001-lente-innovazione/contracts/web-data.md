@@ -22,8 +22,9 @@ comune o provincia) e si scrive in `docs/PORTING.md`.
 
 **Testi `note`** (al massimo 200 caratteri, da rifinire con Reds):
 
-- `hightech`: «Addetti in farmaceutica, elettronica, informatica, telecomunicazioni, media e ricerca privata. Non misura
-  l'innovazione. Esclusi università ed enti pubblici. Sotto 5.000 abitanti: valore provinciale.»
+- `hightech`: «Addetti in farmaceutica, elettronica, digitale, media e ricerca, senza università ed enti pubblici. Non
+  misura l'innovazione. Sotto 5.000 abitanti: valore provinciale.» (accorciato in T013: a 375 px prendeva quattro righe;
+  l'elenco completo delle divisioni è nella `description`)
 - `startups`: «Startup e PMI iscritte al Registro, per sede legale. Chi cresce esce dall'elenco; i bandi regionali
   alzano il numero. Sotto 5.000 abitanti: valore provinciale.»
 - `horizon`: «Fondi Horizon dal 2014, per sede di chi li riceve: il CNR porta a Roma anche gli istituti altrove.

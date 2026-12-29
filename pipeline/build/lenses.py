@@ -297,8 +297,8 @@ def build() -> None:
                    f"tecnologia ({', '.join(hightech.DIVISIONS)}: farmaceutica, elettronica, media, telecomunicazioni, "
                    f"informatica, ricerca e sviluppo), sul totale degli addetti: ISTAT, ASIA {C.asia_year}. "
                    + CHAIN_RULE + DOMAIN_NOTE, mask(col("hightech_map", 4)),
-                   "Addetti in farmaceutica, elettronica, informatica, telecomunicazioni, media e ricerca privata. Non "
-                   "misura l'innovazione. Esclusi università ed enti pubblici. " + CHAIN_SMALL),
+                   "Addetti in farmaceutica, elettronica, digitale, media e ricerca, senza università ed enti pubblici. "
+                   "Non misura l'innovazione. " + CHAIN_SMALL),
         chain_lens("startups", "Innovazione: imprese innovative", "imprese innovative ogni 10.000 abitanti", "float",
                    ["#2b3a40", "#1f5560", "#14797f", "#13a39a", "#4fd8b4", "#d9fbe8"],
                    "Startup e PMI innovative iscritte alle sezioni speciali del Registro delle imprese, contate nel "

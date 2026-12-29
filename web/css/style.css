@@ -417,6 +417,9 @@ body.panel-open #lens-area { right: calc(394px + var(--dock-right, 0px)); }
   body.dock-open #legend:not(.expanded) .band-mark { top: -3px; }
   body.dock-open #legend:not(.expanded) .ticks span:nth-child(2n) { display: none; }
   body.dock-open #legend:not(.expanded) .lg-unit { display: block; }
+  /* the innovation chain always shows source, date and licence (the line also carries the unit) */
+  body.dock-open #legend.cited:not(.expanded) .lg-meta { display: flex; }
+  body.dock-open #legend.cited:not(.expanded) .lg-unit { display: none; }
 }
 
 /* ---------- minimap ---------- */
